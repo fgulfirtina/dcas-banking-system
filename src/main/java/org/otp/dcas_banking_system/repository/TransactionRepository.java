@@ -4,6 +4,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
-    // Kullanıcının dahil olduğu (gönderen veya alan) işlemleri bul, tarihe göre sırala
+    // Find transactions including user, order by date
     List<Transaction> findBySenderUsernameOrReceiverUsernameOrderByTimestampDesc(String sender, String receiver);
 }

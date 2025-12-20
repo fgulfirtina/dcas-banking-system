@@ -16,15 +16,15 @@ public class EmailService {
     @Value("${spring.mail.username}")
     private String senderEmail;
 
-    // Gönderici Adı (Mail kutusunda bu isim görünecek)
+    // Sender name
     private static final String SENDER_NAME = "DCAS Bank Security Team";
 
-    // 1. Genel Bildirim
+    // General notification
     public void sendSecurityAlert(String toEmail, String toName, String subject, String apw, String body) {
         sendEmail(toEmail, toName, subject, apw, body);
     }
 
-    // 2. DCAS Challenge
+    // DCAS Challenge
     public void sendDcasChallenge(String toEmail, String toName, String apw, String instruction) {
         String body = "You initiated a secure transaction.\n\n" +
                 "⚠️ INSTRUCTION TO VERIFY: \n" +
@@ -33,7 +33,7 @@ public class EmailService {
         sendEmail(toEmail, toName, "Action Required: Complete Your Transaction", apw, body);
     }
 
-    // 3. Kilitlenme
+    // Locking
     public void sendLockNotification(String toEmail, String toName, String apw, String unlockLink) {
         String body = "Your account has been LOCKED due to 3 consecutive failed attempts.\n\n" +
                 "Click the link below to unlock immediately:\n" +
@@ -42,16 +42,16 @@ public class EmailService {
         sendEmail(toEmail, toName, "SECURITY ALERT: Account Locked", apw, body);
     }
 
-    // Ortak Gönderim Metodu (MimeMessage ile)
+    // Common method to send mails (MimeMessage)
     private void sendEmail(String to, String toName, String subject, String apw, String body) {
         try {
             MimeMessage message = javaMailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            // Gönderen: "DCAS Bank Security Team <mail@gmail.com>"
+            // Sender: "DCAS Bank Security Team <mail@gmail.com>"
             helper.setFrom(senderEmail, SENDER_NAME);
 
-            // Alıcı: "Ahmet Yılmaz <ahmet@gmail.com>"
+            // Recipient: "John Doe <mail@gmail.com>"
             helper.setTo(new jakarta.mail.internet.InternetAddress(to, toName));
 
             helper.setSubject("DCAS Bank: " + subject);
@@ -67,7 +67,7 @@ public class EmailService {
                     DCAS Bank Security Team
                     """.formatted(toName, apw, body);
 
-            helper.setText(fullMessage); // true parametresi eklenirse HTML gönderilebilir
+            helper.setText(fullMessage);
 
             javaMailSender.send(message);
             System.out.println("✅ Email Sent to: " + toName);
@@ -77,7 +77,7 @@ public class EmailService {
         }
     }
 
-    // 4. Hoş Geldin ve Güvenlik Bilgilendirmesi (YENİ)
+    // Welcome and security mail to inform user
     public void sendWelcomeEmail(String toEmail, String toName, String apw) {
         String body = """
                 Welcome to the DCAS Banking System!
@@ -100,9 +100,7 @@ public class EmailService {
         sendEmail(toEmail, toName, "Welcome - Important Security Information", apw, body);
     }
 
-    // EmailService.java içerisine ekle:
-
-    // 5. QR Kod Kurtarma (Recovery) - İSTEK 1
+    // QR Code recovery
     public void sendQrRecoveryEmail(String toEmail, String toName, String apw, String recoveryLink) {
         String body = """
                 You have requested to view your 2FA QR Code again.
@@ -116,7 +114,7 @@ public class EmailService {
         sendEmail(toEmail, toName, "Action Required: 2FA Setup Link", apw, body);
     }
 
-    // 6. Giriş Bildirimi (Login Alert) - İSTEK 2
+    // Login alert
     public void sendLoginNotification(String toEmail, String toName, String apw, String time) {
         String body = """
                 New login detected for your DCAS Bank account.

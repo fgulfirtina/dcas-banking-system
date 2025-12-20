@@ -13,7 +13,7 @@ public class DcasService {
     private final GoogleAuthenticator gAuth = new GoogleAuthenticator();
     private final Random random = new Random();
 
-    // Session'da saklanacak KURAL (Cevap değil!)
+    // Rule saved in the session (not answer)
     public static class ChallengeRule {
         public String instruction;
         public int tswLen;
@@ -26,7 +26,7 @@ public class DcasService {
     public ChallengeRule generateChallengeRule(User user) {
         ChallengeRule rule = new ChallengeRule();
 
-        rule.tswLen = random.nextInt(3) + 2; // 2, 3 veya 4
+        rule.tswLen = random.nextInt(3) + 2; // 2, 3 or 4
         rule.totpLen = 6 - rule.tswLen;
 
         rule.tswStart = random.nextBoolean();
@@ -41,10 +41,19 @@ public class DcasService {
         } else {
             rule.instruction = totpText + " AND THEN " + tswText;
         }
+
+        System.out.println("\n============ DCAS CHALLENGE GENERATED ============");
+        System.out.println("User: " + user.getUsername());
+        System.out.println("Rule Instruction: " + rule.instruction);
+        System.out.println("TSW Length Needed: " + rule.tswLen);
+        System.out.println("TOTP Length Needed: " + rule.totpLen);
+        System.out.println("Wait for TSW first?: " + rule.tswFirst);
+        System.out.println("==================================================\n");
+
         return rule;
     }
 
-    // Doğrulama: Şu an, 30sn öncesi ve 30sn sonrası kontrol edilir
+    // Validation to check the moment, 30 sec before and 30 sec after
     public boolean verifyChallenge(User user, ChallengeRule rule, String userResponse) {
         if (rule == null || userResponse == null) return false;
 

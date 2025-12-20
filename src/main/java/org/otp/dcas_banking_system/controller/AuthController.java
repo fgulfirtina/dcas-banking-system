@@ -33,7 +33,7 @@ public class AuthController {
     public String registerUser(@RequestParam String fullName, @RequestParam String email,
                                @RequestParam String password, @RequestParam String tsw,
                                @RequestParam String apw, Model model) {
-        if (userRepository.existsByUsername(email)) {
+        if (userRepository.existsByEmail(email)) {
             model.addAttribute("error", "Email already registered.");
             return "register";
         }
@@ -63,7 +63,7 @@ public class AuthController {
 
     @GetMapping("/login-check")
     public String loginCheck(Authentication auth, HttpSession session) {
-        User user = userRepository.findByUsername(auth.getName()).orElseThrow();
+        User user = userRepository.findByEmail(auth.getName()).orElseThrow();
 
         if (user.isAccountLocked()) {
             if (user.getLockTime() != null && ChronoUnit.MINUTES.between(user.getLockTime(), LocalDateTime.now()) >= 5) {
@@ -91,7 +91,7 @@ public class AuthController {
 
     @PostMapping("/verify-login-process")
     public String verifyLoginProcess(@RequestParam String userResponse, Authentication auth, HttpSession session, Model model) {
-        User user = userRepository.findByUsername(auth.getName()).orElseThrow();
+        User user = userRepository.findByEmail(auth.getName()).orElseThrow();
 
         LocalDateTime startTime = (LocalDateTime) session.getAttribute("challenge_start_time");
         if (startTime != null && ChronoUnit.MINUTES.between(startTime, LocalDateTime.now()) > 3) {
