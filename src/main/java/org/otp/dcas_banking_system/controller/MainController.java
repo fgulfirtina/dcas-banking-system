@@ -26,15 +26,11 @@ public class MainController {
 
     @GetMapping("/dashboard")
     public String dashboard(Authentication auth, HttpSession session, Model model) {
-        User user = userRepository.findByUsername(auth.getName()).orElseThrow();
+        User user = userRepository.findByEmail(auth.getName()).orElseThrow();
 
         if (session.getAttribute("login_alert_sent") == null) {
             String apw = encryptionService.decrypt(user.getApwEncrypted());
 
-            // --- DEĞİŞİKLİK BURADA BAŞLIYOR ---
-
-            // Tarihi daha okunaklı bir formata çeviriyoruz
-            // Örnek Çıktı: 14-12-2025 17:46:21
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
             String formattedTime = java.time.LocalDateTime.now().format(formatter);
 
@@ -42,10 +38,8 @@ public class MainController {
                     user.getEmail(),
                     user.getFullName(),
                     apw,
-                    formattedTime // Artık düzeltilmiş saati gönderiyoruz
+                    formattedTime
             );
-
-            // --- DEĞİŞİKLİK BURADA BİTİYOR ---
 
             session.setAttribute("login_alert_sent", true);
         }

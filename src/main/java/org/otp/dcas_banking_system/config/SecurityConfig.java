@@ -15,15 +15,14 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .requiresChannel(channel -> channel.anyRequest().requiresSecure()) // HTTPS Zorunlu
+                .requiresChannel(channel -> channel.anyRequest().requiresSecure()) // HTTPS is required
                 .authorizeHttpRequests((requests) -> requests
-                        // Buraya "/setup-2fa" ekliyoruz:
                         .requestMatchers("/", "/register", "/login", "/css/**", "/js/**", "/unlock-account", "/setup-2fa").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin((form) -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/login-check", true) // BURASI ÖNEMLİ
+                        .defaultSuccessUrl("/login-check", true)
                         .permitAll()
                 )
                 .logout((logout) -> logout.logoutSuccessUrl("/login?logout").permitAll());

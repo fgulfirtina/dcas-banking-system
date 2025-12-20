@@ -23,9 +23,8 @@ public class SettingsController {
 
     @GetMapping("/settings")
     public String showSettings(Authentication auth, Model model) {
-        User user = userRepository.findByUsername(auth.getName()).orElseThrow();
+        User user = userRepository.findByEmail(auth.getName()).orElseThrow();
 
-        // Mevcut ayarları ön yüze gönder
         model.addAttribute("currentLimit", user.getDcasTransactionLimit());
         model.addAttribute("loginEnabled", user.isLoginSecurityEnabled());
         model.addAttribute("transferEnabled", user.isTransferSecurityEnabled());
@@ -36,16 +35,15 @@ public class SettingsController {
     @PostMapping("/settings/update")
     public String updateSettings(
             @RequestParam BigDecimal limit,
-            // Checkbox işaretli değilse null gelir, bunu false yapmak için defaultValue kullanıyoruz
             @RequestParam(defaultValue = "false") boolean loginEnabled,
             @RequestParam(defaultValue = "false") boolean transferEnabled,
             Authentication auth, Model model) {
 
-        User user = userRepository.findByUsername(auth.getName()).orElseThrow();
+        User user = userRepository.findByEmail(auth.getName()).orElseThrow();
 
         if (limit.compareTo(BigDecimal.ZERO) < 0) limit = BigDecimal.ZERO;
 
-        // Ayarları güncelle
+        // Update settings
         user.setDcasTransactionLimit(limit);
         user.setLoginSecurityEnabled(loginEnabled);
         user.setTransferSecurityEnabled(transferEnabled);
@@ -54,7 +52,7 @@ public class SettingsController {
 
         model.addAttribute("success", "Security preferences updated successfully!");
 
-        // Güncel değerleri tekrar sayfaya bas
+        // Print updated values to screen
         model.addAttribute("currentLimit", limit);
         model.addAttribute("loginEnabled", loginEnabled);
         model.addAttribute("transferEnabled", transferEnabled);
@@ -62,26 +60,26 @@ public class SettingsController {
         return "settings";
     }
 
-    // 1. Kullanıcı butona basınca Mail Gönder
+
     @PostMapping("/settings/request-qr")
     public String requestQrRecovery(Authentication auth, Model model) {
-        User user = userRepository.findByUsername(auth.getName()).orElseThrow();
+        User user = userRepository.findByEmail(auth.getName()).orElseThrow();
 
-        // Token oluştur ve kaydet
+        // Create and save a token
         String token = UUID.randomUUID().toString();
         user.setRecoveryToken(token);
         userRepository.save(user);
 
-        // Linki oluştur (Lokalde çalıştığın için localhost)
+        // Create link
         String recoveryLink = "https://localhost:8443/setup-2fa?token=" + token;
 
-        // APW'yi çöz ve mail at
+        // Decrypt APW and send email
         String apw = encryptionService.decrypt(user.getApwEncrypted());
         emailService.sendQrRecoveryEmail(user.getEmail(), user.getFullName(), apw, recoveryLink);
 
         model.addAttribute("message", "A secure link has been sent to your email!");
 
-        // Ayarlar sayfasına geri dönmek için gerekli dataları tekrar yükle
+        // Go back to settings page
         model.addAttribute("currentLimit", user.getDcasTransactionLimit());
         model.addAttribute("loginEnabled", user.isLoginSecurityEnabled());
         model.addAttribute("transferEnabled", user.isTransferSecurityEnabled());
@@ -89,10 +87,9 @@ public class SettingsController {
         return "settings";
     }
 
-    // 2. Maildeki linke tıklayınca açılacak sayfa
     @GetMapping("/setup-2fa")
     public String viewQrCode(@RequestParam String token, Model model) {
-        // Token'a sahip kullanıcıyı bul
+        // Find user with corresponding token
         User user = userRepository.findAll().stream()
                 .filter(u -> token.equals(u.getRecoveryToken()))
                 .findFirst()
@@ -102,17 +99,17 @@ public class SettingsController {
             return "redirect:/login?error=invalid_token";
         }
 
-        // Güvenlik için token'ı sil (Tek kullanımlık olsun)
+        // Delete token for security (one time use)
         user.setRecoveryToken(null);
         userRepository.save(user);
 
-        // QR Kod verilerini hazırla
+        // Prepare QR code data
         String secret = encryptionService.decrypt(user.getTotpSecretEncrypted());
         String otpAuthUrl = String.format("otpauth://totp/DCAS_Bank:%s?secret=%s&issuer=DCAS_Bank", user.getEmail(), secret);
 
         model.addAttribute("otpAuthUrl", otpAuthUrl);
         model.addAttribute("secret", secret);
 
-        return "recover_qr"; // Yeni HTML sayfasını döndür
+        return "recover_qr";
     }
 }

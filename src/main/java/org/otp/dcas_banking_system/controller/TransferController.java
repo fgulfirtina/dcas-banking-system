@@ -25,7 +25,7 @@ public class TransferController {
 
     @GetMapping("/transfer")
     public String transferPage(Authentication auth, Model model) {
-        User user = userRepository.findByUsername(auth.getName()).orElseThrow();
+        User user = userRepository.findByEmail(auth.getName()).orElseThrow();
         if (user.isAccountLocked()) return "locked"; // Basit kontrol
         model.addAttribute("balance", user.getBalance());
         return "transfer";
@@ -35,7 +35,7 @@ public class TransferController {
     public String initTransfer(@RequestParam String receiverAccount, @RequestParam String receiverName,
                                @RequestParam BigDecimal amount, @RequestParam String description,
                                Authentication auth, HttpSession session, Model model) {
-        User sender = userRepository.findByUsername(auth.getName()).orElseThrow();
+        User sender = userRepository.findByEmail(auth.getName()).orElseThrow();
         User receiver = userRepository.findByAccountNumber(receiverAccount).orElse(null);
 
         if (receiver == null || !receiver.getFullName().equalsIgnoreCase(receiverName)) {
@@ -49,12 +49,12 @@ public class TransferController {
             return "transfer";
         }
 
-        // Limit ve Ayar Kontrolü
+        // Limit and settings check
         if (!sender.isTransferSecurityEnabled() || amount.compareTo(sender.getDcasTransactionLimit()) < 0) {
             return performTransfer(sender, receiverAccount, amount, description);
         }
 
-        // DCAS Başlat
+        // Start DCAS
         DcasService.ChallengeRule rule = dcasService.generateChallengeRule(sender);
         session.setAttribute("transfer_rule", rule);
         session.setAttribute("challenge_start_time", LocalDateTime.now());
@@ -71,7 +71,7 @@ public class TransferController {
 
     @PostMapping("/verify-transfer")
     public String verifyTransfer(@RequestParam String userResponse, Authentication auth, HttpSession session, Model model) {
-        User sender = userRepository.findByUsername(auth.getName()).orElseThrow();
+        User sender = userRepository.findByEmail(auth.getName()).orElseThrow();
 
         LocalDateTime startTime = (LocalDateTime) session.getAttribute("challenge_start_time");
         if (startTime == null || ChronoUnit.MINUTES.between(startTime, LocalDateTime.now()) > 3) {
@@ -91,21 +91,21 @@ public class TransferController {
             session.removeAttribute("tx_description");
             return performTransfer(sender, acc, amt, desc);
         } else {
-            // BAŞARISIZ - RETRY MANTIĞI
+            // Retry if failed
             int attempts = sender.getFailedAttempts() + 1;
             sender.setFailedAttempts(attempts);
 
             if (attempts >= 3) {
-                // KİLİTLEME İŞLEMİ
+                // Lock account
                 sender.setAccountLocked(true);
                 sender.setLockTime(LocalDateTime.now());
 
-                // Unlock Token Üret
+                // Generate Unlock Token
                 String token = UUID.randomUUID().toString();
                 sender.setUnlockToken(token);
                 userRepository.save(sender);
 
-                // Kilit Maili Gönder (Link ile)
+                // Send mail to unlock account
                 String apw = encryptionService.decrypt(sender.getApwEncrypted());
                 String unlockLink = "https://localhost:8443/unlock-account?token=" + token;
                 emailService.sendLockNotification(sender.getEmail(), sender.getFullName(), apw, unlockLink);
@@ -115,16 +115,15 @@ public class TransferController {
 
             userRepository.save(sender);
 
-            // KULLANICI AYNI SAYFADA KALSIN (RETRY)
             model.addAttribute("error", "Incorrect code! You have " + (3 - attempts) + " attempts left.");
             model.addAttribute("info", "Please check your email again for the instruction.");
-            return "verify"; // verify.html'e geri dön, yeni challenge üretme
+            return "verify";
         }
     }
 
     @PostMapping("/resend-transfer-code")
     public String resendTransferCode(Authentication auth, HttpSession session) {
-        User sender = userRepository.findByUsername(auth.getName()).orElseThrow();
+        User sender = userRepository.findByEmail(auth.getName()).orElseThrow();
         DcasService.ChallengeRule rule = dcasService.generateChallengeRule(sender);
         session.setAttribute("transfer_rule", rule);
         session.setAttribute("challenge_start_time", LocalDateTime.now());
@@ -134,7 +133,7 @@ public class TransferController {
         return "redirect:/verify-page-redirect";
     }
 
-    // verify.html sayfasına GET ile dönmek için yardımcı bir endpoint
+    // Helper method
     @GetMapping("/verify-page-redirect")
     public String verifyPageRedirect(Model model) {
         model.addAttribute("info", "New code sent to EMAIL.");
