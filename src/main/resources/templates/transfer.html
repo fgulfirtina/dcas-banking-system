@@ -20,7 +20,7 @@
                         <div>Current Balance: <strong>$<span th:text="${balance}"></span></strong></div>
                     </div>
 
-                    <form th:action="@{/init-transfer}" method="post">
+                    <form th:action="@{/init-transfer}" method="post" autocomplete="off">
 
                         <div class="mb-3">
                             <label class="form-label fw-bold">Recipient Account Number (IBAN)</label>

@@ -17,7 +17,7 @@
         Instruction sent to your email.
     </div>
 
-    <form th:action="@{/verify-login-process}" method="post" id="verifyForm">
+    <form th:action="@{/verify-login-process}" method="post" id="verifyForm" autocomplete="off">
         <div class="mb-4">
             <input type="text" name="userResponse" id="codeInput"
                    class="form-control form-control-lg text-center letter-spacing-2"
