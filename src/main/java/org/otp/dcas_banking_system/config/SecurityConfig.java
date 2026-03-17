@@ -15,22 +15,21 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .requiresChannel(channel -> channel.anyRequest().requiresSecure()) // HTTPS is required
                 .authorizeHttpRequests((requests) -> requests
-                        .requestMatchers("/", "/register", "/login", "/css/**", "/js/**").permitAll() // Bu sayfalar herkese açık
-                        .anyRequest().authenticated() // Diğer sayfalar için giriş şart
+                        .requestMatchers("/", "/register", "/login", "/css/**", "/js/**", "/unlock-account", "/setup-2fa").permitAll()
+                        .anyRequest().authenticated()
                 )
                 .formLogin((form) -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/home", true) // DEĞİŞTİ: Artık /home'a gidiyor
+                        .defaultSuccessUrl("/login-check", true)
                         .permitAll()
                 )
-                .logout((logout) -> logout.permitAll());
+                .logout((logout) -> logout.logoutSuccessUrl("/login?logout").permitAll());
 
         return http.build();
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(); // Parola güvenliği için standart
-    }
+    public PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 }

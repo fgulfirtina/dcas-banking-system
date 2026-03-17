@@ -13,52 +13,69 @@ public class DcasService {
     private final GoogleAuthenticator gAuth = new GoogleAuthenticator();
     private final Random random = new Random();
 
-    public static class DcasChallenge {
-        public String instruction; // Ekranda yazacak talimat
-        public String expectedResponse; // Sunucunun hesapladığı doğru cevap
+    // Rule saved in the session (not answer)
+    public static class ChallengeRule {
+        public String instruction;
+        public int tswLen;
+        public boolean tswStart;
+        public int totpLen;
+        public boolean totpStart;
+        public boolean tswFirst;
     }
 
-    public DcasChallenge generateChallenge(User user) {
-        // 1. Verileri Çöz
+    public ChallengeRule generateChallengeRule(User user) {
+        ChallengeRule rule = new ChallengeRule();
+
+        rule.tswLen = random.nextInt(3) + 2; // 2, 3 or 4
+        rule.totpLen = 6 - rule.tswLen;
+
+        rule.tswStart = random.nextBoolean();
+        rule.totpStart = random.nextBoolean();
+        rule.tswFirst = random.nextBoolean();
+
+        String tswText = rule.tswStart ? "FIRST " + rule.tswLen + " chars of TSW" : "LAST " + rule.tswLen + " chars of TSW";
+        String totpText = rule.totpStart ? "FIRST " + rule.totpLen + " digits of TOTP" : "LAST " + rule.totpLen + " digits of TOTP";
+
+        if (rule.tswFirst) {
+            rule.instruction = tswText + " AND THEN " + totpText;
+        } else {
+            rule.instruction = totpText + " AND THEN " + tswText;
+        }
+
+        System.out.println("\n============ DCAS CHALLENGE GENERATED ============");
+        System.out.println("User: " + user.getUsername());
+        System.out.println("Rule Instruction: " + rule.instruction);
+        System.out.println("TSW Length Needed: " + rule.tswLen);
+        System.out.println("TOTP Length Needed: " + rule.totpLen);
+        System.out.println("Wait for TSW first?: " + rule.tswFirst);
+        System.out.println("==================================================\n");
+
+        return rule;
+    }
+
+    // Validation to check the moment, 30 sec before and 30 sec after
+    public boolean verifyChallenge(User user, ChallengeRule rule, String userResponse) {
+        if (rule == null || userResponse == null) return false;
+
         String tsw = encryptionService.decrypt(user.getTswEncrypted());
         String totpSecret = encryptionService.decrypt(user.getTotpSecretEncrypted());
 
-        // 2. O anki geçerli TOTP kodunu Hesapla
-        int code = gAuth.getTotpPassword(totpSecret);
-        String totp = String.format("%06d", code); // Örn: 012345
+        String tswPart = rule.tswStart ? tsw.substring(0, rule.tswLen) : tsw.substring(tsw.length() - rule.tswLen);
 
-        // 3. Rastgele Kural Belirle (Toplam 6 hane olacak)
-        int tswLen = random.nextInt(3) + 2; // TSW'den 2, 3 veya 4 hane al
-        int totpLen = 6 - tswLen;
+        long currentTime = System.currentTimeMillis() / 30000;
+        long[] windows = { currentTime, currentTime - 1, currentTime + 1 };
 
-        // Baştan mı sondan mı alınacak?
-        boolean tswStart = random.nextBoolean();
-        boolean totpStart = random.nextBoolean();
+        for (long timeWindow : windows) {
+            int code = gAuth.getTotpPassword(totpSecret, timeWindow * 30000);
+            String totp = String.format("%06d", code);
 
-        // Sıralama: Önce TSW mi yoksa TOTP mi istenecek?
-        boolean tswFirst = random.nextBoolean();
+            String totpPart = rule.totpStart ? totp.substring(0, rule.totpLen) : totp.substring(6 - rule.totpLen);
+            String expected = rule.tswFirst ? tswPart + totpPart : totpPart + tswPart;
 
-        // Parçaları kesip al
-        String tswPart = tswStart ? tsw.substring(0, tswLen) : tsw.substring(tsw.length() - tswLen);
-        String totpPart = totpStart ? totp.substring(0, totpLen) : totp.substring(6 - totpLen);
-
-        // 4. Talimat Metnini ve Cevabı Oluştur
-        String tswText = tswStart ? "TSW'nizin İLK " + tswLen + " harfi" : "TSW'nizin SON " + tswLen + " harfi";
-        String totpText = totpStart ? "TOTP kodunun İLK " + totpLen + " hanesi" : "TOTP kodunun SON " + totpLen + " hanesi";
-
-        DcasChallenge challenge = new DcasChallenge();
-        if (tswFirst) {
-            challenge.instruction = tswText + " ve ardından " + totpText;
-            challenge.expectedResponse = tswPart + totpPart;
-        } else {
-            challenge.instruction = totpText + " ve ardından " + tswText;
-            challenge.expectedResponse = totpPart + tswPart;
+            if (expected.equals(userResponse)) return true;
         }
-
-        return challenge;
+        return false;
     }
 
-    public String generateSecretKey() {
-        return gAuth.createCredentials().getKey();
-    }
+    public String generateSecretKey() { return gAuth.createCredentials().getKey(); }
 }

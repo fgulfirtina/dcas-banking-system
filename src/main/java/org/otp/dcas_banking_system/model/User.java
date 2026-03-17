@@ -2,6 +2,8 @@ package org.otp.dcas_banking_system.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Data
@@ -11,15 +13,37 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true)
+    @Column(unique = true, nullable = false)
     private String username;
 
-    private String password; // Giriş parolası (Hashli)
+    @Column(nullable = false)
+    private String fullName;
 
-    // DCAS İçin Kritik Alanlar (AES ile Şifreli Saklanacak)
-    private String tswEncrypted; // Transaction Security Word
-    private String totpSecretEncrypted; // Google Auth Secret Key
+    @Column(unique = true, nullable = false)
+    private String email;
 
-    private int failedAttempts = 0; // Hatalı deneme sayısı
-    private boolean accountLocked = false; // Kilit durumu
+    @Column(nullable = false)
+    private String password;
+
+    // Encrypted security fields
+    private String tswEncrypted;
+    private String apwEncrypted;
+    private String totpSecretEncrypted;
+
+    // Banking
+    private BigDecimal balance = new BigDecimal("10000.00");
+    @Column(unique = true)
+    private String accountNumber; // IBAN (TR...)
+
+    // User settings
+    private BigDecimal dcasTransactionLimit = BigDecimal.ZERO;
+    private boolean loginSecurityEnabled = false;
+    private boolean transferSecurityEnabled = true;
+
+    // Locking mechanism
+    private int failedAttempts = 0;
+    private boolean accountLocked = false;
+    private LocalDateTime lockTime;
+    private String unlockToken;
+    private String recoveryToken;
 }
