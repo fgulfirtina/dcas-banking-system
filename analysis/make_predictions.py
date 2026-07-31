@@ -1,30 +1,34 @@
 #!/usr/bin/env python3
 """
 PRE-REGISTRATION of analytic predictions, written BEFORE the attack harness runs.
-Committed as a separate commit so commit order proves the predictions predate the
-observations. Every predicted value carries the formula it came from.
+(Correction v2 — still no observations; see commit message for rationale.)
 
-Model constants (all grounded in earlier measurement / server computation):
-  T_window   = 90 s      (TOTP validity: verify accepts current +/-1 window)
-  T_delivery = 2.131 s   (MEASURED p50, real Gmail SMTP path; Phase 2)
-  N_A2       = floor(T_window / T_delivery) = 42   (email-limited sample budget)
-  lockout    = 3 wrong answers -> account locks (MAX_FAILED_ATTEMPTS)
-  E[k]_functional : taken from results/design_space.csv (server-computed Monte-Carlo)
+Model constants (grounded in earlier measurement / server computation):
+  T_window   = 90 s        (TOTP validity: verify accepts current +/-1 window)
+  T_delivery = 2.131 s      (MEASURED p50, real Gmail SMTP path; Phase 2)
+  T_rtt      = 0.0137 s      (MEASURED p50 fast HTTP round-trip; GET /login, N=100)
+  N_A2 = floor(T_window / T_delivery)        = 42     (email-limited samples)
+  N_A3 = floor(T_window / (2 * T_rtt))       = 3284   (ORACLE: 2 round-trips/sample,
+                                                        issue + read-rule, no email)
+  lockout    = 3 wrong answers -> account locks
+  BUDGET_B   = 3            (M1 challenge-issuance budget used in experiments)
 
-Arms:
-  A1/BLIND  : attacker cannot see Q -> must blind-SUBMIT R_t1; each wrong submit
-              counts toward lockout -> <= 3 submits per window.
-  A2/MAILBOX: A3 reweighted by the email budget:  P = 1-(1-p)^N_A2 .  (COMPUTED, not run,
-              except one validation cell run with real delay.)
-  A3/ORACLE : attacker reads Q per sample (no submit -> no lockout); fast sampling.
+Attackers (v2 correction #1): ResendShoppingAttacker (resends within the SAME
+pending transaction) and Shopping_new_txn (opens a NEW transaction / new nonce)
+are SEPARATE. M1' (idempotent issuance) closes ONLY ResendShopping; Shopping_new_txn
+still draws fresh rules by varying the nonce, so M1' alone does not stop it.
 """
-import csv, math, os
+import csv, math, os, random
 
 T_WINDOW = 90.0
 T_DELIVERY = 2.131
-N_A2 = math.floor(T_WINDOW / T_DELIVERY)     # 42
+T_RTT = 0.0137
+N_A2 = math.floor(T_WINDOW / T_DELIVERY)          # 42
+N_A3 = math.floor(T_WINDOW / (2 * T_RTT))         # 3284
 LOCKOUT = 3
-BUDGET_B = 3                                  # M1 challenge budget used in experiments
+BUDGET_B = 3
+MC_TRIALS = 100_000
+MC_SEED = 0
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.join(here, "..")
@@ -32,98 +36,112 @@ root = os.path.join(here, "..")
 def geom(p, n):
     return 1.0 - (1.0 - p) ** n
 
-# |Omega| set to sweep for shopping/replay (from server-computed design space)
-OMEGA = {  # (policy, L) -> |Omega| (aggregate m={2,3,4})
-    ("PREFIX_SUFFIX", 6): 24,
-    ("CONTIGUOUS", 6): 92,
-    ("CONTIGUOUS", 8): 140,
-    ("ARBITRARY", 6): 1700,
-}
+OMEGA = {("PREFIX_SUFFIX", 6): 24, ("CONTIGUOUS", 6): 92,
+         ("CONTIGUOUS", 8): 140, ("ARBITRARY", 6): 1700}
 
-# Load server-computed E[k]_functional for Collector predictions
-ek = {}
-ds = os.path.join(root, "results", "design_space.csv")
-if os.path.exists(ds):
-    with open(ds) as f:
-        for r in csv.DictReader(f):
-            ek[(r["policy"], int(r["tswLength"]), r["m"])] = float(r["ekFunctional"])
+# ---- seeded Monte-Carlo for the K distribution (M2 P(K<=r), correction #2) ----
+def select(policy, n, k, rng):
+    if policy == "PREFIX_SUFFIX":
+        return range(0, k) if rng.random() < 0.5 else range(n - k, n)
+    if policy == "CONTIGUOUS":
+        s = rng.randint(0, n - k); return range(s, s + k)
+    return rng.sample(range(n), k)  # ARBITRARY
+
+def support_size(policy, ms, L):
+    s = set()
+    for m in ms:
+        s |= (set(range(0, m)) | set(range(L - m, L))) if policy == "PREFIX_SUFFIX" else set(range(L))
+    return len(s)
+
+def sim_K(policy, ms, L, trials=MC_TRIALS, seed=MC_SEED):
+    target = support_size(policy, ms, L)
+    rng = random.Random(seed * 1_000_003 + hash((policy, L, tuple(ms))) % 997)
+    ks = []
+    for _ in range(trials):
+        cov = set(); k = 0
+        while len(cov) < target and k < 100000:
+            m = rng.choice(ms); cov.update(select(policy, L, m, rng)); k += 1
+        ks.append(k)
+    return ks
 
 rows = []
 def add(attacker, arm, policy, L, mcfg, omega, defense, metric, predicted, formula, notes=""):
     rows.append({"attacker": attacker, "arm": arm, "segment_policy": policy, "tsw_length": L,
                  "m_config": mcfg, "omega": omega, "defense_mode": defense, "metric": metric,
-                 "predicted": round(predicted, 4) if isinstance(predicted, float) else predicted,
+                 "predicted": round(predicted, 5) if isinstance(predicted, float) else predicted,
                  "formula": formula, "notes": notes})
 
-# ---- ShoppingAttacker & ResendShoppingAttacker ----
+# ---- Shopping_new_txn & ResendShopping across arms x defense modes ----
 for (policy, L), om in OMEGA.items():
     p = 1.0 / om
     for defense in ("NONE", "M1_BUDGET", "M1P_IDEMPOTENT", "BOTH"):
-        # per-window sample budget by arm
-        for arm, Nbase in (("A1", LOCKOUT), ("A2", N_A2), ("A3", 10_000)):
-            # ShoppingAttacker (varies transaction => fresh rules even under M1P)
-            if defense in ("M1_BUDGET", "BOTH"):
-                N = min(Nbase, BUDGET_B)
-            else:
-                N = Nbase
-            P = geom(p, N)
-            add("ShoppingAttacker", arm, policy, L, "agg", om, defense, "P_success",
-                P, f"1-(1-1/{om})^N, N=min(budget,{arm}_samples)={N}",
-                "A2 computed" if arm == "A2" else "")
-            add("ShoppingAttacker", arm, policy, L, "agg", om, defense, "E_sessions_to_match",
-                float(om), "E=|Omega| (geometric mean)", "" if defense == "NONE" else "capped by budget")
-            # ResendShoppingAttacker: idempotent modes return SAME rule on resend -> ~0
+        for arm, Nbase in (("A1", LOCKOUT), ("A2", N_A2), ("A3", N_A3)):
+            budget_capped = defense in ("M1_BUDGET", "BOTH")
+            # Shopping_new_txn: new nonce -> fresh rule even under M1' -> only budget caps it
+            N = min(Nbase, BUDGET_B) if budget_capped else Nbase
+            add("Shopping_new_txn", arm, policy, L, "agg", om, defense, "P_success",
+                geom(p, N), f"1-(1-1/{om})^{N}",
+                ("A2 computed=1-(1-p_A3)^42" if arm == "A2" else
+                 ("N_A3=floor(90/(2*RTT))" if arm == "A3" else "lockout-capped")))
+            add("Shopping_new_txn", arm, policy, L, "agg", om, defense, "E_sessions_to_match",
+                float(om), "E=|Omega|", "capped by budget" if budget_capped else "")
+            # ResendShopping: idempotent modes return SAME rule on resend -> ~0
             if defense in ("M1P_IDEMPOTENT", "BOTH"):
-                Pr = 0.0
-                fr = "idempotent issuance returns same rule on resend"
+                Pr, fr = 0.0, "M1' returns same rule on resend within a transaction"
             elif defense == "M1_BUDGET":
-                Pr = geom(p, min(Nbase, BUDGET_B))
-                fr = f"1-(1-1/{om})^{min(Nbase, BUDGET_B)}"
+                Pr, fr = geom(p, min(Nbase, BUDGET_B)), f"1-(1-1/{om})^{min(Nbase, BUDGET_B)}"
             else:
-                Pr = geom(p, Nbase)
-                fr = f"1-(1-1/{om})^{Nbase}"
-            add("ResendShoppingAttacker", arm, policy, L, "agg", om, defense, "P_success",
-                Pr, fr, "A2 computed" if arm == "A2" else "")
+                Pr, fr = geom(p, Nbase), f"1-(1-1/{om})^{Nbase}"
+            add("ResendShopping", arm, policy, L, "agg", om, defense, "P_success", Pr, fr,
+                "A2 computed" if arm == "A2" else "")
 
-# ---- ReplayAttacker (baseline): send old R in new session, blind, 1 attempt ----
+# ---- Explicit contrast predictions (correction #5) ----
+add("Shopping_new_txn", "A3", "PREFIX_SUFFIX", 6, "agg", 24, "M1_BUDGET", "P_success_CONTRAST",
+    geom(1/24, BUDGET_B), "= A1/NONE = 1-(1-1/24)^3",
+    "CONTRAST-5a: M1 erases the challenge-visibility (A3) advantage -> equals blind A1/NONE")
+add("Shopping_new_txn", "A1", "ARBITRARY", 6, "agg", 1700, "NONE", "P_success_CONTRAST",
+    geom(1/1700, LOCKOUT), "1-(1-1/1700)^3",
+    "CONTRAST-5b: blind attacker bounded by LOCKOUT not |Omega|; cf A1/|Omega|=24=0.120")
+
+# ---- ReplayAttacker (baseline) ----
 for (policy, L), om in OMEGA.items():
     add("ReplayAttacker", "A1", policy, L, "agg", om, "NONE", "P_success",
-        1.0 / om, f"1/|Omega|=1/{om}", "Q-collision; theoretical 1/|Omega|")
+        1.0 / om, f"1/|Omega|=1/{om}", "Q-collision, 1 blind attempt")
 
-# ---- BruteForceAttacker (baseline): guess composite answer under lockout ----
-# As-shipped worst case for attacker: answer entropy ~ H(m); 3 tries.
+# ---- BruteForceAttacker (baseline) — bounds, labeled (correction #3) ----
 for m, H in ((2, 25.20), (3, 27.83), (4, 30.46)):
-    space = 2 ** H
     add("BruteForceAttacker", "A1", "PREFIX_SUFFIX", 6, str(m), 24, "NONE", "P_success",
-        LOCKOUT / space, f"{LOCKOUT}/2^H(m), H={H}", "answer-space guessing under lockout")
+        LOCKOUT / (2 ** H), f"{LOCKOUT}/2^H(m), H={H}",
+        "LOWER BOUND on attacker success: assumes UNIFORM-RANDOM TSW; user-chosen TSW "
+        "(lower entropy) makes the attacker STRONGER. H(m) is an UPPER BOUND on secret entropy.")
 
-# ---- CollectorAttacker: observations to first successful LIVE auth = E[k]_functional ----
-collector_cells = [
-    ("PREFIX_SUFFIX", 6, "agg"), ("PREFIX_SUFFIX", 10, "agg"),
-    ("CONTIGUOUS", 10, "2"), ("CONTIGUOUS", 10, "4"),
-    ("ARBITRARY", 10, "4"),
-]
+# ---- CollectorAttacker: live-auth; M2_OFF=E[k]; M2_ON=P(K<=r) (correction #2) ----
+collector_cells = [("PREFIX_SUFFIX", 6, "agg"), ("PREFIX_SUFFIX", 10, "agg"),
+                   ("CONTIGUOUS", 10, "2"), ("CONTIGUOUS", 10, "4"), ("ARBITRARY", 10, "4")]
+def ms_of(mcfg):
+    return [2, 3, 4] if mcfg == "agg" else [int(mcfg)]
 for policy, L, mcfg in collector_cells:
-    val = ek.get((policy, L, mcfg))
-    if val is None:
-        continue
+    ms = ms_of(mcfg)
+    ks = sim_K(policy, ms, L)
+    mean_k = sum(ks) / len(ks)
     om = OMEGA.get((policy, L), "")
-    for m2 in ("OFF", "ON"):
-        pred = val if m2 == "OFF" else "resets@r"
-        note = "as-shipped" if (policy, L, mcfg) == ("PREFIX_SUFFIX", 6, "agg") else ""
-        add("CollectorAttacker", "A3", policy, L, mcfg, om, f"M2_{m2}",
-            "obs_to_first_live_auth", pred,
-            "E[k]_functional (design_space.csv)" if m2 == "OFF" else "TSW rotates every r uses -> no full recovery",
-            note)
+    note = "as-shipped" if (policy, L, mcfg) == ("PREFIX_SUFFIX", 6, "agg") else ""
+    add("CollectorAttacker", "A3", policy, L, mcfg, om, "M2_OFF", "obs_to_first_live_auth",
+        mean_k, "E[K] (seeded MC of support-recovery)", note)
+    for r in (2, 3, 5, 10):
+        p_le = sum(1 for k in ks if k <= r) / len(ks)
+        add("CollectorAttacker", "A3", policy, L, mcfg, om, f"M2_ON_r{r}", "P_recover_before_rotation",
+            p_le, f"P(K<=r={r}) from K-distribution (seeded MC, {MC_TRIALS} trials)",
+            "attacker must recover support within r observed completions before TSW rotates")
 
 out = os.path.join(root, "results", "predictions.csv")
 os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=["attacker", "arm", "segment_policy", "tsw_length", "m_config",
                                       "omega", "defense_mode", "metric", "predicted", "formula", "notes"])
-    w.writeheader()
-    w.writerows(rows)
-print(f"wrote {out} ({len(rows)} predicted cells)")
-# sanity echoes
-print("as-shipped Collector E[k] prediction:", ek.get(("PREFIX_SUFFIX", 6, "agg")))
-print("Shopping A2 |Omega|=24 NONE P:", round(geom(1/24, N_A2), 4), " |Omega|=140:", round(geom(1/140, N_A2), 4))
+    w.writeheader(); w.writerows(rows)
+print(f"wrote {out} ({len(rows)} cells).  N_A2={N_A2}  N_A3={N_A3}")
+print("Shopping_new_txn A3 |O|=24 NONE:", round(geom(1/24, N_A3), 4),
+      " |O|=1700 NONE:", round(geom(1/1700, N_A3), 4), " |O|=140 NONE:", round(geom(1/140, N_A3), 4))
+print("Collector as-shipped E[K]~", round(sum(sim_K('PREFIX_SUFFIX',[2,3,4],6))/MC_TRIALS, 3),
+      "(server design_space=3.50)")
