@@ -45,6 +45,10 @@ public class User {
     private boolean accountLocked = false;
     private LocalDateTime lockTime;
     private String unlockToken;
+
+    // M2 (TSW Rotation): successful DCAS completions since last TSW change
+    private int tswUseCount = 0;
+    private boolean tswRotationRequired = false;
     // User.java dosyasının içine, diğer alanların altına ekle:
     private String recoveryToken;
 }

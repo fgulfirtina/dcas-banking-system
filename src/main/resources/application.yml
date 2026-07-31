@@ -1,0 +1,22 @@
+# DCAS experiment parameters (Phase 1). Overridable per run via --dcas.experiment.*
+# or env (DCAS_EXPERIMENT_*). The server computes realized |Omega| from these.
+dcas:
+  experiment:
+    # --- challenge composition ---
+    m-values: [2, 3, 4]                 # TSW-char counts; 6-m TOTP digits complete the 6
+    segment-policy: PREFIX_SUFFIX       # PREFIX_SUFFIX | CONTIGUOUS | ARBITRARY
+    tsw-length: 6                        # 6 | 8 | 10 (users must be registered at this length)
+    tsw-alphabet: MIXED                  # NUMERIC(10) | ALNUM(36) | MIXED(62)
+
+    # --- RNG / threat model ---
+    rng-mode: SECURE_RANDOM              # JAVA_UTIL_RANDOM | SECURE_RANDOM | SEEDED_TEST
+    seed: 0                              # only used when rng-mode=SEEDED_TEST
+    attacker-q-visibility: BLIND         # BLIND | MAILBOX | ORACLE
+
+    # --- defenses (default OFF; experiments toggle these) ---
+    defense-mode: NONE                   # NONE | M1_BUDGET | M1P_IDEMPOTENT | BOTH
+    challenge-budget: -1                 # M1: max issued-but-uncompleted per window; -1 = UNLIMITED
+    challenge-budget-window-minutes: 10
+    tsw-rotation-period: 0               # M2: rotate after r successful uses; 0 = disabled
+
+    log-omega-grid-at-startup: true

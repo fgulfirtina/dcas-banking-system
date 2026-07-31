@@ -32,3 +32,15 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Secrets — never commit the keystore (contains a private key) ###
+src/main/resources/keystore.p12
+
+### Personal study material & generators (not part of the DCAS system) ###
+*.docx
+~$*
+build_*.py
+repomix-output.xml
+Mainframe_Podcast_Kaynagi.md
+A4/
+untitled/
