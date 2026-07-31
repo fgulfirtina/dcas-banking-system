@@ -1,0 +1,179 @@
+attacker,arm,segment_policy,tsw_length,m_config,omega,defense_mode,metric,predicted,status,reason
+Shopping_new_txn,A1,PREFIX_SUFFIX,6,agg,24,NONE,P_success,0.11986,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,PREFIX_SUFFIX,6,agg,24,NONE,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,PREFIX_SUFFIX,6,agg,24,NONE,P_success,0.11986,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,PREFIX_SUFFIX,6,agg,24,NONE,P_success,0.83262,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,PREFIX_SUFFIX,6,agg,24,NONE,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,PREFIX_SUFFIX,6,agg,24,NONE,P_success,0.83262,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,PREFIX_SUFFIX,6,agg,24,NONE,P_success,1.0,RUN,p_sample measured p=1/|Omega|; P=1-(1-p)^N_A3 derived
+Shopping_new_txn,A3,PREFIX_SUFFIX,6,agg,24,NONE,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,PREFIX_SUFFIX,6,agg,24,NONE,P_success,1.0,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.11986,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.11986,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.11986,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.11986,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.11986,RUN,shopping_capped + m1_budget enforcement (|Omega|=24)
+Shopping_new_txn,A3,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.11986,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,0.11986,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,0.0,RUN,m1p_resend distinct_rules=1 -> P_success=0
+Shopping_new_txn,A2,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,0.83262,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,0.0,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,1.0,RUN,shopping_m1p (|Omega|=24)
+Shopping_new_txn,A3,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,0.0,RUN,m1p_resend distinct_rules=1 -> P_success=0
+Shopping_new_txn,A1,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.11986,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,PREFIX_SUFFIX,6,agg,24,BOTH,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.0,RUN,m1p_resend distinct_rules=1 -> P_success=0
+Shopping_new_txn,A2,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.11986,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,PREFIX_SUFFIX,6,agg,24,BOTH,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.0,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.11986,RUN,shopping_capped + m1_budget enforcement (|Omega|=24)
+Shopping_new_txn,A3,PREFIX_SUFFIX,6,agg,24,BOTH,E_sessions_to_match,24.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.0,RUN,m1p_resend distinct_rules=1 -> P_success=0
+Shopping_new_txn,A1,CONTIGUOUS,6,agg,92,NONE,P_success,0.03226,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,CONTIGUOUS,6,agg,92,NONE,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,CONTIGUOUS,6,agg,92,NONE,P_success,0.03226,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,CONTIGUOUS,6,agg,92,NONE,P_success,0.3681,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,CONTIGUOUS,6,agg,92,NONE,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,CONTIGUOUS,6,agg,92,NONE,P_success,0.3681,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,CONTIGUOUS,6,agg,92,NONE,P_success,1.0,DROPPED,"other (policy,L,defense) not booted (time)"
+Shopping_new_txn,A3,CONTIGUOUS,6,agg,92,NONE,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,CONTIGUOUS,6,agg,92,NONE,P_success,1.0,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.03226,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,CONTIGUOUS,6,agg,92,M1_BUDGET,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.03226,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.03226,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,CONTIGUOUS,6,agg,92,M1_BUDGET,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.03226,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.03226,DROPPED,"other (policy,L,defense) not booted (time)"
+Shopping_new_txn,A3,CONTIGUOUS,6,agg,92,M1_BUDGET,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.03226,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,0.03226,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,0.0,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,0.3681,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,0.0,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,1.0,DROPPED,"other (policy,L,defense) not booted (time)"
+Shopping_new_txn,A3,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,0.0,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,CONTIGUOUS,6,agg,92,BOTH,P_success,0.03226,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,CONTIGUOUS,6,agg,92,BOTH,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,CONTIGUOUS,6,agg,92,BOTH,P_success,0.0,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,CONTIGUOUS,6,agg,92,BOTH,P_success,0.03226,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,CONTIGUOUS,6,agg,92,BOTH,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,CONTIGUOUS,6,agg,92,BOTH,P_success,0.0,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,CONTIGUOUS,6,agg,92,BOTH,P_success,0.03226,DROPPED,"other (policy,L,defense) not booted (time)"
+Shopping_new_txn,A3,CONTIGUOUS,6,agg,92,BOTH,E_sessions_to_match,92.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,CONTIGUOUS,6,agg,92,BOTH,P_success,0.0,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,CONTIGUOUS,8,agg,140,NONE,P_success,0.02128,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,CONTIGUOUS,8,agg,140,NONE,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,CONTIGUOUS,8,agg,140,NONE,P_success,0.02128,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,CONTIGUOUS,8,agg,140,NONE,P_success,0.25998,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,CONTIGUOUS,8,agg,140,NONE,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,CONTIGUOUS,8,agg,140,NONE,P_success,0.25998,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,CONTIGUOUS,8,agg,140,NONE,P_success,1.0,RUN,p_sample measured p=1/|Omega|; P=1-(1-p)^N_A3 derived
+Shopping_new_txn,A3,CONTIGUOUS,8,agg,140,NONE,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,CONTIGUOUS,8,agg,140,NONE,P_success,1.0,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.02128,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,CONTIGUOUS,8,agg,140,M1_BUDGET,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.02128,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.02128,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,CONTIGUOUS,8,agg,140,M1_BUDGET,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.02128,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.02128,DROPPED,"other (policy,L,defense) not booted (time)"
+Shopping_new_txn,A3,CONTIGUOUS,8,agg,140,M1_BUDGET,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.02128,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,0.02128,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,0.0,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,0.25998,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,0.0,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,1.0,DROPPED,"other (policy,L,defense) not booted (time)"
+Shopping_new_txn,A3,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,0.0,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,CONTIGUOUS,8,agg,140,BOTH,P_success,0.02128,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,CONTIGUOUS,8,agg,140,BOTH,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,CONTIGUOUS,8,agg,140,BOTH,P_success,0.0,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,CONTIGUOUS,8,agg,140,BOTH,P_success,0.02128,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,CONTIGUOUS,8,agg,140,BOTH,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,CONTIGUOUS,8,agg,140,BOTH,P_success,0.0,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,CONTIGUOUS,8,agg,140,BOTH,P_success,0.02128,DROPPED,"other (policy,L,defense) not booted (time)"
+Shopping_new_txn,A3,CONTIGUOUS,8,agg,140,BOTH,E_sessions_to_match,140.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,CONTIGUOUS,8,agg,140,BOTH,P_success,0.0,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,ARBITRARY,6,agg,1700,NONE,P_success,0.00176,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,ARBITRARY,6,agg,1700,NONE,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,ARBITRARY,6,agg,1700,NONE,P_success,0.00176,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,ARBITRARY,6,agg,1700,NONE,P_success,0.02441,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,ARBITRARY,6,agg,1700,NONE,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,ARBITRARY,6,agg,1700,NONE,P_success,0.02441,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,ARBITRARY,6,agg,1700,NONE,P_success,0.85519,RUN,p_sample measured p=1/|Omega|; P=1-(1-p)^N_A3 derived
+Shopping_new_txn,A3,ARBITRARY,6,agg,1700,NONE,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,ARBITRARY,6,agg,1700,NONE,P_success,0.85519,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.00176,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,ARBITRARY,6,agg,1700,M1_BUDGET,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.00176,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.00176,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,ARBITRARY,6,agg,1700,M1_BUDGET,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.00176,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.00176,DROPPED,"other (policy,L,defense) not booted (time)"
+Shopping_new_txn,A3,ARBITRARY,6,agg,1700,M1_BUDGET,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.00176,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.00176,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.0,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.02441,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.0,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.85519,DROPPED,"other (policy,L,defense) not booted (time)"
+Shopping_new_txn,A3,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.0,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A1,ARBITRARY,6,agg,1700,BOTH,P_success,0.00176,DROPPED,"A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
+Shopping_new_txn,A1,ARBITRARY,6,agg,1700,BOTH,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A1,ARBITRARY,6,agg,1700,BOTH,P_success,0.0,DROPPED,A1 arm derived from measured p (time)
+Shopping_new_txn,A2,ARBITRARY,6,agg,1700,BOTH,P_success,0.00176,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A2,ARBITRARY,6,agg,1700,BOTH,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A2,ARBITRARY,6,agg,1700,BOTH,P_success,0.0,DROPPED,A2 computed analytically (guardrail #1); validated by p under REAL mail (mailMode=REAL cell)
+Shopping_new_txn,A3,ARBITRARY,6,agg,1700,BOTH,P_success,0.00176,DROPPED,"other (policy,L,defense) not booted (time)"
+Shopping_new_txn,A3,ARBITRARY,6,agg,1700,BOTH,E_sessions_to_match,1700.0,DROPPED,diagnostic; E=|Omega| not directly timed (p_per_sample measured instead)
+ResendShopping,A3,ARBITRARY,6,agg,1700,BOTH,P_success,0.0,DROPPED,other |Omega|/defense not booted (time)
+Shopping_new_txn,A3,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success_CONTRAST,0.11986,PARTIAL,5a: m1_budget enforcement measured at |Omega|=24
+Shopping_new_txn,A1,ARBITRARY,6,agg,1700,NONE,P_success_CONTRAST,0.00176,RUN,5b: p_sample |Omega|=1700 measured -> A1 derived
+ReplayAttacker,A1,PREFIX_SUFFIX,6,agg,24,NONE,P_success,0.04167,RUN,"replay live, |Omega|=24"
+ReplayAttacker,A1,CONTIGUOUS,6,agg,92,NONE,P_success,0.01087,DROPPED,p measured via p_sample; replay-verify at this |Omega| dropped (time)
+ReplayAttacker,A1,CONTIGUOUS,8,agg,140,NONE,P_success,0.00714,DROPPED,p measured via p_sample; replay-verify at this |Omega| dropped (time)
+ReplayAttacker,A1,ARBITRARY,6,agg,1700,NONE,P_success,0.00059,DROPPED,p measured via p_sample; replay-verify at this |Omega| dropped (time)
+BruteForceAttacker,A1,PREFIX_SUFFIX,6,2,24,NONE,P_success,0.0,RUN,bruteforce live
+BruteForceAttacker,A1,PREFIX_SUFFIX,6,3,24,NONE,P_success,0.0,DROPPED,one representative m run (all ~0)
+BruteForceAttacker,A1,PREFIX_SUFFIX,6,4,24,NONE,P_success,0.0,DROPPED,one representative m run (all ~0)
+CollectorAttacker,A3,PREFIX_SUFFIX,6,agg,24,M2_OFF,obs_to_first_live_auth,3.49296,RUN,"collector live (as-shipped): M2_OFF + M2_ON r in {2,3,5,10}"
+CollectorAttacker,A3,PREFIX_SUFFIX,6,agg,24,M2_ON_r2,P_recover_before_rotation,0.33535,RUN,"collector live (as-shipped): M2_OFF + M2_ON r in {2,3,5,10}"
+CollectorAttacker,A3,PREFIX_SUFFIX,6,agg,24,M2_ON_r3,P_recover_before_rotation,0.61357,RUN,"collector live (as-shipped): M2_OFF + M2_ON r in {2,3,5,10}"
+CollectorAttacker,A3,PREFIX_SUFFIX,6,agg,24,M2_ON_r5,P_recover_before_rotation,0.88815,RUN,"collector live (as-shipped): M2_OFF + M2_ON r in {2,3,5,10}"
+CollectorAttacker,A3,PREFIX_SUFFIX,6,agg,24,M2_ON_r10,P_recover_before_rotation,0.99628,RUN,"collector live (as-shipped): M2_OFF + M2_ON r in {2,3,5,10}"
+CollectorAttacker,A3,PREFIX_SUFFIX,10,agg,,M2_OFF,obs_to_first_live_auth,9.01188,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,PREFIX_SUFFIX,10,agg,,M2_ON_r2,P_recover_before_rotation,0.055,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,PREFIX_SUFFIX,10,agg,,M2_ON_r3,P_recover_before_rotation,0.13892,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,PREFIX_SUFFIX,10,agg,,M2_ON_r5,P_recover_before_rotation,0.32916,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,PREFIX_SUFFIX,10,agg,,M2_ON_r10,P_recover_before_rotation,0.69457,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,CONTIGUOUS,10,2,,M2_OFF,obs_to_first_live_auth,16.22939,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,CONTIGUOUS,10,2,,M2_ON_r2,P_recover_before_rotation,0.0,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,CONTIGUOUS,10,2,,M2_ON_r3,P_recover_before_rotation,0.0,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,CONTIGUOUS,10,2,,M2_ON_r5,P_recover_before_rotation,0.00205,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,CONTIGUOUS,10,2,,M2_ON_r10,P_recover_before_rotation,0.24081,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,CONTIGUOUS,10,4,,M2_OFF,obs_to_first_live_auth,10.67363,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,CONTIGUOUS,10,4,,M2_ON_r2,P_recover_before_rotation,0.0,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,CONTIGUOUS,10,4,,M2_ON_r3,P_recover_before_rotation,0.05273,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,CONTIGUOUS,10,4,,M2_ON_r5,P_recover_before_rotation,0.24101,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,CONTIGUOUS,10,4,,M2_ON_r10,P_recover_before_rotation,0.60531,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,ARBITRARY,10,4,,M2_OFF,obs_to_first_live_auth,6.47807,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,ARBITRARY,10,4,,M2_ON_r2,P_recover_before_rotation,0.0,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,ARBITRARY,10,4,,M2_ON_r3,P_recover_before_rotation,0.02369,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,ARBITRARY,10,4,,M2_ON_r5,P_recover_before_rotation,0.3926,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
+CollectorAttacker,A3,ARBITRARY,10,4,,M2_ON_r10,P_recover_before_rotation,0.94093,DROPPED,"other (policy,L,m) collector cell needs a dedicated boot (time)"
