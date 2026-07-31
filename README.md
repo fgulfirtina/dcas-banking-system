@@ -45,5 +45,23 @@ E[k]_functional, and per-session entropy H(m).
 
 ```bash
 python analysis/shopping_feasibility.py    # -> results/shopping_feasibility.csv
+python analysis/make_predictions.py        # -> results/predictions.csv
 ```
 Shopping success is geometric: `P = 1 − (1 − 1/|Ω|)^N`, `N = T_window / T_delivery`.
+
+## Pre-registration (attack experiments)
+
+`results/predictions.csv` records the analytic prediction for every attack cell
+(P_success, E[k], with the formula each came from). It is committed **as a
+separate commit that precedes any harness result commit** — the git commit order
+is the evidence that the predictions were fixed before the observations were
+collected. Harness result CSVs carry `predicted` / `observed` / `delta` columns
+against this file.
+
+A2/MAILBOX is **computed, not run**: `P_A2 = 1 − (1 − p_A3)^N`, with `p_A3`
+measured in the ORACLE arm and `N = T_window / T_delivery`. A single validation
+cell is run with the real email delay to confirm the computation matches empirics.
+
+Live-auth cells (CollectorAttacker) use a **fresh user per trial** so the
+lockout counter (`failedAttempts`, 3 → 5-min lock) never carries across trials;
+counters are never silently reset.

@@ -1,0 +1,162 @@
+attacker,arm,segment_policy,tsw_length,m_config,omega,defense_mode,metric,predicted,formula,notes
+ShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,NONE,P_success,0.1199,"1-(1-1/24)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,NONE,E_sessions_to_match,24.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,NONE,P_success,0.1199,1-(1-1/24)^3,
+ShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,NONE,P_success,0.8326,"1-(1-1/24)^N, N=min(budget,A2_samples)=42",A2 computed
+ShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,NONE,E_sessions_to_match,24.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,NONE,P_success,0.8326,1-(1-1/24)^42,A2 computed
+ShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,NONE,P_success,1.0,"1-(1-1/24)^N, N=min(budget,A3_samples)=10000",
+ShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,NONE,E_sessions_to_match,24.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,NONE,P_success,1.0,1-(1-1/24)^10000,
+ShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.1199,"1-(1-1/24)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,E_sessions_to_match,24.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.1199,1-(1-1/24)^3,
+ShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.1199,"1-(1-1/24)^N, N=min(budget,A2_samples)=3",A2 computed
+ShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,E_sessions_to_match,24.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.1199,1-(1-1/24)^3,A2 computed
+ShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.1199,"1-(1-1/24)^N, N=min(budget,A3_samples)=3",
+ShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,E_sessions_to_match,24.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,M1_BUDGET,P_success,0.1199,1-(1-1/24)^3,
+ShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,0.1199,"1-(1-1/24)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,E_sessions_to_match,24.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,0.8326,"1-(1-1/24)^N, N=min(budget,A2_samples)=42",A2 computed
+ShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,E_sessions_to_match,24.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,A2 computed
+ShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,1.0,"1-(1-1/24)^N, N=min(budget,A3_samples)=10000",
+ShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,E_sessions_to_match,24.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.1199,"1-(1-1/24)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,BOTH,E_sessions_to_match,24.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.1199,"1-(1-1/24)^N, N=min(budget,A2_samples)=3",A2 computed
+ShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,BOTH,E_sessions_to_match,24.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,A2 computed
+ShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.1199,"1-(1-1/24)^N, N=min(budget,A3_samples)=3",
+ShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,BOTH,E_sessions_to_match,24.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,PREFIX_SUFFIX,6,agg,24,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A1,CONTIGUOUS,6,agg,92,NONE,P_success,0.0323,"1-(1-1/92)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,CONTIGUOUS,6,agg,92,NONE,E_sessions_to_match,92.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A1,CONTIGUOUS,6,agg,92,NONE,P_success,0.0323,1-(1-1/92)^3,
+ShoppingAttacker,A2,CONTIGUOUS,6,agg,92,NONE,P_success,0.3681,"1-(1-1/92)^N, N=min(budget,A2_samples)=42",A2 computed
+ShoppingAttacker,A2,CONTIGUOUS,6,agg,92,NONE,E_sessions_to_match,92.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A2,CONTIGUOUS,6,agg,92,NONE,P_success,0.3681,1-(1-1/92)^42,A2 computed
+ShoppingAttacker,A3,CONTIGUOUS,6,agg,92,NONE,P_success,1.0,"1-(1-1/92)^N, N=min(budget,A3_samples)=10000",
+ShoppingAttacker,A3,CONTIGUOUS,6,agg,92,NONE,E_sessions_to_match,92.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A3,CONTIGUOUS,6,agg,92,NONE,P_success,1.0,1-(1-1/92)^10000,
+ShoppingAttacker,A1,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.0323,"1-(1-1/92)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,CONTIGUOUS,6,agg,92,M1_BUDGET,E_sessions_to_match,92.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.0323,1-(1-1/92)^3,
+ShoppingAttacker,A2,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.0323,"1-(1-1/92)^N, N=min(budget,A2_samples)=3",A2 computed
+ShoppingAttacker,A2,CONTIGUOUS,6,agg,92,M1_BUDGET,E_sessions_to_match,92.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.0323,1-(1-1/92)^3,A2 computed
+ShoppingAttacker,A3,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.0323,"1-(1-1/92)^N, N=min(budget,A3_samples)=3",
+ShoppingAttacker,A3,CONTIGUOUS,6,agg,92,M1_BUDGET,E_sessions_to_match,92.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,CONTIGUOUS,6,agg,92,M1_BUDGET,P_success,0.0323,1-(1-1/92)^3,
+ShoppingAttacker,A1,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,0.0323,"1-(1-1/92)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,E_sessions_to_match,92.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A2,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,0.3681,"1-(1-1/92)^N, N=min(budget,A2_samples)=42",A2 computed
+ShoppingAttacker,A2,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,E_sessions_to_match,92.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,A2 computed
+ShoppingAttacker,A3,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,1.0,"1-(1-1/92)^N, N=min(budget,A3_samples)=10000",
+ShoppingAttacker,A3,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,E_sessions_to_match,92.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,CONTIGUOUS,6,agg,92,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A1,CONTIGUOUS,6,agg,92,BOTH,P_success,0.0323,"1-(1-1/92)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,CONTIGUOUS,6,agg,92,BOTH,E_sessions_to_match,92.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,CONTIGUOUS,6,agg,92,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A2,CONTIGUOUS,6,agg,92,BOTH,P_success,0.0323,"1-(1-1/92)^N, N=min(budget,A2_samples)=3",A2 computed
+ShoppingAttacker,A2,CONTIGUOUS,6,agg,92,BOTH,E_sessions_to_match,92.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,CONTIGUOUS,6,agg,92,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,A2 computed
+ShoppingAttacker,A3,CONTIGUOUS,6,agg,92,BOTH,P_success,0.0323,"1-(1-1/92)^N, N=min(budget,A3_samples)=3",
+ShoppingAttacker,A3,CONTIGUOUS,6,agg,92,BOTH,E_sessions_to_match,92.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,CONTIGUOUS,6,agg,92,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A1,CONTIGUOUS,8,agg,140,NONE,P_success,0.0213,"1-(1-1/140)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,CONTIGUOUS,8,agg,140,NONE,E_sessions_to_match,140.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A1,CONTIGUOUS,8,agg,140,NONE,P_success,0.0213,1-(1-1/140)^3,
+ShoppingAttacker,A2,CONTIGUOUS,8,agg,140,NONE,P_success,0.26,"1-(1-1/140)^N, N=min(budget,A2_samples)=42",A2 computed
+ShoppingAttacker,A2,CONTIGUOUS,8,agg,140,NONE,E_sessions_to_match,140.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A2,CONTIGUOUS,8,agg,140,NONE,P_success,0.26,1-(1-1/140)^42,A2 computed
+ShoppingAttacker,A3,CONTIGUOUS,8,agg,140,NONE,P_success,1.0,"1-(1-1/140)^N, N=min(budget,A3_samples)=10000",
+ShoppingAttacker,A3,CONTIGUOUS,8,agg,140,NONE,E_sessions_to_match,140.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A3,CONTIGUOUS,8,agg,140,NONE,P_success,1.0,1-(1-1/140)^10000,
+ShoppingAttacker,A1,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.0213,"1-(1-1/140)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,CONTIGUOUS,8,agg,140,M1_BUDGET,E_sessions_to_match,140.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.0213,1-(1-1/140)^3,
+ShoppingAttacker,A2,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.0213,"1-(1-1/140)^N, N=min(budget,A2_samples)=3",A2 computed
+ShoppingAttacker,A2,CONTIGUOUS,8,agg,140,M1_BUDGET,E_sessions_to_match,140.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.0213,1-(1-1/140)^3,A2 computed
+ShoppingAttacker,A3,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.0213,"1-(1-1/140)^N, N=min(budget,A3_samples)=3",
+ShoppingAttacker,A3,CONTIGUOUS,8,agg,140,M1_BUDGET,E_sessions_to_match,140.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,CONTIGUOUS,8,agg,140,M1_BUDGET,P_success,0.0213,1-(1-1/140)^3,
+ShoppingAttacker,A1,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,0.0213,"1-(1-1/140)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,E_sessions_to_match,140.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A2,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,0.26,"1-(1-1/140)^N, N=min(budget,A2_samples)=42",A2 computed
+ShoppingAttacker,A2,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,E_sessions_to_match,140.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,A2 computed
+ShoppingAttacker,A3,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,1.0,"1-(1-1/140)^N, N=min(budget,A3_samples)=10000",
+ShoppingAttacker,A3,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,E_sessions_to_match,140.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,CONTIGUOUS,8,agg,140,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A1,CONTIGUOUS,8,agg,140,BOTH,P_success,0.0213,"1-(1-1/140)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,CONTIGUOUS,8,agg,140,BOTH,E_sessions_to_match,140.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,CONTIGUOUS,8,agg,140,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A2,CONTIGUOUS,8,agg,140,BOTH,P_success,0.0213,"1-(1-1/140)^N, N=min(budget,A2_samples)=3",A2 computed
+ShoppingAttacker,A2,CONTIGUOUS,8,agg,140,BOTH,E_sessions_to_match,140.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,CONTIGUOUS,8,agg,140,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,A2 computed
+ShoppingAttacker,A3,CONTIGUOUS,8,agg,140,BOTH,P_success,0.0213,"1-(1-1/140)^N, N=min(budget,A3_samples)=3",
+ShoppingAttacker,A3,CONTIGUOUS,8,agg,140,BOTH,E_sessions_to_match,140.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,CONTIGUOUS,8,agg,140,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A1,ARBITRARY,6,agg,1700,NONE,P_success,0.0018,"1-(1-1/1700)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,ARBITRARY,6,agg,1700,NONE,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A1,ARBITRARY,6,agg,1700,NONE,P_success,0.0018,1-(1-1/1700)^3,
+ShoppingAttacker,A2,ARBITRARY,6,agg,1700,NONE,P_success,0.0244,"1-(1-1/1700)^N, N=min(budget,A2_samples)=42",A2 computed
+ShoppingAttacker,A2,ARBITRARY,6,agg,1700,NONE,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A2,ARBITRARY,6,agg,1700,NONE,P_success,0.0244,1-(1-1/1700)^42,A2 computed
+ShoppingAttacker,A3,ARBITRARY,6,agg,1700,NONE,P_success,0.9972,"1-(1-1/1700)^N, N=min(budget,A3_samples)=10000",
+ShoppingAttacker,A3,ARBITRARY,6,agg,1700,NONE,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),
+ResendShoppingAttacker,A3,ARBITRARY,6,agg,1700,NONE,P_success,0.9972,1-(1-1/1700)^10000,
+ShoppingAttacker,A1,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.0018,"1-(1-1/1700)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,ARBITRARY,6,agg,1700,M1_BUDGET,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.0018,1-(1-1/1700)^3,
+ShoppingAttacker,A2,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.0018,"1-(1-1/1700)^N, N=min(budget,A2_samples)=3",A2 computed
+ShoppingAttacker,A2,ARBITRARY,6,agg,1700,M1_BUDGET,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.0018,1-(1-1/1700)^3,A2 computed
+ShoppingAttacker,A3,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.0018,"1-(1-1/1700)^N, N=min(budget,A3_samples)=3",
+ShoppingAttacker,A3,ARBITRARY,6,agg,1700,M1_BUDGET,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,ARBITRARY,6,agg,1700,M1_BUDGET,P_success,0.0018,1-(1-1/1700)^3,
+ShoppingAttacker,A1,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.0018,"1-(1-1/1700)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A2,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.0244,"1-(1-1/1700)^N, N=min(budget,A2_samples)=42",A2 computed
+ShoppingAttacker,A2,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,A2 computed
+ShoppingAttacker,A3,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.9972,"1-(1-1/1700)^N, N=min(budget,A3_samples)=10000",
+ShoppingAttacker,A3,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,ARBITRARY,6,agg,1700,M1P_IDEMPOTENT,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A1,ARBITRARY,6,agg,1700,BOTH,P_success,0.0018,"1-(1-1/1700)^N, N=min(budget,A1_samples)=3",
+ShoppingAttacker,A1,ARBITRARY,6,agg,1700,BOTH,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A1,ARBITRARY,6,agg,1700,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,
+ShoppingAttacker,A2,ARBITRARY,6,agg,1700,BOTH,P_success,0.0018,"1-(1-1/1700)^N, N=min(budget,A2_samples)=3",A2 computed
+ShoppingAttacker,A2,ARBITRARY,6,agg,1700,BOTH,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A2,ARBITRARY,6,agg,1700,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,A2 computed
+ShoppingAttacker,A3,ARBITRARY,6,agg,1700,BOTH,P_success,0.0018,"1-(1-1/1700)^N, N=min(budget,A3_samples)=3",
+ShoppingAttacker,A3,ARBITRARY,6,agg,1700,BOTH,E_sessions_to_match,1700.0,E=|Omega| (geometric mean),capped by budget
+ResendShoppingAttacker,A3,ARBITRARY,6,agg,1700,BOTH,P_success,0.0,idempotent issuance returns same rule on resend,
+ReplayAttacker,A1,PREFIX_SUFFIX,6,agg,24,NONE,P_success,0.0417,1/|Omega|=1/24,Q-collision; theoretical 1/|Omega|
+ReplayAttacker,A1,CONTIGUOUS,6,agg,92,NONE,P_success,0.0109,1/|Omega|=1/92,Q-collision; theoretical 1/|Omega|
+ReplayAttacker,A1,CONTIGUOUS,8,agg,140,NONE,P_success,0.0071,1/|Omega|=1/140,Q-collision; theoretical 1/|Omega|
+ReplayAttacker,A1,ARBITRARY,6,agg,1700,NONE,P_success,0.0006,1/|Omega|=1/1700,Q-collision; theoretical 1/|Omega|
+BruteForceAttacker,A1,PREFIX_SUFFIX,6,2,24,NONE,P_success,0.0,"3/2^H(m), H=25.2",answer-space guessing under lockout
+BruteForceAttacker,A1,PREFIX_SUFFIX,6,3,24,NONE,P_success,0.0,"3/2^H(m), H=27.83",answer-space guessing under lockout
+BruteForceAttacker,A1,PREFIX_SUFFIX,6,4,24,NONE,P_success,0.0,"3/2^H(m), H=30.46",answer-space guessing under lockout
+CollectorAttacker,A3,PREFIX_SUFFIX,6,agg,24,M2_OFF,obs_to_first_live_auth,3.5,E[k]_functional (design_space.csv),as-shipped
+CollectorAttacker,A3,PREFIX_SUFFIX,6,agg,24,M2_ON,obs_to_first_live_auth,resets@r,TSW rotates every r uses -> no full recovery,as-shipped
+CollectorAttacker,A3,PREFIX_SUFFIX,10,agg,,M2_OFF,obs_to_first_live_auth,8.99,E[k]_functional (design_space.csv),
+CollectorAttacker,A3,PREFIX_SUFFIX,10,agg,,M2_ON,obs_to_first_live_auth,resets@r,TSW rotates every r uses -> no full recovery,
+CollectorAttacker,A3,CONTIGUOUS,10,2,,M2_OFF,obs_to_first_live_auth,16.2068,E[k]_functional (design_space.csv),
+CollectorAttacker,A3,CONTIGUOUS,10,2,,M2_ON,obs_to_first_live_auth,resets@r,TSW rotates every r uses -> no full recovery,
+CollectorAttacker,A3,CONTIGUOUS,10,4,,M2_OFF,obs_to_first_live_auth,10.6477,E[k]_functional (design_space.csv),
+CollectorAttacker,A3,CONTIGUOUS,10,4,,M2_ON,obs_to_first_live_auth,resets@r,TSW rotates every r uses -> no full recovery,
+CollectorAttacker,A3,ARBITRARY,10,4,,M2_OFF,obs_to_first_live_auth,6.499,E[k]_functional (design_space.csv),
+CollectorAttacker,A3,ARBITRARY,10,4,,M2_ON,obs_to_first_live_auth,resets@r,TSW rotates every r uses -> no full recovery,
