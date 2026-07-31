@@ -8,7 +8,12 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Server-computed design-space table logged at startup (Phase 2 deliverable).
@@ -29,6 +34,9 @@ public class ExperimentStartupLogger implements ApplicationRunner {
     private final RuleSpaceCalculator ruleSpace;
     private final LeakageAnalyzer leakage;
 
+    /** rows accumulated for results/design_space.csv (feeds Figure 2) */
+    private final List<String> csvRows = new ArrayList<>();
+
     @Override
     public void run(ApplicationArguments args) {
         if (!props.isLogOmegaGridAtStartup()) return;
@@ -38,15 +46,29 @@ public class ExperimentStartupLogger implements ApplicationRunner {
         log.info("tswAlphabet={}({}), E[k] trials={}, seed={}. E[k]_functional targets the SUPPORT set (finite).",
                 props.getTswAlphabet(), alpha, EK_TRIALS, seed);
 
-        logGrid(List.of(2), "m=2", alpha, seed);
-        logGrid(List.of(3), "m=3", alpha, seed);
-        logGrid(List.of(4), "m=4", alpha, seed);
-        logGrid(List.of(2, 3, 4), "m={2,3,4} aggregate", alpha, seed);
+        csvRows.clear();
+        csvRows.add("policy,tswLength,m,omega,supportSize,deadChars,ekFunctional,hBits,alphabet");
+        logGrid(List.of(2), "m=2", "2", alpha, seed);
+        logGrid(List.of(3), "m=3", "3", alpha, seed);
+        logGrid(List.of(4), "m=4", "4", alpha, seed);
+        logGrid(List.of(2, 3, 4), "m={2,3,4} aggregate", "agg", alpha, seed);
 
         log.info("===== END DESIGN-SPACE TABLE =====");
+        writeCsv();
     }
 
-    private void logGrid(List<Integer> ms, String label, int alpha, long seed) {
+    private void writeCsv() {
+        try {
+            Path p = Path.of("results", "design_space.csv");
+            Files.createDirectories(p.getParent());
+            Files.write(p, String.join("\n", csvRows).concat("\n").getBytes());
+            log.info("Wrote {} ({} data rows)", p.toAbsolutePath(), csvRows.size() - 1);
+        } catch (IOException e) {
+            log.warn("Could not write design_space.csv: {}", e.getMessage());
+        }
+    }
+
+    private void logGrid(List<Integer> ms, String label, String mTag, int alpha, long seed) {
         log.info("----- GRID {} -----", label);
         log.info(String.format("%-14s %3s | %7s | %4s | %-24s %5s | %-10s | %s",
                 "policy", "L", "|Omega|", "supp", "support(1-based)", "dead", "E[k]_func", "H(m)"));
@@ -63,6 +85,12 @@ public class ExperimentStartupLogger implements ApplicationRunner {
                 log.info(String.format("%-14s %3d | %7d | %4d | %-24s %5d | %10.2f | %s",
                         policy, L, omega, support.size(), oneBased(support), dead,
                         ek.mean(), hm.toString().trim()));
+
+                String hBits = (ms.size() == 1)
+                        ? String.format(Locale.US, "%.2f", leakage.entropyBits(ms.get(0), alpha)) : "";
+                csvRows.add(String.format(Locale.US, "%s,%d,%s,%d,%d,%d,%.4f,%s,%s",
+                        policy, L, mTag, omega, support.size(), dead, ek.mean(), hBits,
+                        props.getTswAlphabet()));
             }
         }
     }
