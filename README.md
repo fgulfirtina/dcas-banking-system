@@ -65,3 +65,22 @@ cell is run with the real email delay to confirm the computation matches empiric
 Live-auth cells (CollectorAttacker) use a **fresh user per trial** so the
 lockout counter (`failedAttempts`, 3 → 5-min lock) never carries across trials;
 counters are never silently reset.
+
+### Match criterion (fixed before any run)
+
+A cell is **MATCH** iff the pre-registered `predicted` value lies **inside the
+observed 95% confidence interval** (`ci_low ≤ predicted ≤ ci_high`; binomial
+Wilson interval for probabilities, normal interval for means). Otherwise it is a
+**MISMATCH**. There is no third category, and the criterion is not relaxed after
+seeing results. Mismatching cells are reported separately — they are where the
+analytic model is wrong.
+
+### Controls (run before any real cell)
+
+- `control_positive`: attacker submits the CORRECT answer → observed P must be 1.0.
+- `control_negative`: attacker submits random garbage → observed P must be ≈0.
+
+No real cell is run until both controls pass. Each result row records the full
+boot configuration: `policy, L, mValues, defenseMode, B, r, rngMode, arm,
+mailMode (NOOP|REAL), N, seed`. The A2 validation cell is run under `mailMode=REAL`
+(real SMTP delay); no-op mail would falsely "validate" it at zero delay.
