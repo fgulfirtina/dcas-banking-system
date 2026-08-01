@@ -16,3 +16,7 @@ collector_M2_ON_r2,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,2,SECURE_R
 collector_M2_ON_r5,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,5,SECURE_RANDOM,NOOP,P_recover_before_rotation,500,395,0.79,0.752154,0.823423,0,live-auth before TSW rotation
 collector_M2_ON_r10,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,10,SECURE_RANDOM,NOOP,P_recover_before_rotation,500,498,0.996,0.985534,0.998902,0,live-auth before TSW rotation
 shopping_p_sample,Shopping_new_txn,A2,PREFIX_SUFFIX,6,2-3-4,NONE,-1,0,SECURE_RANDOM,REAL,p_per_sample,100,8,0.08,0.041093,0.149983,0,predict 1/|O|=0.04167
+collector_M2_ON_r4,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,4,SECURE_RANDOM,NOOP,P_recover_before_rotation,500,324,0.648,0.605153,0.68859,0,live-auth before TSW rotation
+collector_M2_ON_r7,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,7,SECURE_RANDOM,NOOP,P_recover_before_rotation,500,467,0.934,0.90876,0.952622,0,live-auth before TSW rotation
+collector_M2_OFF,CollectorAttacker,A3,CONTIGUOUS,10,2-3-4,NONE,-1,0,SECURE_RANDOM,NOOP,obs_to_first_live_auth,300,300,11.963333,11.190393,12.736274,0,mean observations to first successful live auth
+collector_M2_OFF,CollectorAttacker,A3,ARBITRARY,10,2-3-4,NONE,-1,0,SECURE_RANDOM,NOOP,obs_to_first_live_auth,300,300,9.163333,8.7703,9.556366,0,mean observations to first successful live auth
