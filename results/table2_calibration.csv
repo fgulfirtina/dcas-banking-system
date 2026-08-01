@@ -1,0 +1,22 @@
+cell,attacker,arm,policy,L,defenseMode,r,metric,predicted,observed,ci_low,ci_high,N,match,note
+control_positive,control,A3,PREFIX_SUFFIX,6,NONE,0,P_success,1.0,1.0,0.981154,1.0,200,MATCH,harness control
+control_negative,control,A3,PREFIX_SUFFIX,6,NONE,0,P_success,0.0,0.0,0.0,0.018846,200,MATCH,harness control
+shopping_p_sample,Shopping_new_txn,A3,PREFIX_SUFFIX,6,NONE,0,p_per_sample,0.041667,0.0455,0.041587,0.049762,10000,MATCH,
+replay,ReplayAttacker,A3,PREFIX_SUFFIX,6,NONE,0,P_success,0.041667,0.034,0.024431,0.047135,1000,MATCH,
+bruteforce,BruteForceAttacker,A3,PREFIX_SUFFIX,6,NONE,0,P_success,0.0,0.0,0.0,0.003827,1000,MATCH,
+collector_M2_OFF,CollectorAttacker,A3,PREFIX_SUFFIX,6,NONE,0,obs_to_first_live_auth,3.49296,3.44,3.295055,3.584945,500,MATCH,
+m1_budget_enforcement,Shopping_new_txn,A3,PREFIX_SUFFIX,6,BOTH,0,issuances_before_429,3.0,3,3,3,1,MATCH,
+m1p_resend_idempotent,ResendShopping,A3,PREFIX_SUFFIX,6,BOTH,0,distinct_rules_from_resend,1.0,1,1,1,11,MATCH,
+collector_M2_ON_r3,CollectorAttacker,A3,PREFIX_SUFFIX,6,NONE,3,P_recover_before_rotation,0.61357,0.332,0.29214,0.374422,500,MISMATCH,MISMATCH; corrected P(K<=r-1)=0.334 (see model_corrections.md)
+shopping_p_sample,Shopping_new_txn,A3,ARBITRARY,6,NONE,0,p_per_sample,0.000588,0.0006,0.000275,0.001309,10000,MATCH,
+shopping_p_sample,Shopping_new_txn,A3,CONTIGUOUS,8,NONE,0,p_per_sample,0.007143,0.007,0.005545,0.008834,10000,MATCH,
+shopping_capped,Shopping_new_txn,A3,PREFIX_SUFFIX,6,BOTH,0,P_success,0.11986,0.114,0.095761,0.135193,1000,MATCH,
+shopping_m1p,Shopping_new_txn,A3,PREFIX_SUFFIX,6,M1P_IDEMPOTENT,0,P_success,1.0,1.0,0.987357,1.0,300,MATCH,
+collector_M2_ON_r2,CollectorAttacker,A3,PREFIX_SUFFIX,6,NONE,2,P_recover_before_rotation,0.33535,0.0,0.0,0.007625,500,MISMATCH,MISMATCH; corrected P(K<=r-1)=0.000 (see model_corrections.md)
+collector_M2_ON_r5,CollectorAttacker,A3,PREFIX_SUFFIX,6,NONE,5,P_recover_before_rotation,0.88815,0.79,0.752154,0.823423,500,MISMATCH,MISMATCH; corrected P(K<=r-1)=0.786 (see model_corrections.md)
+collector_M2_ON_r10,CollectorAttacker,A3,PREFIX_SUFFIX,6,NONE,10,P_recover_before_rotation,0.99628,0.996,0.985534,0.998902,500,MATCH,
+shopping_p_sample,Shopping_new_txn,A2,PREFIX_SUFFIX,6,NONE,0,p_per_sample,0.041667,0.08,0.041093,0.149983,100,MATCH,
+collector_M2_ON_r4,CollectorAttacker,A3,PREFIX_SUFFIX,6,NONE,4,P_recover_before_rotation,0.60979,0.648,0.605153,0.68859,500,MATCH,out-of-sample; corrected P(K<=r-1)=0.610
+collector_M2_ON_r7,CollectorAttacker,A3,PREFIX_SUFFIX,6,NONE,7,P_recover_before_rotation,0.94144,0.934,0.90876,0.952622,500,MATCH,out-of-sample; corrected P(K<=r-1)=0.941
+collector_M2_OFF,CollectorAttacker,A3,CONTIGUOUS,10,NONE,0,obs_to_first_live_auth,12.582,11.963333,11.190393,12.736274,300,MATCH,
+collector_M2_OFF,CollectorAttacker,A3,ARBITRARY,10,NONE,0,obs_to_first_live_auth,8.9432,9.163333,8.7703,9.556366,300,MATCH,

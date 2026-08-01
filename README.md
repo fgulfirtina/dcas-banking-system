@@ -84,13 +84,14 @@ from the committed observations, so the figures are reproducible without a serve
 | `bruteforce` | 3-guess success under lockout (lower bound) | Fig 1 |
 | `m1_budget` / `m1p_resend` | M1 budget cap = B; M1' resend → 1 rule | Fig 1, Fig 4 |
 | `shopping_capped` / `shopping_m1p` | Shopping under BOTH (0.12) / M1' alone (1.0) | Fig 1, Fig 4 |
-| `collector_off` | E[k] to full TSW recovery (live auth) | Fig 1, Fig 2 |
-| `collector_on` (r) | P(recover before rotation) vs r | Fig 1, Fig 3 |
+| `collector_off` | E[k] to full TSW recovery (live auth) | Table 2, Fig 2 |
+| `collector_on` (r) | P(recover before rotation) vs r | Table 2, Fig 3 |
 
-Figures: **Fig 1** predicted-vs-observed calibration; **Fig 2** design space (|Ω| vs E[k],
-shopping-feasibility contours); **Fig 3** M2 rotation curve; **Fig 4** defense comparison
-(A1 vs A3). Sources: `attack-harness/analysis/fig{1..4}_*.py`, style in
-`attack-harness/analysis/fig_style.py`.
+Calibration (predicted vs observed for all cells) is **Table 2**
+(`results/table2_calibration.csv`), not a figure — 18+ rows of numbers read better as a
+table. Figures: **Fig 2** design space (|Ω| vs E[k]); **Fig 3** M2 rotation curve
+(corrected model + observations); **Fig 4** defense comparison (A1 vs A3). Sources:
+`attack-harness/analysis/fig{2,3,4}_*.py`, style in `attack-harness/analysis/fig_style.py`.
 
 ### Pre-registration commit chain (predictions precede observations)
 

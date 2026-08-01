@@ -18,7 +18,7 @@ figures:
 	python analysis/compare.py
 	python analysis/compare_phase4.py
 	python analysis/make_coverage.py
-	python attack-harness/analysis/fig1_calibration.py
+	python analysis/make_table2.py
 	python attack-harness/analysis/fig2_design_space.py
 	python attack-harness/analysis/fig3_rotation.py
 	python attack-harness/analysis/fig4_defenses.py
