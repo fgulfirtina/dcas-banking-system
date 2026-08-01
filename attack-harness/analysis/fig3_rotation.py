@@ -41,8 +41,8 @@ leg = [Line2D([], [], ls=(0, (5, 3)), color=fs.MUTED, label="pre-registered P(Kâ
        Line2D([], [], marker="*", ls="none", color="#12395F", ms=12, label="observed (out-of-sample r=4,7)")]
 ax.legend(handles=leg, loc="lower right", frameon=False, fontsize=6.6, handletextpad=0.3, labelspacing=0.3)
 
-ax.set_xlabel("TSW rotation period r  (successful DCAS uses before rotation)")
-ax.set_ylabel("P(attacker recovers TSW before rotation)")
+ax.set_xlabel("TSW rotation period r")
+ax.set_ylabel("P(recover TSW before rotation)")
 ax.set_xlim(0.7, 11.3); ax.set_ylim(-0.03, 1.03)
 ax.set_xticks(range(1, 12))
 fs.finish_axes(ax, ygrid=True)
