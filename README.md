@@ -62,6 +62,67 @@ A2/MAILBOX is **computed, not run**: `P_A2 = 1 − (1 − p_A3)^N`, with `p_A3`
 measured in the ORACLE arm and `N = T_window / T_delivery`. A single validation
 cell is run with the real email delay to confirm the computation matches empirics.
 
+## Reproducibility
+
+```bash
+cp .env.example .env            # then set DCAS_ENCRYPTION_KEY (openssl rand -base64 32)
+make up                         # postgres + app (experiment profile) via docker compose
+make experiments                # live attack harness (controls + as-shipped cells)
+make figures                    # regenerate every figure from the committed results/*.csv
+```
+
+`make figures` is fully offline: it re-derives all analysis CSVs and the four figures
+from the committed observations, so the figures are reproducible without a server.
+
+### What each experiment measures → which figure it feeds
+
+| harness cell | measures | feeds |
+|---|---|---|
+| `control_positive/negative` | harness sanity (correct→1.0, garbage→0) | (gate) |
+| `shopping_p_sample` | per-sample match rate p = 1/\|Ω\| (A3) | Fig 1, Fig 4 |
+| `replay` | 1-shot blind replay success = 1/\|Ω\| | Fig 1 |
+| `bruteforce` | 3-guess success under lockout (lower bound) | Fig 1 |
+| `m1_budget` / `m1p_resend` | M1 budget cap = B; M1' resend → 1 rule | Fig 1, Fig 4 |
+| `shopping_capped` / `shopping_m1p` | Shopping under BOTH (0.12) / M1' alone (1.0) | Fig 1, Fig 4 |
+| `collector_off` | E[k] to full TSW recovery (live auth) | Fig 1, Fig 2 |
+| `collector_on` (r) | P(recover before rotation) vs r | Fig 1, Fig 3 |
+
+Figures: **Fig 1** predicted-vs-observed calibration; **Fig 2** design space (|Ω| vs E[k],
+shopping-feasibility contours); **Fig 3** M2 rotation curve; **Fig 4** defense comparison
+(A1 vs A3). Sources: `attack-harness/analysis/fig{1..4}_*.py`, style in
+`attack-harness/analysis/fig_style.py`.
+
+### Pre-registration commit chain (predictions precede observations)
+
+```
+f27599e  Phase 3 pre-registration
+9e46967  Phase 3 pre-registration CORRECTION v2
+847da54  Phase 3 pre-registration (match criterion + controls)
+133e695  Phase 3 OBSERVATIONS          <- first result commit
+40ff0a3  Phase 4 pre-registration (corrected-M2 out-of-sample)
+aaaebe6  Phase 4 OBSERVATIONS
+```
+Commit order is the evidence that every prediction was fixed before its observation.
+The one post-hoc model change (M2, `P(K≤r)` → `P(K≤r−1)`) is documented in
+`results/model_corrections.md` and re-validated out-of-sample at r∈{4,7}.
+
+### coverage.csv
+
+`results/coverage.csv` accounts for **all 178 pre-registered cells**: `status` ∈
+{RUN, PARTIAL, DROPPED} with a reason for every DROPPED cell (no silent skips).
+Summary: 18 RUN, 1 PARTIAL, 159 DROPPED (A2 arms computed analytically, A1 arms
+derived from measured p, and other |Ω|/collector cells dropped for time — the model
+was validated, so remaining cells are derived analytically rather than swept).
+
+### Experiment protocol (full sweep)
+
+The full sweep restarts the app once per `(segment-policy, tsw-length, defense-mode, r)`
+cell (config via `--dcas.experiment.*`), because the server generates rules over the
+**registered TSW length**, so the harness registers a TSW of length = the cell's L. The
+A2 validation cell runs with `--dcas.experiment.mail-sink=false` (real SMTP delay); all
+other cells use the no-op mail sink so the sampling rate is decoupled from delivery
+latency (A2 is computed, not run — see `results/predictions.csv`).
+
 Live-auth cells (CollectorAttacker) use a **fresh user per trial** so the
 lockout counter (`failedAttempts`, 3 → 5-min lock) never carries across trials;
 counters are never silently reset.

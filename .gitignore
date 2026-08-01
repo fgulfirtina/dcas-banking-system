@@ -33,8 +33,9 @@ build/
 ### VS Code ###
 .vscode/
 
-### Secrets — never commit the keystore (contains a private key) ###
+### Secrets — never commit the keystore (contains a private key) or .env ###
 src/main/resources/keystore.p12
+.env
 
 ### Personal study material & generators (not part of the DCAS system) ###
 *.docx

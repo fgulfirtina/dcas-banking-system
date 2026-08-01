@@ -1,0 +1,30 @@
+# Minimal reproducible environment: PostgreSQL + the DCAS app (experiment profile).
+# Usage:  cp .env.example .env  &&  <edit key>  &&  docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: postgres
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DCAS_ENCRYPTION_KEY: ${DCAS_ENCRYPTION_KEY:?set DCAS_ENCRYPTION_KEY in .env}
+    command:
+      - --spring.datasource.url=jdbc:postgresql://db:5432/postgres
+      - --spring.datasource.username=postgres
+      - --spring.datasource.password=password
+      - --spring.profiles.active=experiment
+      - --dcas.experiment.mail-sink=true
+    ports: ["8443:8443"]
