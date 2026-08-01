@@ -1,0 +1,5 @@
+attacker,segment_policy,tsw_length,m_config,defense_mode,metric,predicted,formula
+CollectorAttacker,PREFIX_SUFFIX,6,agg,M2_ON_r4,P_recover_before_rotation,0.60979,CORRECTED: P(K<=r-1)=P(K<=3) (seeded MC); out-of-sample
+CollectorAttacker,PREFIX_SUFFIX,6,agg,M2_ON_r7,P_recover_before_rotation,0.94144,CORRECTED: P(K<=r-1)=P(K<=6) (seeded MC); out-of-sample
+CollectorAttacker,CONTIGUOUS,10,agg,M2_OFF,obs_to_first_live_auth,12.582,"E[k]_functional (design_space.csv, server-computed MC)"
+CollectorAttacker,ARBITRARY,10,agg,M2_OFF,obs_to_first_live_auth,8.9432,"E[k]_functional (design_space.csv, server-computed MC)"
