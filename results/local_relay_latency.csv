@@ -1,0 +1,2 @@
+metric,N,min_ms,p50_ms,p90_ms,p95_ms,max_ms,mean_ms,T_median_s,source
+delivery_latency_ms,100,4,6,7,8,11,6.02,0.006,"local SMTP sink (loopback), DCAS_EMAIL_SEND_MS marker"

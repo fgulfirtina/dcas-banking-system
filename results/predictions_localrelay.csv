@@ -1,0 +1,4 @@
+omega,segment_policy,tsw_length,arm,defense_mode,T_delivery_median,N_window,N_trials,P_predicted,formula,P_at_gmail_2131ms,notes
+24,PREFIX_SUFFIX,6,A2,NONE,0.006,15000,1000,1.0,1-(1-1/24)^(90/0.006),0.834279,local SMTP relay; delivery latency measured before this file was written
+140,CONTIGUOUS,8,A2,NONE,0.006,15000,1000,1.0,1-(1-1/140)^(90/0.006),0.261218,local SMTP relay; delivery latency measured before this file was written
+1700,ARBITRARY,6,A2,NONE,0.006,15000,1000,0.999853,1-(1-1/1700)^(90/0.006),0.024544,local SMTP relay; delivery latency measured before this file was written
