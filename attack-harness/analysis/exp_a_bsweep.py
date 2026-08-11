@@ -50,13 +50,18 @@ def rule_key(r):
 
 def one_trial(tgt, rcv, L, cap):
     """One Shopping_new_txn trial: fresh user, up to `cap` fresh issuances (server
-    429 stops earlier under a budget). Returns 1 if any issued rule == target."""
+    429 stops earlier under a budget). Returns 1 if any issued rule == target.
+    Raises on transport failure so a dead server can NEVER be scored as a miss."""
     au = fresh_user("a", H.tsw_for(L))
+    if not au.get("jwt"):
+        raise RuntimeError("registration/login failed (server unhealthy)")
     for i in range(cap):
         st, ch = H.issue(au, rcv, amount=1.00, nonce=f"n{i}")
         if st != 202:            # 429 => budget exhausted; anything else => stop
             break
         _, rule = H.oracle(au, ch["challengeId"])
+        if "tswIdx" not in rule:
+            raise RuntimeError(f"oracle returned no rule: {rule}")
         if rule_key(rule) == tgt:
             return 1
     return 0
@@ -94,17 +99,33 @@ def main():
 
     Bs = "UNLIMITED" if unlimited else str(a.B)
     print(f"[exp_a B={Bs}] N={a.N} omega={a.omega} cap={cap} P_pred={P_pred:.6f} workers={a.workers}")
-    succ = 0; done = 0; t0 = time.perf_counter()
+    succ = 0; done = 0; errs = 0; t0 = time.perf_counter()
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
         futs = [ex.submit(one_trial, tgt, rcv, a.L, cap) for _ in range(a.N)]
         for f in as_completed(futs):
-            succ += f.result(); done += 1
+            try:
+                succ += f.result()
+            except Exception as e:
+                errs += 1
+                if errs <= 3:
+                    print(f"   TRIAL ERROR ({type(e).__name__}): {str(e)[:120]}")
+            done += 1
             if done % 500 == 0:
                 el = time.perf_counter() - t0
-                print(f"   {done}/{a.N} succ={succ} p={succ/done:.4f} "
+                print(f"   {done}/{a.N} succ={succ} err={errs} p={succ/max(1,done-errs):.4f} "
                       f"({el:.0f}s, {done/el:.1f} trials/s)")
+    # INTEGRITY GATE: a dead/unhealthy server must abort the cell, never be recorded
+    # as a row of misses. No row is written unless every trial completed cleanly.
+    if errs:
+        print(f"ABORT: {errs}/{a.N} trials failed (server unhealthy) — NO ROW WRITTEN")
+        sys.exit(2)
     p_obs, lo, hi = H.wilson(succ, a.N)
-    verdict = "MATCH" if (lo <= P_pred <= hi) else "MISMATCH"
+    # CI inclusion with a numerical tolerance. At succ==N the Wilson upper bound is
+    # mathematically exactly 1.0 but evaluates to 1-1.1e-16 in float64, which would
+    # flip a genuine MATCH to MISMATCH on a rounding artifact. EPS is 7 orders of
+    # magnitude below the reported precision (6 dp), so it cannot mask a real gap.
+    EPS = 1e-9
+    verdict = "MATCH" if (lo - EPS <= P_pred <= hi + EPS) else "MISMATCH"
     delta = round(p_obs - P_pred, 6)
     row = {"B": Bs, "lockout": a.lockout, "arm": a.arm, "defenseMode": a.defenseMode,
            "omega": a.omega, "N": a.N, "successes": succ, "P_observed": round(p_obs, 6),
