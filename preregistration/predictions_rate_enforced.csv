@@ -1,0 +1,7 @@
+environment,omega,segment_policy,tsw_length,arm,defense_mode,T_delivery_s,T_rtt_s,T_window_s,N_window_predicted,N_windows_step_a,N_trials,P_predicted,formula,delivery_source
+local_sink,24,PREFIX_SUFFIX,6,A2,NONE,0.006,0.0130164,90.0,6914,20,50,1.0,"1-(1-1/24)^floor(90/max(0.006,0.0130164))","loopback SMTP sink (smtp_sink.py); results/local_relay_latency.csv, N=100"
+local_sink,140,CONTIGUOUS,8,A2,NONE,0.006,0.0130164,90.0,6914,20,50,1.0,"1-(1-1/140)^floor(90/max(0.006,0.0130164))","loopback SMTP sink (smtp_sink.py); results/local_relay_latency.csv, N=100"
+local_sink,1700,ARBITRARY,6,A2,NONE,0.006,0.0130164,90.0,6914,20,50,0.982893,"1-(1-1/1700)^floor(90/max(0.006,0.0130164))","loopback SMTP sink (smtp_sink.py); results/local_relay_latency.csv, N=100"
+public_smtp,24,PREFIX_SUFFIX,6,A2,NONE,2.131,0.0130164,90.0,42,20,50,0.832623,"1-(1-1/24)^floor(90/max(2.131,0.0130164))",smtp.gmail.com:587 submission as shipped in application.properties; Phase-2 p50
+public_smtp,140,CONTIGUOUS,8,A2,NONE,2.131,0.0130164,90.0,42,20,50,0.259979,"1-(1-1/140)^floor(90/max(2.131,0.0130164))",smtp.gmail.com:587 submission as shipped in application.properties; Phase-2 p50
+public_smtp,1700,ARBITRARY,6,A2,NONE,2.131,0.0130164,90.0,42,20,50,0.02441,"1-(1-1/1700)^floor(90/max(2.131,0.0130164))",smtp.gmail.com:587 submission as shipped in application.properties; Phase-2 p50
