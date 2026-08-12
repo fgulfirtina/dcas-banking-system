@@ -10,9 +10,25 @@ Latency is on x precisely because the earlier |Omega|-on-x version could not car
 at the shipped |Omega| = 24 all three latencies give P ~ 1, so nothing separated there.
 Swept along T the curves fan out, and the shipped design is visibly flat near 1.
 
-Model:  P = 1 - (1 - 1/|Omega|)^(90/T).  Checked against results/shopping_feasibility.csv:
-the CSV floors the session count to an integer, so agreement is EXACT wherever 90/T is a
-whole number and within 0.002 at T = 2.131 s (90/T = 42.23 -> 42).  Both are asserted.
+Model:  P = 1 - (1 - 1/|Omega|)^(90/max(T, T_RTT)).  Checked against
+results/shopping_feasibility.csv: the CSV floors the session count to an integer, so
+agreement is EXACT wherever 90/T is a whole number and within 0.002 at T = 2.131 s
+(90/T = 42.23 -> 42).  Both are asserted.
+
+The max(., T_RTT) is a POST-HOC correction (results/model_corrections.md sec. 8, made
+after the Experiment-B observations).  Delivery latency is not the only thing pacing the
+attacker: every sample also costs one HTTP round-trip to request the challenge, so once
+delivery is faster than the request channel the request channel binds.  Measured
+T_rtt = 0.0130164 s, i.e. the correction only bites on the leftmost 0.11 decade of this
+axis (X0 = 0.01 s).  Every tabulated row of shopping_feasibility.csv has T >= 0.05 s,
+so no assertion below is affected.
+
+FIGURE NOT REGENERATED with this correction pending a decision.  If it is regenerated,
+exactly one thing changes: the |Omega| = 1700 curve flattens at P = 0.982893 below
+T = 0.0130164 s instead of climbing to 0.994987 at T = 0.01 (delta -0.012090).  The
+|Omega| = 24 and 140 curves are saturated there and do not move at any T on the axis;
+the marked values at T = 2.131 s (0.83 / 0.26 / 0.02) and the annotation's T = 0.05 s
+comparison (0.6532 vs 0.2600) are unchanged.
 
 Encoding: |Omega| is ordinal here, so a single grey-blue hue ramp, darkest = as-shipped.
 COLOR_POLICY is not used -- that palette means segment policy elsewhere in the set.
@@ -28,8 +44,12 @@ FIG = os.path.join(ROOT, "figures"); os.makedirs(FIG, exist_ok=True)
 ROWS = list(csv.DictReader(open(os.path.join(ROOT, "results", "shopping_feasibility.csv"))))
 
 T_WINDOW, T_MEASURED, T_PRODUCTION = 90.0, 2.131, 0.1   # s; production relay is T < 0.1
+T_RTT = 0.0130164   # s, MEASURED single HTTP round-trip (GET /api/account/balance, N=100)
 
-def p_success(omega, t_d): return 1.0 - (1.0 - 1.0 / omega) ** (T_WINDOW / t_d)
+def p_success(omega, t_d):
+    # binding constraint is whichever channel is slower: out-of-band delivery, or the
+    # in-band request that asks for the challenge (model_corrections.md sec. 8)
+    return 1.0 - (1.0 - 1.0 / omega) ** (T_WINDOW / max(t_d, T_RTT))
 
 # Curve identity is carried by a legend under the panel, not by in-panel labels: with
 # three curves that all leave 1.0 together, no in-panel label for the topmost curve is
