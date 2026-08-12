@@ -13,8 +13,14 @@ fit in the TOTP validity window: N_A3 = floor(T_window / (2 * T_rtt)), giving
 
 T_rtt is a MEASURED single HTTP round-trip (GET /api/account/balance, N=100) taken
 just before this file was committed; value recorded below.
+
+Output policy: the committed record is preregistration/predictions_bsweep.csv and is
+never written by this script (see analysis/prereg_guard.py). Default output is
+results/generated/predictions_bsweep.csv; existing files are not clobbered.
 """
-import csv, os
+import csv, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from prereg_guard import resolve_out
 
 OMEGA = 24
 LOCKOUT = 3           # FIXED across every cell (server MAX_FAILED_ATTEMPTS); never varied
@@ -26,7 +32,7 @@ def geom(p, n):
     return 1.0 - (1.0 - p) ** n
 
 here = os.path.dirname(os.path.abspath(__file__))
-out = os.path.join(here, "..", "results", "predictions_bsweep.csv")
+out = resolve_out(os.path.join(here, ".."), "predictions_bsweep.csv", __doc__)
 
 rows = []
 p = 1.0 / OMEGA

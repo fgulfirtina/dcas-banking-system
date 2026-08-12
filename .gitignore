@@ -45,3 +45,9 @@ repomix-output.xml
 Mainframe_Podcast_Kaynagi.md
 A4/
 untitled/
+
+### DCAS evidence package ###
+# Derived output of the pre-registration generators. NEVER the record itself:
+# the record is preregistration/*.csv and is committed, not ignored.
+results/generated/
+__pycache__/

@@ -18,11 +18,11 @@ def predicted_for(row):
     cell = row["cell"]; L = row["L"]; policy = row["policy"]
     om = OMEGA_BY.get((policy, int(L)))
     def ek_lookup(mtag, metric):
-        with open(os.path.join(ROOT, "results", "predictions.csv")) as f:
+        with open(os.path.join(ROOT, "preregistration", "predictions.csv")) as f:
             for r in csv.DictReader(f):
                 if (r["attacker"] == "CollectorAttacker" and r["segment_policy"] == policy
                         and r["tsw_length"] == L and r["defense_mode"] == mtag and r["metric"] == metric):
-                    return float(r["predicted"]), f"predictions.csv:{mtag}"
+                    return float(r["predicted"]), f"preregistration/predictions.csv:{mtag}"
         return None, "n/a"
     if cell == "shopping_p_sample":
         return 1.0 / om, "1/|Omega|"
@@ -37,12 +37,12 @@ def predicted_for(row):
         return ek_lookup(f"M2_ON_r{r}", "P_recover_before_rotation")
     if cell in ("shopping_capped", "shopping_m1p"):
         dmap = {"shopping_capped": "BOTH", "shopping_m1p": "M1P_IDEMPOTENT"}
-        with open(os.path.join(ROOT, "results", "predictions.csv")) as f:
+        with open(os.path.join(ROOT, "preregistration", "predictions.csv")) as f:
             for r in csv.DictReader(f):
                 if (r["attacker"] == "Shopping_new_txn" and r["arm"] == "A3"
                         and r["defense_mode"] == dmap[cell] and r["metric"] == "P_success"
                         and r["segment_policy"] == policy and r["tsw_length"] == L):
-                    return float(r["predicted"]), f"predictions.csv:Shopping_new_txn/{dmap[cell]}"
+                    return float(r["predicted"]), f"preregistration/predictions.csv:Shopping_new_txn/{dmap[cell]}"
         return None, "n/a"
     if cell == "m1_budget_enforcement":
         return float(row["B"]), "= B"

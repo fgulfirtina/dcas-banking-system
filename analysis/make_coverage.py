@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Coverage accounting (mandatory): for every pre-registered cell in predictions.csv,
+Coverage accounting (mandatory): for every pre-registered cell in preregistration/predictions.csv,
 mark status = RUN | PARTIAL | DROPPED with a reason. No silent skips. -> results/coverage.csv
 """
 import csv, os
@@ -48,7 +48,7 @@ def classify(r):
         return "DROPPED", "A1 lockout-bounded, derived from measured p; direct full-run dropped (time)"
     return "DROPPED", "not booted (time)"
 
-preds = list(csv.DictReader(open(os.path.join(ROOT, "results", "predictions.csv"))))
+preds = list(csv.DictReader(open(os.path.join(ROOT, "preregistration", "predictions.csv"))))
 out = []
 for r in preds:
     st, reason = classify(r)

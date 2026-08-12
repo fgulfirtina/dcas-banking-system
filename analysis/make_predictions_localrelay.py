@@ -17,8 +17,14 @@ omega = 24 / 140 / 1700, i.e. large omega looks protective. At a production-grad
 relay latency the same formula gives ~1.0 for ALL THREE, i.e. the protection the
 design attributes to challenge-space size disappears. That was previously only
 computed; these predictions are registered so it can be MEASURED.
+
+Output policy: the committed record is preregistration/predictions_localrelay.csv and
+is never written by this script (see analysis/prereg_guard.py). Default output is
+results/generated/predictions_localrelay.csv; existing files are not clobbered.
 """
-import csv, os
+import csv, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from prereg_guard import resolve_out
 
 T_WINDOW = 90.0
 T_MEDIAN = 0.006          # MEASURED p50, s (local SMTP sink, N=100)
@@ -31,7 +37,7 @@ def p_success(omega, t):
 CELLS = [(24, "PREFIX_SUFFIX", 6), (140, "CONTIGUOUS", 8), (1700, "ARBITRARY", 6)]
 
 here = os.path.dirname(os.path.abspath(__file__))
-out = os.path.join(here, "..", "results", "predictions_localrelay.csv")
+out = resolve_out(os.path.join(here, ".."), "predictions_localrelay.csv", __doc__)
 
 rows = []
 for omega, policy, L in CELLS:

@@ -45,13 +45,15 @@ E[k]_functional, and per-session entropy H(m).
 
 ```bash
 python analysis/shopping_feasibility.py    # -> results/shopping_feasibility.csv
-python analysis/make_predictions.py        # -> results/predictions.csv
+python analysis/make_predictions.py        # -> results/generated/predictions.csv
+#   NOTE: this REGENERATES a comparison artefact. The pre-registration record is
+#   preregistration/predictions.csv and is never rewritten (see preregistration/README.md).
 ```
 Shopping success is geometric: `P = 1 − (1 − 1/|Ω|)^N`, `N = T_window / T_delivery`.
 
 ## Pre-registration (attack experiments)
 
-`results/predictions.csv` records the analytic prediction for every attack cell
+`preregistration/predictions.csv` records the analytic prediction for every attack cell
 (P_success, E[k], with the formula each came from). It is committed **as a
 separate commit that precedes any harness result commit** — the git commit order
 is the evidence that the predictions were fixed before the observations were
@@ -122,7 +124,7 @@ cell (config via `--dcas.experiment.*`), because the server generates rules over
 **registered TSW length**, so the harness registers a TSW of length = the cell's L. The
 A2 validation cell runs with `--dcas.experiment.mail-sink=false` (real SMTP delay); all
 other cells use the no-op mail sink so the sampling rate is decoupled from delivery
-latency (A2 is computed, not run — see `results/predictions.csv`).
+latency (A2 is computed, not run — see `preregistration/predictions.csv`).
 
 Live-auth cells (CollectorAttacker) use a **fresh user per trial** so the
 lockout counter (`failedAttempts`, 3 → 5-min lock) never carries across trials;

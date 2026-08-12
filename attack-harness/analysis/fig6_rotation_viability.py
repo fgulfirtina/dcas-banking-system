@@ -8,7 +8,7 @@
 Model.  P(recover before rotation) = P(K <= r-1), K = observed sessions until the attacker
 has seen every TSW support position.  K is drawn with the project's OWN leakage analyzer
 (analysis/make_predictions_phase4.py: select / support_size / sim_K), same seed and same
-100k trials that produced results/predictions_phase4.csv -- this script imports those
+100k trials that produced preregistration/predictions_phase4.csv -- this script imports those
 functions rather than restating the model, and asserts on load that they still reproduce
 the recorded E[k] values in design_space.csv and the recorded curve in
 m2_corrected_curve.csv.  The per-r values are written to results/m2_viability.csv.

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Phase-4 out-of-sample comparison: the 4 new collector cells vs the pre-registered
-corrected-model predictions (results/predictions_phase4.csv). MATCH iff predicted
+corrected-model predictions (preregistration/predictions_phase4.csv). MATCH iff predicted
 in observed 95% CI. -> results/comparison_phase4.csv"""
 import csv, os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 pred = {}
-for r in csv.DictReader(open(os.path.join(ROOT, "results", "predictions_phase4.csv"))):
+for r in csv.DictReader(open(os.path.join(ROOT, "preregistration", "predictions_phase4.csv"))):
     pred[(r["attacker"], r["segment_policy"], r["tsw_length"], r["defense_mode"], r["metric"])] = float(r["predicted"])
 
 def key_for(row):

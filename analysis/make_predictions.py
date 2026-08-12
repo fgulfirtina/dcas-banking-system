@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 PRE-REGISTRATION of analytic predictions, written BEFORE the attack harness runs.
-(Correction v2 â€” still no observations; see commit message for rationale.)
+(Correction v2 — still no observations; see commit message for rationale.)
 
 Model constants (grounded in earlier measurement / server computation):
   T_window   = 90 s        (TOTP validity: verify accepts current +/-1 window)
@@ -17,8 +17,17 @@ Attackers (v2 correction #1): ResendShoppingAttacker (resends within the SAME
 pending transaction) and Shopping_new_txn (opens a NEW transaction / new nonce)
 are SEPARATE. M1' (idempotent issuance) closes ONLY ResendShopping; Shopping_new_txn
 still draws fresh rules by varying the nonce, so M1' alone does not stop it.
+
+OUTPUT POLICY (reviewer round-2, finding 5.1)
+  The committed pre-registration record lives in `preregistration/` and is NEVER
+  written by this script. The default output is `results/generated/predictions.csv`,
+  the script REFUSES to overwrite an existing file unless `--force` is given, and it
+  refuses outright to write anywhere under `preregistration/`. Re-running this
+  generator therefore produces a comparison artefact, never a replacement record.
 """
-import csv, hashlib, math, os, random
+import csv, hashlib, math, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from prereg_guard import resolve_out
 
 T_WINDOW = 90.0
 T_DELIVERY = 2.131
@@ -32,6 +41,10 @@ MC_SEED = 0
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.join(here, "..")
+
+# Output path is resolved BEFORE the 100 000-trial Monte-Carlo, so a bad invocation
+# fails in milliseconds instead of after several minutes of simulation.
+out = resolve_out(root, "predictions.csv", __doc__)
 
 def geom(p, n):
     return 1.0 - (1.0 - p) ** n
@@ -116,7 +129,7 @@ for (policy, L), om in OMEGA.items():
     add("ReplayAttacker", "A1", policy, L, "agg", om, "NONE", "P_success",
         1.0 / om, f"1/|Omega|=1/{om}", "Q-collision, 1 blind attempt")
 
-# ---- BruteForceAttacker (baseline) â€” bounds, labeled (correction #3) ----
+# ---- BruteForceAttacker (baseline) — bounds, labeled (correction #3) ----
 for m, H in ((2, 25.20), (3, 27.83), (4, 30.46)):
     add("BruteForceAttacker", "A1", "PREFIX_SUFFIX", 6, str(m), 24, "NONE", "P_success",
         LOCKOUT / (2 ** H), f"{LOCKOUT}/2^H(m), H={H}",
@@ -142,7 +155,6 @@ for policy, L, mcfg in collector_cells:
             p_le, f"P(K<=r={r}) from K-distribution (seeded MC, {MC_TRIALS} trials)",
             "attacker must recover support within r observed completions before TSW rotates")
 
-out = os.path.join(root, "results", "predictions.csv")
 os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=["attacker", "arm", "segment_policy", "tsw_length", "m_config",

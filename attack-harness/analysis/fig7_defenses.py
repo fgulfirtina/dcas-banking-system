@@ -9,7 +9,7 @@
 Observation capability is on x because that is the dimension the finding lives in; a bar
 chart or a 2x2 matrix collapses it.
 
-Values (prefix/suffix L = 6, |Omega| = 24, B = 3), taken from results/predictions.csv and
+Values (prefix/suffix L = 6, |Omega| = 24, B = 3), taken from preregistration/predictions.csv and
 cross-checked against the closed forms in this script:
   A1 blind    1-(1-1/|Omega|)^B          = 0.11986   lockout-bounded
   A2 mailbox  1-(1-1/|Omega|)^N, N=42    = 0.83262   N = floor(90 s / 2.131 s), measured
@@ -32,7 +32,7 @@ fs.apply()
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 FIG = os.path.join(ROOT, "figures"); os.makedirs(FIG, exist_ok=True)
 RES = os.path.join(ROOT, "results")
-PRED = list(csv.DictReader(open(os.path.join(RES, "predictions.csv"))))
+PRED = list(csv.DictReader(open(os.path.join(ROOT, "preregistration", "predictions.csv"))))
 OBS = list(csv.DictReader(open(os.path.join(RES, "attack_results.csv"))))
 
 def predicted(arm, mode):

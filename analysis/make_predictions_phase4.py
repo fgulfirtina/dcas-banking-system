@@ -4,8 +4,15 @@ Phase 4 pre-registration (SEPARATE commit, before running).
 Out-of-sample validation of the CORRECTED M2 model P(recover)=P(K<=r-1) at
 r in {4,7} (values NOT used to derive the correction), plus two E[k] axis points
 pulled from the server-computed design_space.csv.
+
+Output policy: the committed record is preregistration/predictions_phase4.csv and is
+never written by this script (see analysis/prereg_guard.py). Default output is
+results/generated/predictions_phase4.csv; existing files are not clobbered.
 """
-import csv, os, random
+import csv, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from prereg_guard import resolve_out
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 MC_TRIALS = 100_000
 
@@ -32,6 +39,10 @@ def sim_K(policy, ms, L, seed=0, trials=MC_TRIALS):
     return ks
 
 ms = [2, 3, 4]
+# NOTE: attack-harness/analysis/fig6_rotation_viability.py imports the model by exec'ing
+# everything ABOVE the `ms = [2, 3, 4]` line. Keep every side effect (argument parsing,
+# file writing) BELOW this marker, or fig6 will try to parse its own argv.
+OUT = resolve_out(ROOT, "predictions_phase4.csv", __doc__)
 ks = sim_K("PREFIX_SUFFIX", ms, 6)
 def p_le(r): return sum(1 for k in ks if k <= r) / len(ks)
 
@@ -54,7 +65,8 @@ for policy, L in (("CONTIGUOUS", "10"), ("ARBITRARY", "10")):
                  "predicted": ek[(policy, L, "agg")],
                  "formula": "E[k]_functional (design_space.csv, server-computed MC)"})
 
-out = os.path.join(ROOT, "results", "predictions_phase4.csv")
+out = OUT
+os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=["attacker", "segment_policy", "tsw_length", "m_config",
                                       "defense_mode", "metric", "predicted", "formula"])
