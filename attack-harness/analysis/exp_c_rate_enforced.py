@@ -107,13 +107,20 @@ def fresh_attacker(L, tag):
     return u
 
 
-def run_window(att, rcv, tgt, deadline, cap=None):
+def run_window(att, rcv, tgt, deadline, stop_on_hit=True):
     """One real wall-clock window for one sequential attacker.
 
     Returns (issuances_completed, hit, read_rtts, elapsed, err).
     A round is counted only if it COMPLETED at or before the deadline; a round is
-    only started if there is time left. `cap` stops the loop early (Step B: the
-    attacker has won and the window ends).
+    only started if there is time left.
+
+    `stop_on_hit` is the difference between the two steps and it matters:
+      STEP B (True)   a match ends the window -- the attacker has won and stops.
+      STEP A (False)  the match is still checked, because it is part of the round
+                      being timed, but it does NOT end the window. Step A measures
+                      the window's CAPACITY; stopping at the first match would
+                      truncate it to a draw from a geometric distribution and, at
+                      omega = 24, would report ~24 instead of the real capacity.
     """
     n = 0
     hit = False
@@ -145,9 +152,8 @@ def run_window(att, rcv, tgt, deadline, cap=None):
         n += 1
         if rule_key(rule) == tgt:
             hit = True
-            break
-        if cap is not None and n >= cap:
-            break
+            if stop_on_hit:
+                break
     return n, hit, reads, time.perf_counter() - t_start, err
 
 
@@ -201,7 +207,8 @@ def step_a(a):
         att = fresh_attacker(a.L, f"w{w}")        # setup is OUTSIDE the timed window
         log.since()                               # drop setup markers
         t0 = time.perf_counter()
-        n, hit, reads, elapsed, err = run_window(att, rcv, tgt, t0 + a.window_seconds)
+        n, hit, reads, elapsed, err = run_window(att, rcv, tgt, t0 + a.window_seconds,
+                                                 stop_on_hit=False)
         dels, fails = log.since()
         row = {"environment": a.environment, "window_index": w,
                "T_delivery_median_s": median([d / 1000.0 for d in dels]),
