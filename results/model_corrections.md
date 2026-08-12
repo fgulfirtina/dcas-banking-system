@@ -2,6 +2,7 @@
 
 1. §1–§5 — M2 (TSW rotation) collector: pre-registered P(K≤r) -> corrected P(K≤r−1).
 2. §6 — the predictions generator was non-deterministic; committed values are authoritative.
+3. §7 — `T_rtt` / `N_A3`: two undeclared measurements reconciled.
 
 ---
 
@@ -149,3 +150,93 @@ MATCH/MISMATCH verdict anywhere in the package changes.
 | r=7 perturbed band | 0.94144 ± 0.00382 | [0.937620, 0.945260] | was [0.93764, 0.94524] — tightened |
 | r=7 ratio | 0.021931 / 0.00382 | 5.74 | was "5.8×" — **corrected** (5.8 was rounded from a coarser spread) |
 | deterministic re-run | SHA-256-seeded `sim_K` | 0.61079 (3/3 processes) | verified |
+
+---
+
+# 7. Parameter reconciliation — `T_rtt` and `N_A3` (declared, was silent)
+
+Reviewer round-2 finding 5.6: the package carried **two** values of the HTTP
+round-trip time and therefore two values of the A3 window budget `N_A3`, with no
+statement anywhere that the parameter had changed.
+
+## 7.1 Where each value appears
+
+| value | `N_A3` | appears in | provenance |
+|---|---|---|---|
+| `T_rtt = 0.0137 s` | `floor(90/(2·0.0137)) = 3284` | `analysis/make_predictions.py` (constant + header), and therefore every `^3284` formula string in `preregistration/predictions.csv` (12 rows) | "MEASURED p50 fast HTTP round-trip; **GET /login**, N=100", Phase 3, 2026-07-31 |
+| `T_rtt = 0.0130164 s` | `floor(90/(2·0.0130164)) = 3457` | `analysis/make_predictions_bsweep.py` (constant), `preregistration/predictions_bsweep.csv` (`T_rtt_s` column, all 6 rows; `N_A3` column, UNLIMITED row), `attack-harness/analysis/exp_a_bsweep.py` (`--n_a3` default) | "MEASURED single HTTP round-trip, **GET /api/account/balance**, N=100, taken just before this file was committed", 2026-08-11 |
+
+A docstring in `attack-harness/analysis/fig7_defenses.py` also quoted `^3284`; it now
+quotes both and says which is which. `results/coverage.csv` refers to `N_A3`
+symbolically and needs no change.
+
+## 7.2 Which is correct
+
+**Neither is an error — they are two different measurements**, five and a half weeks
+apart, against **two different endpoints**. The −5.0 % move
+(`(0.0130164 − 0.0137)/0.0137`) is a re-measurement, not a correction, and it was never
+declared. That is the actual defect.
+
+**The current value is `T_rtt = 0.0130164 s`, `N_A3 = 3457`**, for two reasons:
+
+1. it is the later measurement, taken on the same machine and build that ran the only
+   live A3 sweep in the package (Experiment A, `results/b_sweep.csv`);
+2. it times `GET /api/account/balance` — an authenticated JSON endpoint, which is what
+   the A3 attacker's `issue` + `read-rule` round-trips actually are. `GET /login` is an
+   unauthenticated HTML page and is the worse proxy.
+
+Everything forward-looking now uses 3457. Exactly one file keeps 0.0137, deliberately:
+`analysis/make_predictions.py`, because that script is the generator **of** the frozen
+`preregistration/predictions.csv`. Rewriting its constant would make the script claim to
+produce a record it did not produce. The constant now carries a comment saying so.
+
+**Gap that remains, stated rather than hidden:** neither RTT measurement has a committed
+raw artefact. Both exist only as a literal in a generator header — unlike the delivery
+latency, which has `results/local_relay_latency.csv` (n, min, p50, p90, p95, max). Two
+numbers that a window budget hangs on should be recorded the same way. Not fixed in this
+round; listed in `results/deviations.md`.
+
+## 7.3 What the difference changes — the whole of it, numerically
+
+`N_A3` enters exactly 12 rows of `preregistration/predictions.csv`: `Shopping_new_txn`
+and `ResendShopping` at arm A3 with `defense_mode` in {NONE, M1P_IDEMPOTENT}, i.e. the
+cells where the M1 budget does not cap the attacker first.
+`P = 1 − (1 − 1/ω)^N_A3`:
+
+| ω | rows | P at N=3284 (recorded) | P at N=3457 (current) | Δ |
+|---|---|---|---|---|
+| 24 | 3 | 1.00000 | 1.00000 | 0.000000 |
+| 92 | 3 | 1.00000 | 1.00000 | 0.000000 |
+| 140 | 3 | 1.00000 | 1.00000 | 0.000000 |
+| 1700 | 3 | 0.85519 | 0.86921 | **+0.014015** |
+
+(The three ω ≤ 140 families are saturated: at ω = 140 the miss probability is
+`(139/140)^3284 = 5.9 × 10⁻¹¹`, so the fifth decimal cannot move.)
+
+`E_sessions_to_match = |Ω|` does not involve `N_A3` and is unchanged.
+
+## 7.4 Which results this affects: **none**
+
+Checked against every scored cell in the package:
+
+- `results/tableA1_calibration.csv` — 21 cells. Predictions come from `1/|Ω|` (5 cells),
+  the budget-capped form `1−(1−1/24)^3` (1 cell), Monte-Carlo `P(K≤r−1)` / `E[K]`
+  (9 cells), controls and exact counts (6 cells). **Zero cells use an `N_A3`-derived
+  prediction.**
+- `results/table2_calibration.csv`, `results/comparison.csv`,
+  `results/comparison_phase4.csv` — same set of cells; no `N_A3`-derived prediction is
+  scored anywhere.
+- `results/b_sweep.csv` UNLIMITED row already uses 3457, and its verdict is invariant:
+  `1−(1−1/24)^3284` and `1−(1−1/24)^3457` are both `1.0` in float64, and the observed
+  Wilson interval is [0.999616, 1.0].
+- The ω = 1700 A3 row — the only one that moves — is marked `RUN` in
+  `results/coverage.csv` with the note *"p_sample measured p = 1/|Omega|;
+  P = 1−(1−p)^N_A3 derived"*. It is **derived, not scored**: what was measured is
+  `p_per_sample` (0.0006 vs 1/1700 = 0.000588, MATCH), and that measurement contains no
+  `N_A3`.
+- `figures/fig7_defenses.png` draws the A3/NONE point at ω = 24, which is 1.0 under
+  both. Figure unchanged (verified: byte-identical PNG after re-run).
+
+So: 0 of 21 calibration verdicts, 0 of 6 B-sweep verdicts and 0 of 3 local-relay
+verdicts change. The single moving number, 0.85519 → 0.86921, appears in no scored
+comparison and in no figure.

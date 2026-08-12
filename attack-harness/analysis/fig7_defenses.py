@@ -14,7 +14,13 @@ cross-checked against the closed forms in this script:
   A1 blind    1-(1-1/|Omega|)^B          = 0.11986   lockout-bounded
   A2 mailbox  1-(1-1/|Omega|)^N, N=42    = 0.83262   N = floor(90 s / 2.131 s), measured
                                                      delivery latency
-  A3 oracle   1-(1-1/|Omega|)^3284       = 1.0
+  A3 oracle   1-(1-1/|Omega|)^N_A3       = 1.0   N_A3 = 3284 in the frozen record
+                                                 (T_rtt = 0.0137 s); the current
+                                                 measured T_rtt = 0.0130164 s gives
+                                                 N_A3 = 3457. Both give 1.0 at
+                                                 |Omega| = 24 to 6 dp, so this panel
+                                                 is unaffected -- see
+                                                 results/model_corrections.md sec. 7.
 M1' alone is asserted to be IDENTICAL to no-defence in all three arms, so it is not a
 third line -- the top line's label says so instead.
 

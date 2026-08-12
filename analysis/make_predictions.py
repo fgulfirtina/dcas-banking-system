@@ -31,9 +31,18 @@ from prereg_guard import resolve_out
 
 T_WINDOW = 90.0
 T_DELIVERY = 2.131
+# T_rtt: the PHASE-3 measurement (GET /login, N=100, 2026-07-31). It is SUPERSEDED for
+# all new work by 0.0130164 s (GET /api/account/balance, N=100, 2026-08-11 — an
+# authenticated JSON endpoint, so a better proxy for the attacker's issue round-trip),
+# which gives N_A3 = 3457. See results/model_corrections.md section 7.
+# It is deliberately NOT updated here: this script is the generator OF the frozen record
+# in preregistration/predictions.csv, and changing the constant would make the script
+# describe a record it did not produce. The numeric consequence of the two values is
+# tabulated in section 7 — exactly one prediction family moves (|Omega|=1700, arm A3,
+# unbudgeted: 0.85519 -> 0.86921) and no calibration verdict depends on it.
 T_RTT = 0.0137
 N_A2 = math.floor(T_WINDOW / T_DELIVERY)          # 42
-N_A3 = math.floor(T_WINDOW / (2 * T_RTT))         # 3284
+N_A3 = math.floor(T_WINDOW / (2 * T_RTT))         # 3284 (current value would be 3457)
 LOCKOUT = 3
 BUDGET_B = 3
 MC_TRIALS = 100_000
