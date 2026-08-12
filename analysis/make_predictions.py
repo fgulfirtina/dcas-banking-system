@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 PRE-REGISTRATION of analytic predictions, written BEFORE the attack harness runs.
-(Correction v2 — still no observations; see commit message for rationale.)
+(Correction v2 â€” still no observations; see commit message for rationale.)
 
 Model constants (grounded in earlier measurement / server computation):
   T_window   = 90 s        (TOTP validity: verify accepts current +/-1 window)
@@ -18,7 +18,7 @@ pending transaction) and Shopping_new_txn (opens a NEW transaction / new nonce)
 are SEPARATE. M1' (idempotent issuance) closes ONLY ResendShopping; Shopping_new_txn
 still draws fresh rules by varying the nonce, so M1' alone does not stop it.
 """
-import csv, math, os, random
+import csv, hashlib, math, os, random
 
 T_WINDOW = 90.0
 T_DELIVERY = 2.131
@@ -53,9 +53,17 @@ def support_size(policy, ms, L):
         s |= (set(range(0, m)) | set(range(L - m, L))) if policy == "PREFIX_SUFFIX" else set(range(L))
     return len(s)
 
+def _stable_seed(seed, policy, L, ms):
+    # EXPLICIT, process-independent seed. The previous version used Python's
+    # built-in hash((policy, L, tuple(ms))), which is randomized per process
+    # (PYTHONHASHSEED), so this script was NOT reproducible (reviewer N2). A
+    # SHA-256 digest of the config gives a fixed per-cell seed across runs.
+    h = hashlib.sha256(f"{seed}|{policy}|{L}|{tuple(ms)}".encode()).hexdigest()
+    return int(h[:16], 16)
+
 def sim_K(policy, ms, L, trials=MC_TRIALS, seed=MC_SEED):
     target = support_size(policy, ms, L)
-    rng = random.Random(seed * 1_000_003 + hash((policy, L, tuple(ms))) % 997)
+    rng = random.Random(_stable_seed(seed, policy, L, ms))
     ks = []
     for _ in range(trials):
         cov = set(); k = 0
@@ -108,7 +116,7 @@ for (policy, L), om in OMEGA.items():
     add("ReplayAttacker", "A1", policy, L, "agg", om, "NONE", "P_success",
         1.0 / om, f"1/|Omega|=1/{om}", "Q-collision, 1 blind attempt")
 
-# ---- BruteForceAttacker (baseline) — bounds, labeled (correction #3) ----
+# ---- BruteForceAttacker (baseline) â€” bounds, labeled (correction #3) ----
 for m, H in ((2, 25.20), (3, 27.83), (4, 30.46)):
     add("BruteForceAttacker", "A1", "PREFIX_SUFFIX", 6, str(m), 24, "NONE", "P_success",
         LOCKOUT / (2 ** H), f"{LOCKOUT}/2^H(m), H={H}",
