@@ -39,6 +39,26 @@ COLOR_ARM = {               # Fig 1, 4 — threat-model arm
 DEFENSE_RAMP = ["#BDBDBD", "#7A9BC4", "#3B6FA8", "#12395F"]   # none -> both
 MARKER_DEFENSE = {"none": "o", "m1": "s", "m1p": "^", "both": "D"}
 
+# Fig 7 (and Fig 1) — DEFENCE CONFIGURATION, a third entity class: not a segment policy
+# and not a threat-model arm.  Two categories only, so a hue pair rather than a ramp.
+# WARNING: "#CC79A7" is also the current value of COLOR_ARM["A3_oracle"].  No drawn figure
+# uses COLOR_ARM yet, but Fig 1 is meant to; if it does, that arm must be re-hued or the
+# same purple will mean "oracle attacker" there and "no defence" here.
+COLOR_DEFENCE = {"none": "#CC79A7", "m1": INK}
+
+# --- drawn text for the CSV / Java enum values ---------------------------------
+# The enum names are SHOUTED_SNAKE_CASE; a reader should never have to parse that on
+# a figure.  CSV values and code identifiers keep the enum spelling -- only the drawn
+# string changes.  Every figure in the set reads its policy text from here.
+DISPLAY_NAME = {"PREFIX_SUFFIX": "prefix/suffix",
+                "CONTIGUOUS": "contiguous",
+                "ARBITRARY": "arbitrary"}
+
+def display_name(key, sentence_case=False):
+    """Human-readable name for an enum value; sentence_case=True for legend entries."""
+    s = DISPLAY_NAME[key]
+    return s[0].upper() + s[1:] if sentence_case else s
+
 def apply():
     mpl.rcParams.update(RC_PARAMS)
     mpl.rcParams.update({"axes.edgecolor": INK, "text.color": INK,

@@ -1,0 +1,22 @@
+cell,metric,predicted,observed,ci_low,ci_high,N,corrected_prediction,verdict
+"control, positive",P_success,1.0,1.0,0.981154,1.0,200,,MATCH
+"control, negative",P_success,0.0,0.0,0.0,0.018846,200,,MATCH
+"shopping A3, prefix/suffix L=6",p_per_sample,0.041667,0.0455,0.041587,0.049762,10000,,MATCH
+"replay A3, prefix/suffix L=6",P_success,0.041667,0.034,0.024431,0.047135,1000,,MATCH
+"brute force A3, prefix/suffix L=6",P_success,0.0,0.0,0.0,0.003827,1000,,MATCH
+"shopping A3, arbitrary L=6",p_per_sample,0.000588,0.0006,0.000275,0.001309,10000,,MATCH
+"shopping A3, contiguous L=8",p_per_sample,0.007143,0.007,0.005545,0.008834,10000,,MATCH
+"shopping A2, prefix/suffix L=6",p_per_sample,0.041667,0.08,0.041093,0.149983,100,,MATCH
+M1 budget enforcement,issuances_before_429,3.0,3,exact,exact,1,,MATCH
+M1' resend idempotence,distinct_rules_from_resend,1.0,1,exact,exact,11,,MATCH
+"shopping, M1+M1' (B=3)",P_success,0.11986,0.114,0.095761,0.135193,1000,,MATCH
+"shopping, M1' alone",P_success,1.0,1.0,0.987357,1.0,300,,MATCH
+"collector, M2 off, prefix/suffix L=6",obs_to_first_live_auth,3.49296,3.44,3.295055,3.584945,500,,MATCH
+"collector, M2 off, contiguous L=10",obs_to_first_live_auth,12.582,11.963333,11.190393,12.736274,300,,MATCH
+"collector, M2 off, arbitrary L=10",obs_to_first_live_auth,8.9432,9.163333,8.7703,9.556366,300,,MATCH
+"collector, M2 on, r=2",P_recover_before_rotation,0.33535,0.0,0.0,0.007625,500,0.000,MISMATCH
+"collector, M2 on, r=3",P_recover_before_rotation,0.61357,0.332,0.29214,0.374422,500,0.334,MISMATCH
+"collector, M2 on, r=4",P_recover_before_rotation,0.60979,0.648,0.605153,0.68859,500,,MATCH (out-of-sample)
+"collector, M2 on, r=5",P_recover_before_rotation,0.88815,0.79,0.752154,0.823423,500,0.786,MISMATCH
+"collector, M2 on, r=7",P_recover_before_rotation,0.94144,0.934,0.90876,0.952622,500,,MATCH (out-of-sample)
+"collector, M2 on, r=10",P_recover_before_rotation,0.99628,0.996,0.985534,0.998902,500,,MATCH
