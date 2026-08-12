@@ -2,6 +2,7 @@ package org.otp.dcas_banking_system.config;
 
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -21,6 +22,7 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 @Slf4j
 @Configuration
 @Profile("experiment")
+@ConditionalOnProperty(name = "dcas.experiment.mail-sink", havingValue = "true", matchIfMissing = true)
 public class MailSinkConfig {
 
     @Bean

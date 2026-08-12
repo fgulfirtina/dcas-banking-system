@@ -1,0 +1,4 @@
+omega,T_delivery_median,N_window,N_trials,successes,P_observed,ci_low,ci_high,P_predicted,delta,verdict,seed
+24,0.006,15000,1000,1000,1.0,0.996173,1.0,1.0,0.0,MATCH,0
+140,0.006,15000,1000,1000,1.0,0.996173,1.0,1.0,0.0,MATCH,0
+1700,0.006,15000,300,300,1.0,0.987357,1.0,0.999853,0.000147,MATCH,0

@@ -46,6 +46,20 @@ def fresh_user(tag, tsw):
 def rule_key(r):
     return (tuple(r['tswIdx']), tuple(r['totpIdx']), r['tswFirst'])
 
+def one_trial_retry(tgt, rcv, L, cap, tries=4):
+    """Retry a trial that fails for TRANSPORT reasons (server restart window, socket
+    reset). A transport failure is not evidence about the attacker, so it must never
+    be scored as a miss; re-running the trial is the correct handling. Only when all
+    retries are exhausted does the error propagate and abort the cell."""
+    last = None
+    for t in range(tries):
+        try:
+            return one_trial(tgt, rcv, L, cap)
+        except Exception as e:
+            last = e
+            time.sleep(1.5 * (t + 1))
+    raise last
+
 def one_trial(tgt, rcv, L, cap):
     """Raises on transport failure so a dead server can never be scored as a miss."""
     au = fresh_user("a", H.tsw_for(L))
@@ -73,8 +87,8 @@ def main():
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--restart-every", type=int, default=0,
                     help="restart the app every N trials (bounds pending-challenge heap)")
-    ap.add_argument("--restart-cmd", default="",
-                    help="shell command that restarts the app and exits 0 when ready")
+    ap.add_argument("--restart-script", default="",
+                    help="path to a no-arg bash script that restarts the app, exit 0 when ready")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
@@ -99,12 +113,14 @@ def main():
     remaining = a.N; chunk_i = 0
     while remaining > 0:
         this = min(chunk, remaining)
-        if chunk_i > 0 and a.restart_cmd:
+        if chunk_i > 0 and a.restart_script:
             print(f"   -- restarting app before chunk {chunk_i+1} (heap hygiene) --", flush=True)
-            if subprocess.call(a.restart_cmd, shell=True) != 0:
+            # invoke bash directly: shell=True would go through cmd.exe on Windows,
+            # which does not honour POSIX quoting and silently fails to find the script
+            if subprocess.call(["bash", a.restart_script]) != 0:
                 print("ABORT: app restart failed — NO ROW WRITTEN"); sys.exit(3)
         with ThreadPoolExecutor(max_workers=a.workers) as ex:
-            futs = [ex.submit(one_trial, tgt, rcv, a.L, n_window) for _ in range(this)]
+            futs = [ex.submit(one_trial_retry, tgt, rcv, a.L, n_window) for _ in range(this)]
             for f in as_completed(futs):
                 try:
                     succ += f.result()
