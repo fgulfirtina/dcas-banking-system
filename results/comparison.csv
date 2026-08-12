@@ -4,15 +4,19 @@ control_negative,control,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,0,NOOP,P_success,200,0
 shopping_p_sample,Shopping_new_txn,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,0,NOOP,p_per_sample,10000,0.0455,0.041587,0.049762,0.041667,1/|Omega|,0.003833,MATCH,0
 replay,ReplayAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,0,NOOP,P_success,1000,0.034,0.024431,0.047135,0.041667,1/|Omega|,-0.007667,MATCH,0
 bruteforce,BruteForceAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,0,NOOP,P_success,1000,0.0,0.0,0.003827,0.0,3/2^H(m=2) (LOWER BOUND),-0.0,MATCH,0
-collector_M2_OFF,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,0,NOOP,obs_to_first_live_auth,500,3.44,3.295055,3.584945,3.49296,preregistration/predictions.csv:M2_OFF,-0.05296,MATCH,0
+collector_M2_OFF,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,0,NOOP,obs_to_first_live_auth,500,3.44,3.295055,3.584945,3.49296,preregistration/predictions.csv:M2_OFF/m=agg,-0.05296,MATCH,0
 m1_budget_enforcement,Shopping_new_txn,A3,PREFIX_SUFFIX,6,2-3-4,BOTH,3,0,NOOP,issuances_before_429,1,3,3,3,3.0,= B,0.0,MATCH,0
 m1p_resend_idempotent,ResendShopping,A3,PREFIX_SUFFIX,6,2-3-4,BOTH,3,0,NOOP,distinct_rules_from_resend,11,1,1,1,1.0,1 distinct rule (idempotent),0.0,MATCH,0
-collector_M2_ON_r3,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,3,NOOP,P_recover_before_rotation,500,0.332,0.29214,0.374422,0.61357,preregistration/predictions.csv:M2_ON_r3,-0.28157,MISMATCH,0
+collector_M2_ON_r3,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,3,NOOP,P_recover_before_rotation,500,0.332,0.29214,0.374422,0.61357,preregistration/predictions.csv:M2_ON_r3/m=agg,-0.28157,MISMATCH,0
 shopping_p_sample,Shopping_new_txn,A3,ARBITRARY,6,2-3-4,NONE,-1,0,NOOP,p_per_sample,10000,0.0006,0.000275,0.001309,0.000588,1/|Omega|,1.2e-05,MATCH,0
 shopping_p_sample,Shopping_new_txn,A3,CONTIGUOUS,8,2-3-4,NONE,-1,0,NOOP,p_per_sample,10000,0.007,0.005545,0.008834,0.007143,1/|Omega|,-0.000143,MATCH,0
 shopping_capped,Shopping_new_txn,A3,PREFIX_SUFFIX,6,2-3-4,BOTH,3,0,NOOP,P_success,1000,0.114,0.095761,0.135193,0.11986,preregistration/predictions.csv:Shopping_new_txn/BOTH,-0.00586,MATCH,0
 shopping_m1p,Shopping_new_txn,A3,PREFIX_SUFFIX,6,2-3-4,M1P_IDEMPOTENT,-1,0,NOOP,P_success,300,1.0,0.987357,1.0,1.0,preregistration/predictions.csv:Shopping_new_txn/M1P_IDEMPOTENT,0.0,MATCH,0
-collector_M2_ON_r2,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,2,NOOP,P_recover_before_rotation,500,0.0,0.0,0.007625,0.33535,preregistration/predictions.csv:M2_ON_r2,-0.33535,MISMATCH,0
-collector_M2_ON_r5,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,5,NOOP,P_recover_before_rotation,500,0.79,0.752154,0.823423,0.88815,preregistration/predictions.csv:M2_ON_r5,-0.09815,MISMATCH,0
-collector_M2_ON_r10,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,10,NOOP,P_recover_before_rotation,500,0.996,0.985534,0.998902,0.99628,preregistration/predictions.csv:M2_ON_r10,-0.00028,MATCH,0
+collector_M2_ON_r2,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,2,NOOP,P_recover_before_rotation,500,0.0,0.0,0.007625,0.33535,preregistration/predictions.csv:M2_ON_r2/m=agg,-0.33535,MISMATCH,0
+collector_M2_ON_r5,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,5,NOOP,P_recover_before_rotation,500,0.79,0.752154,0.823423,0.88815,preregistration/predictions.csv:M2_ON_r5/m=agg,-0.09815,MISMATCH,0
+collector_M2_ON_r10,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,10,NOOP,P_recover_before_rotation,500,0.996,0.985534,0.998902,0.99628,preregistration/predictions.csv:M2_ON_r10/m=agg,-0.00028,MATCH,0
 shopping_p_sample,Shopping_new_txn,A2,PREFIX_SUFFIX,6,2-3-4,NONE,-1,0,REAL,p_per_sample,100,0.08,0.041093,0.149983,0.041667,1/|Omega|,0.038333,MATCH,0
+collector_M2_ON_r4,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,4,NOOP,P_recover_before_rotation,500,0.648,0.605153,0.68859,,registered in predictions_phase4.csv -> scored in comparison_phase4.csv,,,0
+collector_M2_ON_r7,CollectorAttacker,A3,PREFIX_SUFFIX,6,2-3-4,NONE,-1,7,NOOP,P_recover_before_rotation,500,0.934,0.90876,0.952622,,registered in predictions_phase4.csv -> scored in comparison_phase4.csv,,,0
+collector_M2_OFF,CollectorAttacker,A3,CONTIGUOUS,10,2-3-4,NONE,-1,0,NOOP,obs_to_first_live_auth,300,11.963333,11.190393,12.736274,,registered in predictions_phase4.csv -> scored in comparison_phase4.csv,,,0
+collector_M2_OFF,CollectorAttacker,A3,ARBITRARY,10,2-3-4,NONE,-1,0,NOOP,obs_to_first_live_auth,300,9.163333,8.7703,9.556366,,registered in predictions_phase4.csv -> scored in comparison_phase4.csv,,,0
