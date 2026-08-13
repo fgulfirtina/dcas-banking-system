@@ -226,6 +226,13 @@ Registered in `preregistration/predictions_rate_enforced.csv`, commit `07e975c`
 `f737f81` before any observation existed. Observations: `results/rate_enforced_windows.csv`
 (STEP A) and `results/rate_enforced_attack.csv` (STEP B).
 
+A later run, registered separately in `preregistration/predictions_injected_delay.csv`
+(`740dd2d`), substitutes for the `public_smtp` STEP B cells that were never run;
+observations in `results/injected_delay_windows.csv` and
+`results/injected_delay_attack.csv`. It is a **calibrated substitute, not a public-relay
+measurement** — see D2 below, and R8/R9 for the instrument and file-format changes it
+brought.
+
 ## D2 — `public_smtp` STEP B: 50 trials/cell registered, **0 run** (all three cells)
 
 | | |
@@ -271,8 +278,110 @@ been worse than recording nothing.
 **Effect.** The P side of the A2 model is validated only in `local_sink`, where the budget
 is so large that two of three cells cannot discriminate. In `public_smtp` only the budget
 was measured (STEP A: 42 registered, 41 observed); the predicted win rates 0.83 / 0.26 /
-0.02 — the numbers the manuscript quotes — remain **unmeasured**. This is the largest open
-item Experiment C leaves.
+0.02 — the numbers the manuscript quotes — remain **unmeasured** on a real public relay.
+This was the largest open item Experiment C left; what follows narrows it without
+removing it.
+
+### D2 status: **partially closed** by a calibrated substitute — read the limitation first
+
+The three win rates have now been measured, but **not** in `public_smtp`. They were
+measured on the loopback sink with the delivery latency **injected artificially**, and
+that is a weaker thing. What the substitution does and does not buy is set out below;
+the one-line version is that the *mechanism* is real and the *latency source* is
+simulated, so this is evidence about the model at 2.131 s, not evidence about Gmail.
+
+**The instrument.** A new knob, `dcas.experiment.mail-send-delay-ms`, blocks
+**synchronously inside `javaMailSender.send()`**, in the request path, at
+`EmailService.sendEmail` — the same call site whose wall time
+`TransferRestController` already logs as `DCAS_EMAIL_SEND_MS`, and the same marker the
+public p50 = 2.131 s was measured with. The message is still handed to the loopback sink
+afterwards, so the round remains a genuine A2 round: challenge minted, mail delivered,
+rule read out of band, compared. There is **no sleep on the attacker side** — a fake
+delay there would have reproduced Experiment B's defect (§8.5) in a new place. Default is
+0, so every earlier environment and production are behaviourally unaffected; the delay
+applies to all mail the app sends (including the registration welcome mail), exactly as
+the real Gmail path did, and that traffic is outside the timed window either way.
+
+**Why this is a simulation and not a measurement.** The delay is a `Thread.sleep`. It
+reproduces the *duration* and the *position* of the blocking leg, not its cause: no TCP
+connect, no STARTTLS handshake, no AUTH, no provider-side queueing, and none of the
+variance those contribute. Any effect of the real relay that is not "the request path
+blocks for ~2.1 s" is absent by construction.
+
+**STEP 1, the validity check — run before anything was predicted or attacked.** If the
+injected path did not reproduce the real path's *capacity*, the experiment would have had
+no standing and the attack would not have been run. 20 real 90 s windows,
+`results/injected_delay_windows.csv`:
+
+| | windows | min | **p50** | p90 | max | send failures | T_round median |
+|---|---|---|---|---|---|---|---|
+| injected delay (this run) | 20 (all valid) | 40 | **41** | 41 | 41 | 0 | 2.239 s |
+| real `public_smtp` (D3) | 8 valid of 20 | 39 | **41** | 42 | 42 | 0 | 2.223 s |
+
+The medians are **identical** (41), the injected band lies inside the measured one, and
+the per-round cost agrees to 0.7 %. The injected spread is *tighter* (40–41 vs 39–42)
+because a `Thread.sleep` has none of Gmail's variance — the one visible signature of the
+simulation, and it is in the direction of understating variability, not of inflating the
+attacker. Measured delivery median is 2.146 s against the injected 2.131 s (the ~15 ms
+residue is the real sink dialogue) and against the real path's 2.023 s. **Check passed.**
+
+**STEP 2, pre-registration.** `preregistration/predictions_injected_delay.csv` and
+`.md`, committed at `740dd2d` — after STEP 1, and **before a single attack trial
+existed**. N is the **measured** median 41, not a closed form: §9.4 gave up composing the
+budget from legs, and re-deriving it here would have repeated the error the experiment
+exists to report. Registered P = 0.825345 / 0.254655 / 0.023836.
+
+**STEP 3, the attack.** `results/injected_delay_attack.csv`, 50 trials per cell as
+registered, real 90 s windows, early success ends the window, scored by the package's own
+rule (Wilson 95 %, ε = 1e−9):
+
+| ω | trials | succ | P_observed | 95 % CI | P_predicted | Δ | verdict |
+|---|---|---|---|---|---|---|---|
+| 24 | 50 | 40 | 0.800000 | [0.669626, 0.887564] | 0.825345 | −0.025345 | MATCH |
+| 140 | 50 | 10 | 0.200000 | [0.112436, 0.330374] | 0.254655 | −0.054655 | MATCH |
+| 1700 | 50 | 1 | 0.020000 | [0.003539, 0.104957] | 0.023836 | −0.003836 | MATCH |
+
+`errs = 0` and `send_failures = 0` in all three cells; each ran on its **first** attempt,
+so no cell was discarded and the integrity gate never fired. All three observed rates sit
+**below** their predictions, i.e. the model continues to over-credit the attacker, the
+same direction as §9 and S4. `N_issuances_median_unsuccessful = 41` in all three cells —
+the in-cell capacity reproduces STEP 1's 41 exactly, which is the internal consistency
+§9.7 could **not** obtain in the loopback regime (1918 vs 2623 there).
+
+**How much these three MATCHes are worth — stated because 50 trials is not many.** A
+MATCH at n = 50 is a weak test, and the package has already been criticised for reporting
+one without saying so (round-2 §2.3, `deviations.md` R1). Inverting each interval back
+to a sample budget:
+
+| ω | CI on P | budgets N consistent with that CI | measured N |
+|---|---|---|---|
+| 24 | [0.669626, 0.887564] | 26 – 51 | 41 |
+| 140 | [0.112436, 0.330374] | 17 – 56 | 41 |
+| 1700 | [0.003539, 0.104957] | **6 – 188** | 41 |
+
+So ω = 24 and ω = 140 genuinely constrain the budget to within roughly ±30 % of the
+measured 41, while **ω = 1700 constrains almost nothing** — at one success in fifty, any
+model predicting between 0.004 and 0.105 earns MATCH there. The 0.02 cell should be
+reported as *consistent with*, never as *confirming*. Separating 0.024 from, say, 0.10
+needs on the order of several hundred trials at ~93 s each, which is a run of days, not
+hours.
+
+**What this changes for the manuscript.** The three marked values of
+`fig4_shopping_feasibility` at T = 2.131 s — 0.83 / 0.26 / 0.02, whose exact model values
+are 0.834279 / 0.261218 / 0.024544 — **all three fall inside the measured Wilson
+intervals**, as do the originally registered `public_smtp` predictions computed from
+N = 42 (0.832623 / 0.259979 / 0.024410). They may therefore be described as *supported by
+measurement in a calibrated substitute environment*. They may **not** be described as
+measured on a public relay. The figure is **not** regenerated here pending a decision
+(§8.6 keeps the same stance), and nothing in `attack-harness/analysis/fig4_shopping_feasibility.py`
+was touched.
+
+**What remains open.** A real `public_smtp` STEP B is still unrun and still blocked by the
+same quota; nothing here tests the provider's own behaviour under sustained attack load
+(queueing, throttling, latency drift under contention, or the block itself, which is a
+defence the substitute cannot exhibit). D2 is therefore recorded as **partially closed**:
+the win rates are no longer model-only, but the environment that produced them is one
+this package built, not one it found.
 
 ## D3 — `public_smtp` STEP A: 20 windows registered, 20 run, **8 valid**
 
@@ -383,9 +492,45 @@ runs cannot be audited without saying how many dirty runs there were"*):
 | `local_sink` ω = 140 | 2 | 1 (trial error + terminated) | 1 |
 | `local_sink` ω = 1700 | 1 | 0 | 1 |
 | `public_smtp` ×3 | 0 | — | 0 (D2) |
+| injected delay ω = 24 / 140 / 1700 | 1 each | 0 | 1 each (D2 closure) |
+| injected delay STEP 1 (20 windows) | 1 | 0 | 1 |
 
 STEP A was run once per environment; no STEP A window was re-run, and the only STEP A rows
 ever discarded are the four of R6.
+
+## R8 — the system under test was modified for the D2 closure run
+
+| | |
+|---|---|
+| **Changed** | `EmailService.sendEmail` now calls `injectMailSendDelay()` immediately before `javaMailSender.send()`; `DcasExperimentProperties` gains `mailSendDelayMs` (`dcas.experiment.mail-send-delay-ms`) |
+| **Commit** | `9ce71f8`, together with the STEP 1 validity observations |
+| **Declared** | Here, and in D2 above |
+
+Every earlier Experiment-C number was produced by a **different binary**. The change is
+additive and defaults to `0`, so no earlier environment changes behaviour, but the jar
+that ran the injected-delay cells is not the jar that ran `results/rate_enforced_*.csv`
+and the two were not run against each other. The honest statement is that the default
+path is unchanged *by construction and by inspection*, not that it was re-measured: no
+regression run of the `local_sink` or `public_smtp` cells was made on the new build.
+
+The knob is an **experiment instrument, not a defence and not a finding**. It exists to
+substitute for an environment the provider's quota made unrunnable, and any result taken
+with it non-zero must carry that qualification (D2).
+
+## R9 — the two injected-delay observation files carry a leading `#` banner line
+
+`results/injected_delay_windows.csv` and `results/injected_delay_attack.csv` begin with a
+`#` comment line declaring that they are a calibrated substitute rather than a
+public-SMTP measurement. **No other observation file in this package does this**, and a
+bare `csv.DictReader` will silently take that line as the header — it did, the first time
+the pre-registration generator read the file, which is why
+`analysis/make_predictions_injected_delay.py` filters `#` lines explicitly.
+
+The banner is kept because the provenance of these two files is exactly the thing a
+reader must not miss, and a column alone is easy to scroll past; the same statement is
+*also* carried per row in `environment` (`local_sink_injected_delay`), `substitute_for`
+(`public_smtp`) and `injected_delay_ms`. Any tool added later that reads these two files
+must skip `#` lines. Flagged as a format departure so it is not discovered as a bug.
 
 ## S4 — the mailbox READ leg is still the oracle endpoint, not IMAP
 
@@ -400,6 +545,11 @@ a connection and a fetch — so the measured issuance counts (1918 local, 41 pub
 **upper bound** on a real A2 attacker's budget, and the true budget is smaller still. This
 cuts in the same direction as §9: the model over-credits the attacker, and correcting the
 read leg would widen the gap rather than close it.
+
+The bound applies unchanged to the D2 closure run. Injecting latency into the *delivery*
+leg does nothing to the *read* leg, so the injected-delay budget of 41 is an upper bound
+for the same reason — and all three of its observed win rates falling **below** their
+predictions is what that bound predicts.
 
 ## S5 — `P_from_measured_N` in `rate_enforced_attack.csv` is not the model check
 
@@ -429,3 +579,33 @@ this note exists so the number is not read as a verdict.
 - **Error and retry counts are recorded.** `rate_enforced_windows.csv` carries
   `send_failures` and `err`; `rate_enforced_attack.csv` carries `errs`. Aborted-and-re-run
   cells are tabulated in R7. This closes reviewer round-2 §5.11 for Experiment C only.
+
+### Checked and clean — the D2 closure run (injected delay)
+
+- **The pre-registration precedes the observations, and the gap is a commit boundary.**
+  STEP 1 observations at `9ce71f8`; pre-registration at `740dd2d`; the attack was started
+  only afterwards and its observations are committed after that. The pre-registration
+  depends on STEP 1 by design — N is measured, not computed (§9.4) — so it *must* come
+  second and *must* come before the attack; that is the order on the branch.
+- **Nothing under `preregistration/` was modified.** Two files were added
+  (`predictions_injected_delay.csv`, `.md`); the five existing records are untouched, and
+  `analysis/prereg_guard.py` still refuses to write into that directory, which is why the
+  generator emits to `results/generated/` and the files were moved with `git mv`.
+- **The registered trial count was run in full.** 50 trials in each of the three cells, no
+  exercise of the stopping rule, no reduction to declare.
+- **Clean instrumentation throughout.** `send_failures = 0` across all 20 STEP 1 windows
+  and all three attack cells; `err` empty in every window; `errs = 0` in every cell; every
+  cell completed on its first attempt, so no run was discarded and nothing was selected
+  for by re-running.
+- **The observation files declare their configuration**, as the Experiment-C files do:
+  `policy`, `L`, `omega`, `arm`, `defense_mode`, plus `injected_delay_ms`, `environment`
+  and `substitute_for` to mark the substitution on every row (see R9 for the `#` banner).
+- **The two capacity measurements agree.** STEP 1 measured p50 = 41 issuances per window;
+  the attack cells independently measured `N_issuances_median_unsuccessful` = 41 in all
+  three. Experiment C could not obtain this agreement in the loopback regime (1918 vs
+  2623, §9.7); at delivery-dominated latency the budget *is* stable across segment
+  policies, which is what the pre-registration predicted it would be.
+- **The verdicts do not depend on which prediction is used.** All three cells MATCH
+  against the measured-N predictions (0.825345 / 0.254655 / 0.023836) and also against the
+  registered `public_smtp` predictions computed from N = 42 (0.832623 / 0.259979 /
+  0.024410); every one of those six values lies inside the corresponding interval.
