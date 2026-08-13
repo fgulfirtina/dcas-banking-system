@@ -1,0 +1,100 @@
+# Evidence index — what is in this package, where it came from, what it feeds
+
+Closing document of the DCAS evidence package (branch `dcas/phase-7-evidence`). One row
+per file under `results/`. Read it with three other files: `preregistration/README.md`
+(the record and the commit order that dates it), `results/deviations.md` (every departure
+from that record), `results/model_corrections.md` (every model change, with the
+arithmetic).
+
+**How to read the "pre-registered in" column.** A short commit id means the prediction for
+those rows was committed *before* the observation existed, and the commit order is the
+evidence. `—` means the file is not a scored observation: it is analysis, provenance, a
+derived table, a literature artefact or a review. It does **not** mean the file was
+unregistered where registration applied.
+
+**Conventions used throughout.** Probabilities carry 95 % Wilson intervals. A cell is
+`MATCH` iff `ci_low − 1e−9 ≤ P_predicted ≤ ci_high + 1e−9` (the `1e−9` is `deviations.md`
+R1, a rule edited after registration and declared there). Round times, delivery latencies
+and window capacities are medians over the observed windows unless the column says
+otherwise.
+
+## Observations — cells that were predicted, then run
+
+| File | Contents | From | Feeds | Pre-registered in |
+|---|---|---|---|---|
+| `attack_results.csv` | 21 Phase-3 harness cells: controls, per-sample match rate, replay, brute force, M1 budget, M1′ resend, collector E[k] and P(recover before rotation). Raw observed counts + Wilson CIs. | Phase 3, live harness (`attack-harness/harness.py`) | Table 2, Table A1, Fig 1, Fig 7 | `f27599e` → `9e46967` (`preregistration/predictions.csv`) |
+| `comparison_phase4.csv` | 4 out-of-sample M2 cells (r ∈ {4,7}, E[K], E[k]) scored against the corrected collector model P(K ≤ r−1). All MATCH. | Phase 4 | Table 2, `model_corrections.md` §5 | `40ff0a3` (`predictions_phase4.csv`) |
+| `b_sweep.csv` | Experiment A: M1 challenge-budget sweep, B ∈ {1,2,3,5,10,UNLIMITED}, N = 10 000 per cell. 6/6 MATCH — the UNLIMITED row only under the `1e−9` rule (R1). | Experiment A | Fig 7, `deviations.md` R1 | `9e2b5c4` (`predictions_bsweep.csv`) |
+| `local_relay.csv` | Experiment B: A2 win rate on the loopback sink at ω = 24 / 140 / 1700. Pre-registered columns kept; `N_window_corrected` / `P_predicted_corrected` added by §8. | Experiment B | `model_corrections.md` §8 | `fe0bdb9` (`predictions_localrelay.csv`) |
+| `local_relay_latency.csv` | The delivery-latency measurement Experiment B's budget was computed from: n = 100, p50 = 6 ms, via the `DCAS_EMAIL_SEND_MS` marker. | Experiment B, instrument | §8, §9 inputs | — (instrument measurement) |
+| `rate_enforced_windows.csv` | Experiment C STEP A — the window budget **counted** instead of computed. 40 rows: 20 `local_sink` windows (all valid, p50 = 1918 issuances, T_round p50 = 0.047 s) and 20 `public_smtp` windows (8 valid, p50 = 41, T_round p50 = 2.223 s). Contaminated public windows are kept with their `send_failures` (D3). | Experiment C | **Fig 4** (x position of the loopback point), `model_corrections.md` §9.2 | `07e975c` (+ pre-observation amendment `f737f81`) |
+| `rate_enforced_attack.csv` | Experiment C STEP B — the A2 attack at the measured rate, 50 trials/cell, real 90 s windows. ω = 24 / 140 MATCH; **ω = 1700 MISMATCH** (0.760 observed vs 0.982893 registered). The `public_smtp` cells are absent (D2). | Experiment C | **Fig 4** (loopback points), §9.5–§9.6 | `07e975c` |
+| `injected_delay_windows.csv` | D2 closure STEP 1, the validity check: 20 × 90 s windows with 2131 ms injected server-side. p50 = 41 issuances, T_round p50 = 2.239 s — medians identical to the real public relay's 41, per-round cost within 0.7 %. **Calibrated substitute** — see `injected_delay_PROVENANCE.md`. | D2 closure run | **Fig 4** (x position of the public-rate point), `deviations.md` D2 | run *before* its own pre-registration by design (N is measured, not computed): STEP 1 at `9ce71f8`, prediction at `740dd2d` |
+| `injected_delay_attack.csv` | D2 closure STEP 3: 50 trials/cell under the injected delay. 0.800 / 0.200 / 0.020 against 0.825345 / 0.254655 / 0.023836 — 3/3 MATCH, all three below prediction. At n = 50 the ω = 1700 interval admits any budget from 6 to 188: *consistent with*, never *confirming*. | D2 closure run | **Fig 4** (public-rate points), §9.8, D2 | `740dd2d` (`predictions_injected_delay.csv`), committed before any trial existed |
+| `r8_regression_windows.csv` | R8 regression: STEP A re-run on the **new** binary with `mail-send-delay-ms=0`, plus a same-hour control on the **pre-knob** binary. Both far exceed the recorded Experiment-C capacity and agree with each other, so the knob is exonerated and the gap is the host. See `deviations.md` R8. | this round | `deviations.md` R8 | — (regression control, nothing scored) |
+
+## Derived tables and analysis — computed from the observations above
+
+| File | Contents | From | Feeds | Pre-registered in |
+|---|---|---|---|---|
+| `comparison.csv` | Phase-3 predicted vs observed, cell by cell, with `pred_source` naming the expression each prediction came from. 21 rows. | `analysis/compare.py` over `attack_results.csv` + the record | Table 2 | — (scoring of registered cells) |
+| `table2_calibration.csv` | Table 2 as published: 21 calibration cells, predicted / observed / CI / MATCH, with notes. | `analysis/make_table2.py` | Table 2, Fig 6 | — |
+| `table2_summary.csv` | Three-line summary of the above: cells scored and cells agreed, before and after the M2 correction. | same | Table 2 caption | — |
+| `tableA1_calibration.csv` | Appendix A1: the same 21 cells with the post-hoc `corrected_prediction` column beside the registered one. | `analysis/make_calibration_tables.py` | Table A1 | — |
+| `coverage.csv` | All 178 pre-registered Phase-3 cells with `status` ∈ {RUN, PARTIAL, DROPPED} and a reason for every drop: 18 RUN, 1 PARTIAL, 159 DROPPED. Does **not** cover Phase 4 / Exp A / Exp B (13 further run cells) — `deviations.md` S3. | `analysis/make_coverage.py` | coverage claim in the text, S3 | — |
+| `design_space.csv` | Server-computed design space: 36 rows of (policy, L, m) → \|Ω\|, support size, dead chars, E[k]_functional, H(m). Emitted by the app at startup, not hand-written. | app startup | Fig 1, Fig 2, Fig 3, Fig 6, Fig 7 | — (derivation, not a cell) |
+| `shopping_feasibility.csv` | Analytic grid P = 1 − (1 − 1/\|Ω\|)^floor(90/T) over 7 round times × 8 \|Ω\|. The drawn Fig 4 curves are asserted against every row of it. | `analysis/shopping_feasibility.py` | **Fig 4**, Fig 7 | — |
+| `m2_corrected_curve.csv` | The corrected M2 rotation curve, P(K ≤ r−1) vs P(K ≤ r), r = 1..12. | `analysis/make_m2_curve.py` | Fig 6, Table 2 | — |
+| `m2_viability.csv` | Monte-Carlo grid behind that curve: 60 rows over policy × L × r, 100 000 trials each, seeded. | same | Fig 6 | — |
+
+## Narrative records — the part a reviewer reads first
+
+| File | Contents |
+|---|---|
+| `model_corrections.md` | Every model change, with arithmetic. §1–§5 M2 collector (post-hoc, **validated out-of-sample**); §6 the non-deterministic generator and why no verdict moves; §7 the two `T_rtt` values; §8 A2 budget `max(T_delivery, T_rtt)`; **§9 that budget measured — the per-sample cost is a sum of legs, the closed form overpredicts by 3.6× at loopback, and `N` must be measured per deployment.** §9 is what Fig 4 now draws. |
+| `deviations.md` | Every departure from pre-registration: D1–D3 (registered values), R1–R9 (rules and instruments changed after registration, including **R8** the binary change and **R9** the CSV banner), S1–S5 (scope gaps), plus the items checked and found clean. |
+| `injected_delay_PROVENANCE.md` | Why the two `injected_delay_*` files are a **calibrated substitute** and not a public-SMTP measurement — the banner text that used to sit inside those CSVs, with its context (R9). |
+| `discrepancy_note.md` | Two N = 10 000 measurements of the same per-sample probability disagree at z = 2.21; what was compared, and what is chance. |
+| `reviewer_report.md` | Round-1 internal pre-review of the whole package (figures opened as images, CSVs, scripts, git history). |
+| `reviewer_report_round2.md` | Round-2 note, scoped to Experiments A and B and §6. Most of `deviations.md` exists because of it. |
+| `literature.csv` | 61 references in 6 families, each with the claim (K1–K6) it bears on and whether it must be cited. |
+| `scoop_check.md` | Priority check on K1–K6: citation-graph sweep plus family keyword sweep, verdicts taken from full text. |
+| `gaps.md` | The reference families the draft was missing, ordered by rejection risk. |
+
+## Figures — 12 committed files, 6 figures × (`.png`, `.pdf`)
+
+| Figure | Draws | From |
+|---|---|---|
+| `fig1_protocol` | protocol schematic: the challenge leaves on e-mail and never returns in the HTTP response | `attack_results.csv`, `design_space.csv` |
+| `fig2_entropy_budget` | challenge-entropy budget: claimed 140 (7.13 bits) vs implemented 92 vs as-shipped 24 (4.58 bits) | `design_space.csv` |
+| `fig3_design_space` | design space, two panels: the as-shipped configuration is worst on both security axes | `design_space.csv` |
+| **`fig4_shopping_feasibility`** | **P(shopping success in one 90 s TOTP window) vs measured per-issuance round time**, three \|Ω\|, with the six measured points and their 95 % intervals | `rate_enforced_windows.csv`, `rate_enforced_attack.csv`, `injected_delay_windows.csv`, `injected_delay_attack.csv`, asserted against `shopping_feasibility.csv` |
+| `fig6_rotation_viability` | rotation viability by segment policy: M2 is not an independent defence | `m2_viability.csv`, `m2_corrected_curve.csv`, `table2_calibration.csv`, `design_space.csv` |
+| `fig7_defenses` | defence effect across observation capability: 0.12 blind / 0.83 mailbox / 1.00 oracle, flat under M1 | `attack_results.csv`, `shopping_feasibility.csv`, `design_space.csv`, the record |
+
+`make figures` regenerates all of them offline from the committed CSVs; it invokes no
+pre-registration generator (`preregistration/README.md`, reviewer finding 5.1).
+
+## Not in this index, deliberately
+
+- `preregistration/` — the record, not evidence *about* a run. Indexed in its own README,
+  with blob ids proving the files were never rewritten. Nothing in this package may write
+  there (`analysis/prereg_guard.py`).
+- `results/generated/` — git-ignored output of the pre-registration generators. It exists
+  so a reader can re-run a generator and *compare*, never so a re-run can overwrite the
+  record.
+
+## What an artefact evaluation should not miss
+
+1. **Two headline results are negative and stay negative.** The pre-registered A2 budget
+   is falsified at ω = 1700 and loopback latency (`rate_enforced_attack.csv`, §9.5), and
+   it is rescued only by measuring `N` rather than computing it — a weaker claim than the
+   one registered.
+2. **`N_window` is not a constant of a deployment.** 1918 in STEP A and 2623 in-cell for
+   the same environment (§9.7). Any single quoted value needs its configuration attached.
+3. **The public-relay arm was never run** (D2). The three win rates at 2.24 s come from a
+   substitute environment this package built; the provider quota still blocks the real one.
+4. **Three of the MATCHes are weak by construction** — n = 50, and at ω = 1700 the
+   interval admits budgets from 6 to 188 (D2).
+5. **The scoring rule and the binary both changed after registration** (R1, R8), and both
+   changes are declared with their effect.
