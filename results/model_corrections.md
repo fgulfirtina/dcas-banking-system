@@ -541,6 +541,19 @@ latency and an arithmetic step.
    the numbers the manuscript quotes — only the budget (42 predicted, 41 measured) has
    been checked, not the win rate.
 
+   **Amended after the D2 closure run.** The win rates have since been measured — but on
+   the loopback sink with the 2.131 s delivery latency *injected server-side* at the same
+   `javaMailSender.send()` call site, not on the public relay, which the provider's quota
+   still blocks. Observed 0.800 / 0.200 / 0.020 against predictions 0.825 / 0.255 / 0.024
+   from a **measured** budget of 41; all three MATCH, and all three of the figure's marked
+   values fall inside the intervals. Two qualifications survive and belong with the
+   result: the environment is a calibrated substitute of this package's own construction,
+   and at n = 50 the ω = 1700 interval admits any budget between 6 and 188, so its 0.02 is
+   *consistent with* the model rather than a confirmation of it. Full statement, including
+   the validity check the substitution had to pass first, in `deviations.md` D2.
+   Sentence (2) above is unaffected: it is about the loopback regime, where the budget is
+   large and the pre-registered P was falsified.
+
 **Unchanged.** `preregistration/predictions_rate_enforced.csv` and every other file in
 `preregistration/`. The §8 correction stands as written: it was right that the max is
 closer than the pre-registered `T_delivery` alone, and right that Experiment B could not
