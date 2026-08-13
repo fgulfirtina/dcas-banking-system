@@ -2,6 +2,7 @@ package org.otp.dcas_banking_system.service;
 
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
+import org.otp.dcas_banking_system.config.DcasExperimentProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -14,6 +15,9 @@ public class EmailService {
 
     @Autowired
     private JavaMailSender javaMailSender;
+
+    @Autowired
+    private DcasExperimentProperties experimentProps;
 
     @Value("${spring.mail.username}")
     private String senderEmail;
@@ -71,11 +75,36 @@ public class EmailService {
 
             helper.setText(fullMessage); // true parametresi eklenirse HTML gönderilebilir
 
+            // EXPERIMENT C / D2 ONLY: calibrated substitute for a real public-SMTP
+            // measurement. When dcas.experiment.mail-send-delay-ms > 0, block the send
+            // call synchronously for that long BEFORE handing the message to the local
+            // relay. This reproduces the real public-SMTP behaviour -- javaMailSender.send()
+            // blocking ~2.131 s in the POST request path -- at the SAME call site and in
+            // the SAME form (timed by the DCAS_EMAIL_SEND_MS marker in the controller);
+            // only the SOURCE of the latency is simulated (deviations.md D2). The message
+            // is still actually delivered to the sink below, so the round is a genuine A2
+            // round. 0 (the shipped default) = no injection, so production is unaffected.
+            injectMailSendDelay();
+
             javaMailSender.send(message);
             log.info("Email sent to: {} <{}>", toName, to);
 
         } catch (Exception e) {
             log.error("Failed to send email to {} <{}>: {}", toName, to, e.getMessage(), e);
+        }
+    }
+
+    /** EXPERIMENT C / D2: sleep the configured injected mail-send delay, if any.
+     *  See {@link DcasExperimentProperties#getMailSendDelayMs()}. */
+    private void injectMailSendDelay() {
+        long delayMs = experimentProps.getMailSendDelayMs();
+        if (delayMs <= 0) {
+            return;
+        }
+        try {
+            Thread.sleep(delayMs);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
         }
     }
 

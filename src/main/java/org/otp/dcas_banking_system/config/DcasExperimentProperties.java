@@ -51,6 +51,16 @@ public class DcasExperimentProperties {
     /** A2 modeled as A3 + delay: ORACLE waits this long before replying, emulating
      *  email-delivery latency. Set from the measured email send latency. */
     private long oracleDelayMs = 0L;
+    /** EXPERIMENT C / D2: artificial synchronous delay injected into the mail send
+     *  call (server-side, inside {@code javaMailSender.send()} in the request path),
+     *  emulating the blocking latency of a public SMTP submission on a LOCAL sink.
+     *  This is a CALIBRATED SUBSTITUTE for a real public-SMTP measurement, used only
+     *  because the public relay imposes a daily quota (deviations.md D2). The
+     *  mechanism (synchronous block in the POST path, timed by the DCAS_EMAIL_SEND_MS
+     *  marker) is identical to the real path; only the SOURCE of the latency is
+     *  simulated. 0 = disabled (no injection). Set to 2131 to emulate the Phase-2
+     *  public-SMTP p50 = 2.131 s. */
+    private long mailSendDelayMs = 0L;
 
     // --- defenses (Phase 2 semantics, wired in Phase 1) ---
     private DefenseMode defenseMode = DefenseMode.NONE;
@@ -81,6 +91,8 @@ public class DcasExperimentProperties {
     public void setAttackerQVisibility(QVisibility attackerQVisibility) { this.attackerQVisibility = attackerQVisibility; }
     public long getOracleDelayMs() { return oracleDelayMs; }
     public void setOracleDelayMs(long oracleDelayMs) { this.oracleDelayMs = oracleDelayMs; }
+    public long getMailSendDelayMs() { return mailSendDelayMs; }
+    public void setMailSendDelayMs(long mailSendDelayMs) { this.mailSendDelayMs = mailSendDelayMs; }
     public DefenseMode getDefenseMode() { return defenseMode; }
     public void setDefenseMode(DefenseMode defenseMode) { this.defenseMode = defenseMode; }
     public int getChallengeBudget() { return challengeBudget; }
