@@ -216,3 +216,210 @@ P_success_CONTRAST`, reason *"5a: m1_budget enforcement measured at |Omega|=24"*
 3. `local_relay.csv` still does not declare arm / defence / policy (S2).
 4. Trial counts (`N`) are not part of the Phase-3 registration, so the strongest form of
    this check is unavailable for the 18 Phase-3 cells.
+
+---
+
+# Experiment C (rate-enforced A2 delivery latency)
+
+Registered in `preregistration/predictions_rate_enforced.csv`, commit `07e975c`
+(2026-08-13 00:39:03), with the runner committed in the same commit and one amendment at
+`f737f81` before any observation existed. Observations: `results/rate_enforced_windows.csv`
+(STEP A) and `results/rate_enforced_attack.csv` (STEP B).
+
+## D2 — `public_smtp` STEP B: 50 trials/cell registered, **0 run** (all three cells)
+
+| | |
+|---|---|
+| **Cells** | Experiment C STEP B, `public_smtp`, ω = 24 / 140 / 1700 |
+| **Registered** | `N_trials = 50` per cell (`predictions_rate_enforced.csv`) |
+| **Run** | **none of the three**. `results/rate_enforced_attack.csv` contains the three `local_sink` cells only. |
+| **Declared** | Here, and in `model_corrections.md` §9.5 and §9.8. |
+
+**Cause.** The `public_smtp` environment sends real mail through smtp.gmail.com:587 with
+the credentials shipped in `application.properties`. `JavaMailSenderImpl` opens a new
+connection and re-authenticates for **every message**. The provider enforces a daily cap;
+this session hit it twice, and the second time is measured precisely in
+`attack-harness/../appC_pub_ps6.log`:
+
+```
+11:14 – 11:29   ~27 messages/min delivered, 435 delivered in total, 2 failures
+11:30           17 delivered, 16 failed
+11:31 – 11:45   0 delivered, ~72 failed per minute, MailAuthenticationException
+```
+
+A probe at 11:48 (3 issuances) produced 5 further failures, so the block was still in
+force when the session ended. The first attempt the previous night had failed the same
+way after ~114 messages, at a moment when two attacker processes briefly overlapped and
+doubled the connection rate (see R6).
+
+**Why the cells were not run anyway.** STEP B in this environment costs roughly
+18 + 42 + 42 ≈ 102 messages per trial across the three cells (ω = 24 exits early at the
+first match; ω = 140 and ω = 1700 mostly run the full 42-issuance window). Against a cap
+of ~500/day, even `N_trials = 4` would consume the entire daily budget and produce a
+Wilson interval far too wide to separate 0.83 from 0.26. The registered stopping rule
+anticipated a quota bind and permitted a **reduction**; the bind turned out to be total
+rather than partial, which the rule did not anticipate, so it is recorded as a departure
+rather than as an exercise of the rule.
+
+**Why no data was recorded instead of degraded data.** When a send fails, the challenge is
+still minted and stored, and the attacker still reads the rule — but no e-mail was
+delivered, so the round is not an A2 round at all, and it completes in ~0.8 s instead of
+~2.2 s. Contaminated trials therefore over-count samples and bias **towards** success,
+which is the direction that would manufacture a positive result. Recording them would have
+been worse than recording nothing.
+
+**Effect.** The P side of the A2 model is validated only in `local_sink`, where the budget
+is so large that two of three cells cannot discriminate. In `public_smtp` only the budget
+was measured (STEP A: 42 registered, 41 observed); the predicted win rates 0.83 / 0.26 /
+0.02 — the numbers the manuscript quotes — remain **unmeasured**. This is the largest open
+item Experiment C leaves.
+
+## D3 — `public_smtp` STEP A: 20 windows registered, 20 run, **8 valid**
+
+| | |
+|---|---|
+| **Registered** | 20 windows of 90 s (`N_windows_step_a = 20`) |
+| **Run** | 20 windows, all written to `results/rate_enforced_windows.csv` |
+| **Usable** | **8** (windows 0–6 and 8, `send_failures = 0`) |
+| **Declared** | Here. |
+
+Windows 0–9 ran before the provider cut off; windows 10–19 ran entirely inside the block.
+The contaminated windows are **kept in the file, not deleted**, with their
+`send_failures` counts, because that column is exactly the audit device reviewer round-2
+§5.11 asked for and the failure is a property of the environment rather than an operator
+error.
+
+**Validity rule, fixed after the failure and before the summary was computed:** a window
+counts iff `send_failures == 0`. This rule was not pre-registered — nothing anticipated
+that the relay would stop relaying — so it is declared here as a post-hoc rule.
+
+**The rule changes nothing.** Windows 7 and 9 have exactly one failed send each out of
+~42, and the block is otherwise all-or-nothing:
+
+| subset | n | min | p50 | p90 | max |
+|---|---|---|---|---|---|
+| `send_failures == 0` (8 windows) | 8 | 39 | **41** | 42 | 42 |
+| windows 0–9, i.e. everything before the cutoff | 10 | 39 | **41** | 42 | 42 |
+| all 20 windows (includes the block) | 20 | 39 | 70 | 110 | 110 |
+
+The first two rows are identical; only admitting windows that delivered nothing moves the
+summary, and it moves it to a number (110) that measures the provider's rejection latency
+rather than its delivery latency. `local_sink` needed no such rule: 20 of 20 windows have
+`send_failures = 0`.
+
+## R5 — STEP A runner changed after the pre-registration commit, before any observation
+
+| | |
+|---|---|
+| **Registered** | `attack-harness/analysis/exp_c_rate_enforced.py` at `07e975c` |
+| **Changed** | at `f737f81`, still before any observation existed |
+| **Declared** | in the commit message at the time, and here |
+
+`run_window()` ended the window at the first rule match. That is correct for STEP B — the
+attacker has won — but it would have destroyed STEP A, which measures the window's
+*capacity*: at ω = 24 the first match arrives after ~24 samples, so STEP A would have
+reported ~24 issuances per window in both environments, a draw from a geometric
+distribution presented as a rate, and close enough to the `public_smtp` prediction of 42 to
+look like a confirmation. The fix adds `stop_on_hit`; STEP A passes `False` and still
+computes the match, because the comparison is part of the round being timed.
+
+No registered value, cell, trial count, scoring rule or stopping rule changed. Recorded
+because reviewer round-2 §5.4 caught Experiment B's runner being modified after its
+pre-registration commit, and the remedy for that is disclosure, not silence.
+
+## R6 — the first `public_smtp` attempt was discarded in full
+
+The first STEP A attempt on `public_smtp` (2026-08-13 00:41–00:45) produced four window
+rows that are **not** in the observation file. Cause: the run was started with `nohup` in a
+shell that then exited, the process survived, and a second run was started against the same
+server. Two attacker processes then contended for one app **and** doubled the SMTP
+connection rate, after which the provider refused AUTH for the rest of that attempt. The
+rows are contaminated twice over — by server contention and by non-delivery — and one of
+them (`window 0`, 91 issuances, 153 send failures) would have overstated the measured
+budget by more than 2×.
+
+All four rows were deleted before the environment was re-run from scratch, and the deleted
+values are listed here so the deletion is auditable rather than invisible:
+
+| window | issuances | send_failures | err |
+|---|---|---|---|
+| 0 | 91 | 153 | — |
+| 1 | 111 | 223 | — |
+| 2 | 5 | 11 | `issue:ConnectionResetError` |
+| 3 | 67 | 132 | `issue:ConnectionResetError` |
+
+One earlier window (42 issuances, 0 send failures, delivery median 1.874 s) was also
+discarded although it was clean and was taken after the R5 fix. It was the only window the
+orphaned process completed before its shell exited, and the file was deleted so that the
+environment could be re-run as one uninterrupted 20-window process rather than stitched
+together from two. Its value — 42 — is the pre-registered prediction exactly, and agrees
+with the re-run's p50 of 41; discarding it cost the record nothing and is disclosed here
+rather than left as a gap in the window indices.
+
+The re-run used a single attacker process throughout, which is now written into the run
+scripts as a constraint.
+
+## R7 — one `local_sink` cell was aborted by the integrity gate and re-run whole
+
+The ω = 140 cell aborted on its first attempt: one trial raised `JSONDecodeError` because
+the app had exhausted its Hikari connection pool (`Connection is not available, request
+timed out after 100160ms`) shortly after a restart. The runner's integrity gate refused to
+write a row (`errs > 0` → `sys.exit(2)`), which is the intended behaviour.
+
+The cell was re-run **in its entirety** on a healthy server and completed 50/50 with
+`errs = 0`. Whole-cell re-runs cannot bias which trials survive, unlike the per-trial retry
+of Experiment B (R2), which restarted individual failed trials and correlated with the long
+— i.e. unsuccessful — ones. No per-trial retry exists in the Experiment C runner.
+
+Attempt counts, in answer to reviewer round-2 §5.11 (*"a policy of recording only clean
+runs cannot be audited without saying how many dirty runs there were"*):
+
+| cell | attempts | aborted | recorded |
+|---|---|---|---|
+| `local_sink` ω = 24 | 1 | 0 | 1 |
+| `local_sink` ω = 140 | 2 | 1 | 1 |
+| `local_sink` ω = 1700 | 1 | 0 | 1 |
+| `public_smtp` ×3 | 0 | 0 | 0 (D2) |
+
+## S4 — the mailbox READ leg is still the oracle endpoint, not IMAP
+
+Registered up front in `predictions_rate_enforced.csv` and in the runner's docstring, so
+this is a scope statement rather than a departure, but it bounds every number Experiment C
+produces.
+
+Only the **delivery** leg is real. The attacker's *read* is `GET /api/test/issued-rule`,
+the same experiment oracle Experiment B used, not an IMAP fetch of a real inbox. A real A2
+attacker's read is at least as expensive as this HTTPS GET — an IMAP poll has an interval,
+a connection and a fetch — so the measured issuance counts (1918 local, 41 public) are an
+**upper bound** on a real A2 attacker's budget, and the true budget is smaller still. This
+cuts in the same direction as §9: the model over-credits the attacker, and correcting the
+read leg would widen the gap rather than close it.
+
+## S5 — `P_from_measured_N` in `rate_enforced_attack.csv` is not the model check
+
+The column is computed from `N_issuances_median`, the median over **all** trials. In cells
+where the attacker frequently wins, that median is truncated by early exit and measures ω
+rather than the window: the ω = 1700 cell records `N_issuances_median = 837.5` and
+`P_from_measured_N = 0.389082`, neither of which is a prediction of anything. The
+capacity-based check uses `N_issuances_median_unsuccessful = 2623` (median over the 12
+trials that ran the full window) and is carried out in `model_corrections.md` §9.6, not in
+the CSV. The column is left as the runner wrote it, because the runner was pre-registered;
+this note exists so the number is not read as a verdict.
+
+## Checked and clean — Experiment C
+
+- **STEP A `local_sink`**: 20 of 20 windows have `send_failures = 0` and an empty `err`.
+  The measured `T_rtt` (median 0.0164 s across windows) agrees with the independently
+  measured 0.0130164 s of §7 to within the resolution of either.
+- **STEP A `public_smtp`**, windows 0–9: measured delivery median 2.023 s against the
+  Phase-2 p50 of 2.131 s used to register the cell — 5 % apart, same marker, same code
+  path, no override of the shipped SMTP timeouts.
+- **STEP B**: all three recorded cells ran the registered `N_trials = 50`, at the
+  registered ω / segment policy / TSW length, arm A2, `defense_mode = NONE`, with
+  `errs = 0` and the registered scoring rule applied unmodified.
+- **The observation files declare their configuration.** Both carry `policy`, `L`, `omega`,
+  `arm` and `defense_mode` columns, closing reviewer round-2 §5.10 / S2 for these files
+  (`local_relay.csv` still does not, and is not retro-fitted).
+- **Error and retry counts are recorded.** `rate_enforced_windows.csv` carries
+  `send_failures` and `err`; `rate_enforced_attack.csv` carries `errs`. Aborted-and-re-run
+  cells are tabulated in R7. This closes reviewer round-2 §5.11 for Experiment C only.

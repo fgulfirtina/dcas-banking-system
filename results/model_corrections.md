@@ -4,6 +4,9 @@
 2. §6 — the predictions generator was non-deterministic; committed values are authoritative.
 3. §7 — `T_rtt` / `N_A3`: two undeclared measurements reconciled.
 4. §8 — A2 window budget: `N_window = T_window / max(T_delivery, T_rtt)`.
+5. §9 — that budget MEASURED (Experiment C): the per-sample cost is a sum of legs, not a
+   max. Measured 1918 vs computed 6914 on the local relay; measured 41 vs computed 42 on
+   the public one. The ω = 1700 local cell falsifies the pre-registered P.
 
 ---
 
@@ -364,3 +367,181 @@ experiment never implemented the constraint the model is about.
   comparison does not move (0.6532 vs 0.2600); and every assertion against
   `results/shopping_feasibility.csv` still holds, because the smallest tabulated
   T = 0.05 s is above `T_rtt`.
+
+---
+
+# 9. Post-hoc model correction — the A2 sample budget is a SUM of legs, not a max
+
+**Pre-registered, then measured.** Unlike §8, this section is not a re-reading of an old
+run: `preregistration/predictions_rate_enforced.csv` was committed (`07e975c`,
+2026-08-13 00:39:03) before Experiment C existed as data, and the correction below is
+forced by observations taken afterwards. The correction itself is still post-hoc — it was
+derived from these observations and has no out-of-sample validation. Stated plainly so it
+is not confused with the M2 correction of §1–§5, which does have one.
+
+## 9.1 Pre-registered model (before any observation)
+
+The corrected A2 budget of §8.4, carried forward unchanged:
+
+> **N_window = floor(T_window / max(T_delivery, T_rtt))**, `P = 1 − (1 − 1/|Ω|)^N_window`
+
+on two already-published measured inputs:
+
+| environment | T_delivery | T_rtt | registered N_window |
+|---|---|---|---|
+| `local_sink` (loopback SMTP sink) | 0.006 s | 0.0130164 s | floor(90/0.0130164) = **6914** |
+| `public_smtp` (smtp.gmail.com:587) | 2.131 s | 0.0130164 s | floor(90/2.131) = **42** |
+
+Registered P: 1.000000 / 1.000000 / 0.982893 (local) and 0.832623 / 0.259979 / 0.024410
+(public) for ω = 24 / 140 / 1700.
+
+## 9.2 Observation — STEP A, the budget MEASURED (`results/rate_enforced_windows.csv`)
+
+Experiment B computed this number; Experiment C counts it. One sequential attacker, real
+90 s wall-clock windows, the round being `request → wait for delivery → read the rule →
+compare`. The wait is imposed by the server, which calls `javaMailSender.send()`
+synchronously in the request path; there is no injected sleep anywhere in the runner.
+
+| environment | windows | min | **p50** | p90 | max | registered | p50 / registered |
+|---|---|---|---|---|---|---|---|
+| `local_sink` | 20 (all valid) | 1585 | **1918** | 1943 | 1996 | 6914 | **0.28** |
+| `public_smtp` | 8 valid of 20 | 39 | **41** | 42 | 42 | 42 | **0.98** |
+
+Measured per-round costs, medians across windows:
+
+| environment | T_delivery | T_rtt | T_round (measured) | 90 / T_round |
+|---|---|---|---|---|
+| `local_sink` | 0.007 s | 0.0164 s | **0.0470 s** | 1916 |
+| `public_smtp` | 2.023 s | 0.0169 s | **2.223 s** | 40.5 |
+
+**The model is right in one environment and wrong by 3.6× in the other, and the pattern
+says why.**
+
+## 9.3 Detected error in the model
+
+`max(T_delivery, T_rtt)` treats delivery and transport as alternatives, so that whichever
+is slower sets the pace. They are not alternatives. The attacker pays, per sample:
+
+1. the issue round-trip — and because `send()` is synchronous in the request path, this
+   leg *contains* the delivery latency rather than running beside it;
+2. the mailbox read, a second round-trip, which §8.4 explicitly assumed away:
+   *"there is no second oracle read"*. There is. The attacker cannot compare a rule it has
+   not fetched, and the fetch is not free.
+
+So the per-sample cost is a **sum**, not a max:
+
+| environment | max(T_del, T_rtt) | T_del + T_rtt(issue) + T_rtt(read) | measured T_round |
+|---|---|---|---|
+| `local_sink` | 0.0130 s | 0.0398 s | **0.0470 s** |
+| `public_smtp` | 2.131 s | 2.164 s | **2.223 s** |
+
+When delivery dominates, the sum and the max agree to within a few per cent, because the
+two round-trips are noise next to 2.1 s — which is why `public_smtp` matched. When
+delivery does *not* dominate, the max keeps only the largest of three comparable terms and
+overstates the budget by a factor that is neither small nor constant. The residual between
+the three-leg sum and the measured round (0.0398 → 0.0470 s locally) is server-side work
+on the issue path that no leg accounts for: rule generation, the DB write and the
+challenge-store insert.
+
+**This is the same class of error §8 corrected, one level down.** §8 found that the
+pre-registered model divided by `T_delivery` when the transport was slower, and replaced
+it with a max. The max was still a lower bound on the true per-sample cost.
+
+## 9.4 Corrected model
+
+> **N_window = floor(T_window / T_sample)**, with `T_sample` **measured end to end**, not
+> composed from separately measured legs.
+
+The honest form of this correction is a refusal to compose. A closed form over legs is
+what failed twice; a third attempt would fail for the same reason, since the measured
+round exceeds even the three-leg sum by 18 % locally. `T_sample` is a property of a
+deployment and has to be measured in it. Experiment C measures it: **0.0470 s**
+(`local_sink`) and **2.223 s** (`public_smtp`).
+
+| ω | registered N=6914 | measured N=1918 (STEP A) | measured N=2623 (in-cell, §9.6) |
+|---|---|---|---|
+| 24 | 1.000000 | 1.000000 | 1.000000 |
+| 140 | 1.000000 | 0.999999 | 1.000000 |
+| 1700 | **0.982893** | **0.676504** | **0.786346** |
+
+## 9.5 Observation — STEP B, the attack AT the measured rate (`results/rate_enforced_attack.csv`)
+
+50 trials per cell, each a real 90 s window, early success ends the window. Scored by the
+registered rule (`ci_low − 1e−9 ≤ P_predicted ≤ ci_high + 1e−9`, Wilson 95 %).
+
+| environment | ω | trials | succ | P_observed | 95 % CI | registered P | Δ | verdict |
+|---|---|---|---|---|---|---|---|---|
+| `local_sink` | 24 | 50 | 50 | 1.000000 | [0.928650, 1.0] | 1.000000 | 0.000000 | MATCH |
+| `local_sink` | 140 | 50 | 50 | 1.000000 | [0.928650, 1.0] | 1.000000 | 0.000000 | MATCH |
+| `local_sink` | **1700** | 50 | 38 | **0.760000** | [0.625871, 0.857027] | 0.982893 | **−0.222893** | **MISMATCH** |
+| `public_smtp` | 24 / 140 / 1700 | — | — | — | — | — | — | **NOT RUN** (`deviations.md` D2) |
+
+The two MATCHes carry no information: at N = 1918 the corrected model *also* predicts
+1.000000 and 0.999999, so ω = 24 and ω = 140 cannot separate a budget of 6914 from one of
+1918. Only ω = 1700 sits where the two models disagree, and it is the cell that fails.
+
+## 9.6 The failure is not marginal, and the measured budget explains the data
+
+Exact binomial probability of the observed 38/50 under each candidate budget:
+
+| budget | source | P | Pr(X ≤ 38 given n = 50) |
+|---|---|---|---|
+| N = 6914 | registered, `max(T_delivery, T_rtt)` | 0.982893 | **4.2 × 10⁻¹¹** |
+| N = 2623 | measured in-cell (median of trials that ran the full window) | 0.786346 | 0.3775 |
+| N = 1918 | measured in STEP A | 0.676504 | 0.1321 (upper tail, Pr(X ≥ 38)) |
+
+The registered model is rejected at p ≈ 4 × 10⁻¹¹. Both measured budgets are ordinary
+draws. **The model with a measured budget predicts the data; the model with a computed
+budget does not.** That is the result of Experiment C.
+
+`N = 2623` is the median issuance count over the 12 trials that ran the full 90 s without
+matching, recorded as `N_issuances_median_unsuccessful`. It, not `N_issuances_median`, is
+the in-cell capacity: successful trials stop at the first match, so their issuance counts
+are draws from a truncated geometric and their median (837.5) measures ω, not the window.
+The `P_from_measured_N` column is computed from that truncated median and is therefore
+**not** the quantity compared above; the three P values in this table are computed here and
+can each be checked in one line.
+
+## 9.7 The measured budget is not one number, and that is itself a finding
+
+STEP A measured 1918 (PREFIX_SUFFIX L=6); the ω = 1700 cell of STEP B measured 2623
+(ARBITRARY L=6) in the same environment on the same machine — a factor of 1.37 apart, and
+both far below 6914. Candidate causes, none of which this package separates: the segment
+policy changes the server-side rule-generation cost; STEP A ran 20 consecutive windows on
+one app instance while the ω = 1700 cell restarted the app every 20 trials, so the
+never-evicting `RestChallengeStore` was at different depths; and JIT warm-up is visible
+inside STEP A itself (window 0 = 1585, thereafter 1825–1996).
+
+The consequence for the manuscript is larger than the discrepancy: `N_window` cannot be
+reported as a derived constant of a deployment. Both measured values are consistent with
+the observed 38/50 while the computed value is rejected at 4 × 10⁻¹¹, so the conclusion
+survives the ambiguity — but any single number quoted for `N_window` needs the
+configuration it was measured in attached to it.
+
+## 9.8 What this does and does not change in the claims
+
+**Strengthened.** K3's substantive claim is now measured rather than computed, in the
+regime it was always about. At loopback latency the attacker completes ~1900 samples per
+90 s window and wins 50/50 at ω = 24 and ω = 140; on the public relay it completes ~41.
+The two-and-a-half orders of magnitude between deployments (§3.4's "deployment fragility"
+framing) is intact and now rests on two measured budgets rather than on one measured
+latency and an arithmetic step.
+
+**Weakened.** Three things:
+
+1. The A2 budget formula has now been wrong twice, in the same direction, for the same
+   reason: it keeps being written as a closed form over legs. §9.4 gives that up.
+2. `P = 1 − (1 − 1/ω)^N` at ω = 1700 and local-relay latency is **falsified as
+   pre-registered**: 0.982893 predicted, 0.760000 observed, and the model is not rescued
+   by the interval. It is rescued by measuring N instead of computing it, which is a
+   different and weaker claim.
+3. The `public_smtp` arm of STEP B was not run (`deviations.md` D2), so the P side of the
+   model is validated only in the environment where the budget is large. In the
+   environment where the model's *predictions* are most interesting — 0.83 / 0.26 / 0.02,
+   the numbers the manuscript quotes — only the budget (42 predicted, 41 measured) has
+   been checked, not the win rate.
+
+**Unchanged.** `preregistration/predictions_rate_enforced.csv` and every other file in
+`preregistration/`. The §8 correction stands as written: it was right that the max is
+closer than the pre-registered `T_delivery` alone, and right that Experiment B could not
+adjudicate the model. It was wrong that the max is the answer.
