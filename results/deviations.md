@@ -517,20 +517,94 @@ The knob is an **experiment instrument, not a defence and not a finding**. It ex
 substitute for an environment the provider's quota made unrunnable, and any result taken
 with it non-zero must carry that qualification (D2).
 
-## R9 — the two injected-delay observation files carry a leading `#` banner line
+### R8 status: the regression was run. **The binary is exonerated; R8 stays OPEN.**
 
-`results/injected_delay_windows.csv` and `results/injected_delay_attack.csv` begin with a
+Observations: `results/r8_regression_windows.csv` (8 rows, both binaries, `binary` and
+`jar_sha256` columns identify which produced which). The cheapest Experiment-C cell was
+chosen: STEP A `local_sink`, PREFIX_SUFFIX L=6, ω = 24, 4 × 90 s windows, run with the
+committed runner unmodified (`exp_c_rate_enforced.py windows`), the same
+`restart_env.sh` boot, the same loopback sink, the same DB container, `mail-send-delay-ms=0`.
+
+Because the first result did not reproduce the recorded numbers, a **control** was added
+that the task did not ask for and the finding needs: the pre-knob binary was rebuilt from
+commit `f106ef1` (the commit before `9ce71f8`; verified by inspection of the jar —
+`injectMailSendDelay` absent from `EmailService.class`, `mailSendDelayMs` absent from
+`DcasExperimentProperties.class`) and run through the **same four windows on the same
+host within the same hour**.
+
+| run | binary | issuances per 90 s window (4 windows) | p50 | `T_round` p50 | `T_delivery` p50 | `T_rtt` p50 |
+|---|---|---|---|---|---|---|
+| recorded Experiment C | pre-knob, 2026-08-13 ~00:45 | 1585 · 1825 … 1996 (20 windows) | **1918** | **0.046964 s** | 0.007 s | 0.0164 s |
+| R8 regression | **new**, `mail-send-delay-ms=0` | 3770 · 4224 · 4431 · 4460 | **4327.5** | **0.020813 s** | 0.003 s | 0.0075 s |
+| R8 control | **old**, pre-knob, same hour | 3686 · 4275 · 4416 · 4394 | **4334.5** | **0.020772 s** | 0.003 s | 0.0075 s |
+
+**What matches.** New binary vs old binary, same host, same hour: p50 4327.5 vs 4334.5, a
+difference of **7 issuances = 0.16 %**, against a window-to-window spread of 690 in the
+same four windows. `T_round` differs by 41 µs (0.2 %). The two are indistinguishable, so
+the knob **does not affect the default path** — that is now measured, not merely inspected,
+and it is the specific question R8 was raised to answer.
+
+**What does not match, and it is not small.** Neither binary reproduces the recorded
+Experiment-C capacity: today's windows carry **2.26× more issuances** (4327.5 vs 1918) at
+**0.44× the round time** (0.0208 s vs 0.046964 s). The comparison against the committed
+numbers therefore **fails**, and R8 cannot be closed on the strength of a regression run.
+
+**The difference is the host, not the software, and the evidence for that is in the legs.**
+`T_rtt` — the attacker's HTTP round-trip, which never touches the mail path, the sink or
+the knob — fell from 0.0164 s to 0.0075 s, by the same factor as delivery (0.007 → 0.003 s).
+A change confined to `EmailService` cannot speed up an HTTP GET. Both legs moving together
+is a machine-state difference: the recorded run was made at the end of a ~12 h continuous
+experiment session on a laptop with a known thermal problem, after hours of sustained
+90 s-window load; these windows were run on a cold machine. Two further uncontrolled
+differences, stated rather than argued away: the SMTP sink ran with per-message logging
+(`--log smtp_sink_msgs.log`, a 42 MB file by the end) during Experiment C and without it
+here, and the Postgres container had been stopped and restarted between the two runs.
+Neither explains a fall in `T_rtt`.
+
+**Consequence, which is larger than the regression itself.** This is §9.7 again, with a
+bigger coefficient: the same cell, the same code, the same machine, **2.26× apart across
+sessions**, where §9.7 measured 1.37× across configurations within one session. The
+package's rule that `N_window` must be measured *per deployment* is not strong enough —
+it must be measured *per run*, and any quoted capacity needs its session attached, not
+just its configuration. The Experiment-C conclusions are unaffected in direction: every
+one of them compares a measured budget against a computed one **within** a single session,
+and a host that makes the attacker faster only widens the gap between the measured budget
+and the 6914 the closed form predicts.
+
+**Why R8 stays open.** Two things it asks for are still missing. (1) The `local_sink`
+STEP B cells and the `public_smtp` cells were **not** re-run on the new binary — only
+STEP A, ω = 24, 4 windows. (2) No run in this package records the host state (clock
+speed, thermal state, uptime, concurrent load) that the table above shows can move a
+result by more than a factor of two, so the two runs cannot be reconciled after the fact,
+only observed to differ. Until a full-cell regression exists under recorded host state,
+the comparability gap R8 names is narrowed — the instrument is cleared — not closed.
+
+## R9 — the two injected-delay observation files carried a leading `#` banner line — **CLOSED**
+
+`results/injected_delay_windows.csv` and `results/injected_delay_attack.csv` began with a
 `#` comment line declaring that they are a calibrated substitute rather than a
 public-SMTP measurement. **No other observation file in this package does this**, and a
 bare `csv.DictReader` will silently take that line as the header — it did, the first time
 the pre-registration generator read the file, which is why
 `analysis/make_predictions_injected_delay.py` filters `#` lines explicitly.
 
-The banner is kept because the provenance of these two files is exactly the thing a
-reader must not miss, and a column alone is easy to scroll past; the same statement is
-*also* carried per row in `environment` (`local_sink_injected_delay`), `substitute_for`
-(`public_smtp`) and `injected_delay_ms`. Any tool added later that reads these two files
-must skip `#` lines. Flagged as a format departure so it is not discovered as a bug.
+**Closed.** The banner line is removed from both files; they are now in exactly the
+package format — one header row, then data — and parse with a bare `csv.DictReader`
+(verified: 20 and 3 rows, first field `window_index` / `omega`, no `None` key). **No data
+row, field or value changed**; the diff of each file is the deletion of line 1.
+
+The provenance statement is not lost, and it is not weakened: it moved verbatim, with its
+full context, to **`results/injected_delay_PROVENANCE.md`**, and it remains carried *per
+row* in three columns of both files — `environment = local_sink_injected_delay`,
+`substitute_for = public_smtp`, `injected_delay_ms = 2131` — so a reader who parses only
+the data still cannot mistake these rows for a public-relay measurement. D2 above,
+`model_corrections.md` §9.8 and the new provenance file all state the substitution.
+
+Readers no longer need to skip `#` lines. The filters that already existed
+(`analysis/make_predictions_injected_delay.py`, and
+`attack-harness/analysis/fig4_shopping_feasibility.py`, which reads both files for its
+measured points) are kept deliberately, so that either form parses and the regenerated
+figure does not depend on which form is on disk.
 
 ## S4 — the mailbox READ leg is still the oracle endpoint, not IMAP
 

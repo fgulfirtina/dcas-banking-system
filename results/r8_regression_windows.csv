@@ -1,0 +1,9 @@
+binary,mail_send_delay_ms,jar_sha256,environment,window_index,T_delivery_median_s,T_rtt_s,issuances_completed,window_seconds,seed,policy,L,omega,arm,defense_mode,T_delivery_p90_s,T_round_median_s,elapsed_s,send_failures,err
+new_with_knob_delay0,0,278881784b9c8ef2f153aad6368fef21e59eb6b8567a67810cd4bbd48b2e55bf,local_sink,0,0.003,0.008192,3770,90.0,0,PREFIX_SUFFIX,6,24,A2,NONE,0.004,0.023875,90.01,0,
+new_with_knob_delay0,0,278881784b9c8ef2f153aad6368fef21e59eb6b8567a67810cd4bbd48b2e55bf,local_sink,1,0.003,0.007654,4224,90.0,0,PREFIX_SUFFIX,6,24,A2,NONE,0.004,0.021311,90.018,0,
+new_with_knob_delay0,0,278881784b9c8ef2f153aad6368fef21e59eb6b8567a67810cd4bbd48b2e55bf,local_sink,2,0.003,0.007357,4431,90.0,0,PREFIX_SUFFIX,6,24,A2,NONE,0.003,0.020315,90.014,0,
+new_with_knob_delay0,0,278881784b9c8ef2f153aad6368fef21e59eb6b8567a67810cd4bbd48b2e55bf,local_sink,3,0.003,0.007308,4460,90.0,0,PREFIX_SUFFIX,6,24,A2,NONE,0.003,0.020181,90.008,0,
+old_pre_knob,,4500d24d6e03ea9b4b2716c0702069bc1b2360696587cbfec8efd97dc1cf32e7,local_sink,0,0.003,0.008312,3686,90.0,0,PREFIX_SUFFIX,6,24,A2,NONE,0.004,0.024422,90.019,0,
+old_pre_knob,,4500d24d6e03ea9b4b2716c0702069bc1b2360696587cbfec8efd97dc1cf32e7,local_sink,1,0.003,0.007563,4275,90.0,0,PREFIX_SUFFIX,6,24,A2,NONE,0.004,0.021057,90.018,0,
+old_pre_knob,,4500d24d6e03ea9b4b2716c0702069bc1b2360696587cbfec8efd97dc1cf32e7,local_sink,2,0.003,0.007368,4416,90.0,0,PREFIX_SUFFIX,6,24,A2,NONE,0.003,0.020381,90.003,0,
+old_pre_knob,,4500d24d6e03ea9b4b2716c0702069bc1b2360696587cbfec8efd97dc1cf32e7,local_sink,3,0.003,0.007418,4394,90.0,0,PREFIX_SUFFIX,6,24,A2,NONE,0.003,0.020487,90.019,0,
