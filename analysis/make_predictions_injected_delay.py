@@ -58,10 +58,21 @@ root = os.path.join(here, "..")
 windows_csv = os.path.join(root, "results", "injected_delay_windows.csv")
 
 
+def _rows(path):
+    """Read an observation CSV, skipping the leading '#' provenance banner.
+
+    The injected-delay observation files carry a '#' comment line declaring that they
+    are a calibrated substitute rather than a public-SMTP measurement; a bare
+    csv.DictReader would silently take that line as the header."""
+    with open(path) as fh:
+        lines = [ln for ln in fh if not ln.lstrip().startswith("#")]
+    return list(csv.DictReader(lines))
+
+
 def _median_col(path, col, cast):
     vals = []
-    with open(path) as fh:
-        for r in csv.DictReader(fh):
+    if True:
+        for r in _rows(path):
             v = r.get(col, "")
             if v not in ("", None):
                 vals.append(cast(v))
@@ -121,7 +132,7 @@ with open(out, "w", newline="") as f:
     w.writerows(rows)
 
 # --- the design note, emitted beside the CSV so the rule is registered with the numbers
-n_windows_seen = sum(1 for _ in csv.DictReader(open(windows_csv)))
+n_windows_seen = len(_rows(windows_csv))
 md = out[:-4] + ".md" if out.endswith(".csv") else out + ".md"
 with open(md, "w", encoding="utf-8") as f:
     f.write(f"""# PRE-REGISTRATION — D2 closure run (injected-delay A2 attack)
