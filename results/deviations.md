@@ -361,10 +361,13 @@ scripts as a constraint.
 
 ## R7 — one `local_sink` cell was aborted by the integrity gate and re-run whole
 
-The ω = 140 cell aborted on its first attempt: one trial raised `JSONDecodeError` because
-the app had exhausted its Hikari connection pool (`Connection is not available, request
-timed out after 100160ms`) shortly after a restart. The runner's integrity gate refused to
-write a row (`errs > 0` → `sys.exit(2)`), which is the intended behaviour.
+The ω = 140 cell did not complete on its first attempt. One trial raised `JSONDecodeError`
+because the app had exhausted its Hikari connection pool shortly after a restart
+(`Connection is not available, request timed out after 100160ms`), which sets `errs = 1`
+and would have made the integrity gate refuse to write a row (`errs > 0` → `sys.exit(2)`).
+To be exact about what actually ended it: the attempt was **terminated by the operating
+environment** — the session running it was suspended — before it reached that gate. Either
+way no row was written and none could have been.
 
 The cell was re-run **in its entirety** on a healthy server and completed 50/50 with
 `errs = 0`. Whole-cell re-runs cannot bias which trials survive, unlike the per-trial retry
@@ -374,12 +377,15 @@ of Experiment B (R2), which restarted individual failed trials and correlated wi
 Attempt counts, in answer to reviewer round-2 §5.11 (*"a policy of recording only clean
 runs cannot be audited without saying how many dirty runs there were"*):
 
-| cell | attempts | aborted | recorded |
+| cell | attempts | discarded | recorded |
 |---|---|---|---|
 | `local_sink` ω = 24 | 1 | 0 | 1 |
-| `local_sink` ω = 140 | 2 | 1 | 1 |
+| `local_sink` ω = 140 | 2 | 1 (trial error + terminated) | 1 |
 | `local_sink` ω = 1700 | 1 | 0 | 1 |
-| `public_smtp` ×3 | 0 | 0 | 0 (D2) |
+| `public_smtp` ×3 | 0 | — | 0 (D2) |
+
+STEP A was run once per environment; no STEP A window was re-run, and the only STEP A rows
+ever discarded are the four of R6.
 
 ## S4 — the mailbox READ leg is still the oracle endpoint, not IMAP
 

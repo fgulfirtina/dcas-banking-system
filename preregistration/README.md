@@ -1,6 +1,6 @@
 # Pre-registration record — DO NOT REGENERATE
 
-The four CSVs in this directory are **the record**, not derived data.
+The five CSVs in this directory are **the record**, not derived data.
 
 Each was written and committed **before** the corresponding observations existed. The
 evidence for that claim is the git commit order, and the commit order is only evidence
@@ -33,6 +33,7 @@ Three changes close that hole:
 | `predictions_phase4.csv` | `40ff0a3` 2026-08-01 09:15:10 — *Phase 4 PRE-REGISTRATION: corrected-M2 out-of-sample predictions (before run)* | `aaaebe6` 2026-08-01 09:30:50 — *Phase 4 OBSERVATIONS* (gap: **15 min 40 s**) |
 | `predictions_bsweep.csv` | `9e2b5c4` 2026-08-11 20:18:50 — *Exp A PRE-REGISTRATION: B-sweep predictions (lockout fixed=3), before run* | `fd7f3b6` 2026-08-11 21:55:13 — *Exp A OBSERVATIONS* (gap: **1 h 36 min**) |
 | `predictions_localrelay.csv` | `fe0bdb9` 2026-08-11 21:59:19 — *Exp B PRE-REGISTRATION: local-relay delivery latency + A2 predictions (before run)* | Exp B observations (`results/local_relay.csv`) were **not committed at the time of this note**; they are committed on this branch. |
+| `predictions_rate_enforced.csv` | `07e975c` 2026-08-13 00:39:03 — *Exp C PRE-REGISTRATION: rate-enforced A2 delivery latency (before any run)*, with a runner amendment at `f737f81` 00:39:50 made **before any observation existed** (`results/deviations.md` R5) | `fe5222d` 2026-08-13 11:54:07 — *Exp C OBSERVATIONS* (gap after `f737f81`: **11 h 14 min**; the first observation window started at 00:41 and the run occupied the interval) |
 
 Full commit ids:
 
@@ -46,6 +47,9 @@ aaaebe6880631b5332fc1919eda6a214587d62ab   Phase 4 OBSERVATIONS
 9e2b5c427f53944a3216e0a47517c395301513c5   Exp A PRE-REGISTRATION
 fd7f3b67b07bb8f4a5a1cebafa6ed7b595e62bec   Exp A OBSERVATIONS
 fe0bdb98c9fff49227cb7096f28a226692cbdfd8   Exp B PRE-REGISTRATION
+07e975c0d3343aa38d63f9633db6e13354f7eb40   Exp C PRE-REGISTRATION
+f737f8199f37725abe588eabc5dad9f65cd068e6   Exp C PRE-REGISTRATION amendment (pre-observation)
+fe5222df23c54d87d584109dd3324004e30fe321   Exp C OBSERVATIONS
 ```
 
 ## Proof that the move changed nothing
@@ -59,12 +63,14 @@ id it had in its pre-registration commit, the bytes are the same bytes. They are
 | `predictions_phase4.csv` | `06dc533efa0243b92ba257e9026ec0cb677aa803` (`40ff0a3:results/predictions_phase4.csv`) | `06dc533efa0243b92ba257e9026ec0cb677aa803` |
 | `predictions_bsweep.csv` | `36d5bcbba5c115ef26577009c24033fc187add54` (`9e2b5c4:results/predictions_bsweep.csv`) | `36d5bcbba5c115ef26577009c24033fc187add54` |
 | `predictions_localrelay.csv` | `fe29bf9dff3dddc73872629c09e951ec68dd4ae3` (`fe0bdb9:results/predictions_localrelay.csv`) | `fe29bf9dff3dddc73872629c09e951ec68dd4ae3` |
+| `predictions_rate_enforced.csv` | `7d2847015ae90fa191abe270ddf93d396b272754` (`07e975c:preregistration/predictions_rate_enforced.csv`) | `7d2847015ae90fa191abe270ddf93d396b272754` |
 
 Verify with:
 
 ```bash
 git rev-parse 9e46967:results/predictions.csv 40ff0a3:results/predictions_phase4.csv \
-              9e2b5c4:results/predictions_bsweep.csv fe0bdb9:results/predictions_localrelay.csv
+              9e2b5c4:results/predictions_bsweep.csv fe0bdb9:results/predictions_localrelay.csv \
+              07e975c:preregistration/predictions_rate_enforced.csv
 git ls-files -s preregistration/
 ```
 
@@ -75,6 +81,7 @@ e0f13fd80c26e5bd5640546a125e0295c96b41b1db8e031881e9e8fe1ec04716  predictions.cs
 d93ac6cd0154172e92ea70e1b458e2c4772d0a76c6ec51f9b03d87f8ac222e61  predictions_phase4.csv
 996e9555601363524e76951d3b47dbb029aeec8bb9ba6a1058a9e663e1d01396  predictions_bsweep.csv
 3eae4248cb04adbb3be38b8a7773564ccf7ecc6d5a8e6b6ee5e7bd2165707304  predictions_localrelay.csv
+4ab6e6570b43db04ada0743bfa577614f4136a2c7dd9cd979bb7bb828ad03011  predictions_rate_enforced.csv
 ```
 
 ## How to re-derive without touching the record
@@ -84,6 +91,7 @@ python analysis/make_predictions.py            # -> results/generated/prediction
 python analysis/make_predictions_phase4.py     # -> results/generated/predictions_phase4.csv
 python analysis/make_predictions_bsweep.py     # -> results/generated/predictions_bsweep.csv
 python analysis/make_predictions_localrelay.py # -> results/generated/predictions_localrelay.csv
+python analysis/make_predictions_rate_enforced.py # -> results/generated/predictions_rate_enforced.csv
 ```
 
 `results/generated/` is git-ignored. Diff it against this directory to see how far the
