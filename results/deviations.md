@@ -276,8 +276,19 @@ brought.
 **Cause.** The `public_smtp` environment sends real mail through smtp.gmail.com:587 with
 the credentials shipped in `application.properties`. `JavaMailSenderImpl` opens a new
 connection and re-authenticates for **every message**. The provider enforces a daily cap;
-this session hit it twice, and the second time is measured precisely in
-`attack-harness/../appC_pub_ps6.log`:
+this session hit it twice, and the second time was read off the app log at the time
+(`appC_pub_ps6.log`):
+
+> **NOT VERIFIABLE FROM THE RECORD — corrected in the final review round.** This block
+> was, and is, a transcription made while the run was live. **`appC_pub_ps6.log` was
+> never committed**: `git log --all --diff-filter=A` shows no `.log` file has ever
+> entered this repository, and the file is not on disk. The app writes to stdout and no
+> logging destination is configured, so the only copy was the operator's console
+> redirect. The reviewer independently reported being unable to find it. The quota bind
+> itself is corroborated by evidence that **is** in the record —
+> `rate_enforced_windows.csv` windows 10–19 carry non-zero `send_failures` and the
+> summary jumps from p50 = 41 to p50 = 70 once they are admitted (D3) — but the
+> per-minute figures below are **testimony, not artefact**, and must be read as such.
 
 ```
 11:14 – 11:29   ~27 messages/min delivered, 435 delivered in total, 2 failures
@@ -582,8 +593,18 @@ with it non-zero must carry that qualification (D2).
 Observations: `results/r8_regression_windows.csv` (8 rows, both binaries, `binary` and
 `jar_sha256` columns identify which produced which). The cheapest Experiment-C cell was
 chosen: STEP A `local_sink`, PREFIX_SUFFIX L=6, ω = 24, 4 × 90 s windows, run with the
-committed runner unmodified (`exp_c_rate_enforced.py windows`), the same
-`restart_env.sh` boot, the same loopback sink, the same DB container, `mail-send-delay-ms=0`.
+committed runner unmodified (`exp_c_rate_enforced.py windows`), the same boot procedure,
+the same loopback sink, the same DB container, `mail-send-delay-ms=0`.
+
+> **Corrected in the final review round.** This sentence used to say "the same
+> `restart_env.sh` boot". **That script was never committed** — `git log --all
+> --diff-filter=A` shows no `.sh` file has ever entered this repository, and none is on
+> disk. The boot was an operator procedure, not a versioned artefact, so "the same boot"
+> is a claim about what the operator did and **cannot be verified from the record**. The
+> parts of the boot that *are* verifiable are the ones the observation files carry:
+> identical `policy` / `L` / `omega` / `arm` / `defense_mode` columns, `mail_send_delay_ms
+> = 0`, and the `jar_sha256` that identifies each binary. Everything else about the boot
+> is undocumented, and that is itself part of what R8 is about.
 
 Because the first result did not reproduce the recorded numbers, a **control** was added
 that the task did not ask for and the finding needs: the pre-knob binary was rebuilt from
