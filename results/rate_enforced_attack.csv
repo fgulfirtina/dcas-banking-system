@@ -1,4 +1,4 @@
-environment,omega,N_trials,successes,P_observed,ci_low,ci_high,N_issuances_median,P_predicted,delta,verdict,seed,policy,L,arm,defense_mode,N_window_prereg,N_issuances_median_unsuccessful,P_from_measured_N,window_seconds,total_seconds,errs
-local_sink,24,50,50,1.0,0.92865,1.0,18.0,1.0,0.0,MATCH,0,PREFIX_SUFFIX,6,A2,NONE,6914,,0.535165,90.0,74.3,0
-local_sink,140,50,50,1.0,0.92865,1.0,69.0,1.0,0.0,MATCH,0,CONTIGUOUS,8,A2,NONE,6914,,0.390201,90.0,189.0,0
-local_sink,1700,50,38,0.76,0.625871,0.857027,837.5,0.982893,-0.222893,MISMATCH,0,ARBITRARY,6,A2,NONE,6914,2623.0,0.389082,90.0,2187.7,0
+environment,omega,N_trials,successes,P_observed,ci_low,ci_high,N_issuances_median,P_predicted,delta,verdict,seed,policy,L,arm,defense_mode,N_window_prereg,N_issuances_median_unsuccessful,P_from_measured_N,window_seconds,total_seconds,errs,host_run_tag,host_cpu_load_pct,host_cpu_cores,host_cpu_logical,host_cpu_mhz,host_cpu_max_mhz,host_mem_avail_mb,host_mem_total_mb,host_procs,host_uptime_h
+local_sink,24,50,50,1.0,0.92865,1.0,18.0,1.0,0.0,MATCH,0,PREFIX_SUFFIX,6,A2,NONE,6914,,0.535165,90.0,74.3,0,expC_2026-08-13_local_sink,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded
+local_sink,140,50,50,1.0,0.92865,1.0,69.0,1.0,0.0,MATCH,0,CONTIGUOUS,8,A2,NONE,6914,,0.390201,90.0,189.0,0,expC_2026-08-13_local_sink,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded
+local_sink,1700,50,38,0.76,0.625871,0.857027,837.5,0.982893,-0.222893,MISMATCH,0,ARBITRARY,6,A2,NONE,6914,2623.0,0.389082,90.0,2187.7,0,expC_2026-08-13_local_sink,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded,unrecorded

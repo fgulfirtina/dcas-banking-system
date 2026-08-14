@@ -4,7 +4,10 @@
 The calibration result is CATEGORICAL -- each cell either agrees or it does not -- so it
 belongs in a table.  Two CSVs are written for typesetting:
 
-  results/table2_summary.csv       3 rows: the headline counts
+  results/table2_summary.csv       the headline counts, one row per STAGE, each row
+                                   carrying its own `independence` and
+                                   `counts_as_a_test` so a circular count cannot be
+                                   read as a validation (see the Table 2 block below)
   results/tableA1_calibration.csv  21 rows: the full per-cell appendix table
 
 Agreement criterion (the pre-registered one): ci_low <= prediction <= ci_high, i.e. the
@@ -87,7 +90,18 @@ for k in NAME:                             # emit in the grouped reading order, 
 with open(os.path.join(RES, "tableA1_calibration.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=list(a1[0].keys())); w.writeheader(); w.writerows(a1)
 
-# ---------------------------------------------------------------- Table 2 (3 rows)
+# ---------------------------------------------------------------- Table 2 summary
+#
+# EVERY ROW CARRIES ITS OWN INDEPENDENCE.  The old three-row version reported
+# "corrected model, same cells: 21/21" beside the two rows that are real tests, with
+# nothing to tell them apart.  That row is circular -- the correction P(K<=r) ->
+# P(K<=r-1) was DERIVED FROM these cells, so its agreement with them is definitional --
+# and a reader who quotes it as a validation has been misled by the table, not by a
+# misreading of it (reviewer round-1 N14, and the final round item 2).
+#
+# It is kept rather than deleted, because silently dropping a count is its own kind of
+# dishonesty, but it is marked `independence = NONE - by construction` and
+# `counts_as_a_test = no`.
 n_pre = len(ROWS)
 agreed_pre = sum(1 for r in ROWS if agrees(float(r["predicted"]), r))
 # corrected model on the SAME cells: use the corrected prediction where one exists
@@ -97,16 +111,65 @@ agreed_corr = sum(1 for r in ROWS
 oos = [r for r in ROWS if is_oos(r)]
 agreed_oos = sum(1 for r in oos if agrees(float(r["predicted"]), r))
 
-summary = [{"stage": "pre-registered model", "cells": n_pre, "agreed": agreed_pre},
-           {"stage": "corrected model, same cells", "cells": n_pre, "agreed": agreed_corr},
-           {"stage": f"out-of-sample (r={','.join(sorted(r['r'] for r in oos))})",
-            "cells": len(oos), "agreed": agreed_oos}]
+summary = [
+    {"stage": "pre-registered model, Phase-3 calibration cells",
+     "cells": n_pre, "agreed": agreed_pre,
+     "independence": "pre-registered", "counts_as_a_test": "yes",
+     "note": "The registered prediction scored against the observation it was registered "
+             "before. The disagreements are the M2 collector cells r=2/3/5; see "
+             "model_corrections.md 1-5."},
+    {"stage": "corrected M2 model, same cells",
+     "cells": n_pre, "agreed": agreed_corr,
+     "independence": "NONE - by construction", "counts_as_a_test": "no",
+     "note": "IN-SAMPLE FIT, NOT AN INDEPENDENT RESULT. The correction P(K<=r) -> "
+             "P(K<=r-1) was derived FROM these same cells, so agreement with them is "
+             "definitional, not evidential. Retained only so the count is not silently "
+             "dropped; it must never be quoted as a validation."},
+    {"stage": f"out-of-sample: corrected M2 at r={' and r='.join(sorted(r['r'] for r in oos))}",
+     "cells": len(oos), "agreed": agreed_oos,
+     "independence": "out-of-sample", "counts_as_a_test": "yes",
+     "note": "Registered at 40ff0a3 (predictions_phase4.csv) before the cells were run, "
+             "and these points were NOT used to derive the correction. The package's "
+             "only validation that is independent in BOTH prediction and parameter."},
+]
+
+# The injected-delay cells are a DIFFERENT kind of independence and get their own row
+# rather than being folded into the one above.  Their prediction was registered before
+# any trial existed, so the TRIAL data is out-of-sample -- but the N it was computed from
+# was measured in the same session on the same host, so the PARAMETER is not independent.
+# Only the capacity -> win-rate mapping is under test there.  Read from the observation
+# file so this row cannot drift from it.
+inj_path = os.path.join(RES, "injected_delay_attack.csv")
+if os.path.exists(inj_path):
+    with open(inj_path, newline="") as fh:
+        inj = list(csv.DictReader(ln for ln in fh if not ln.lstrip().startswith("#")))
+    if inj:
+        omegas = ", ".join(sorted(inj, key=lambda r: int(r["omega"]))[i]["omega"]
+                           for i in range(len(inj)))
+        summary.append({
+            "stage": f"out-of-sample trials, in-sample parameter: injected-delay A2 win "
+                     f"rates, omega = {omegas}",
+            "cells": len(inj),
+            "agreed": sum(1 for r in inj if r["verdict"] == "MATCH"),
+            "independence": "partial - prediction registered before any trial existed; "
+                            "its N was measured in the same session",
+            "counts_as_a_test": "yes (weak)",
+            "note": "Registered at 740dd2d before a single trial existed, so the trial "
+                    "data is out-of-sample; but N=41 came from STEP 1 windows of the same "
+                    "session on the same host, so the parameter is not independent. "
+                    "Deliberately NOT merged into the row above. Power is weak: at n=50 "
+                    "the omega=1700 interval admits any budget from 6 to 188, so that "
+                    "cell is consistent-with, never confirming (deviations.md D2)."})
+
+SUMCOLS = ["stage", "cells", "agreed", "independence", "counts_as_a_test", "note"]
 with open(os.path.join(RES, "table2_summary.csv"), "w", newline="", encoding="utf-8") as f:
-    w = csv.DictWriter(f, fieldnames=["stage", "cells", "agreed"]); w.writeheader(); w.writerows(summary)
+    w = csv.DictWriter(f, fieldnames=SUMCOLS); w.writeheader(); w.writerows(summary)
 
 print("criterion ci_low <= predicted <= ci_high reproduces all 21 recorded verdicts")
 for s in summary:
-    print(f"  {s['stage']:<32} cells={s['cells']:<3} agreed={s['agreed']}")
+    print(f"  cells={s['cells']:<3} agreed={s['agreed']:<3} "
+          f"test={s['counts_as_a_test']:<10} [{s['independence']}]\n"
+          f"      {s['stage']}")
 print("  deterministic cells (ci written as 'exact'):",
       [NAME[key(r)] for r in ROWS if deterministic(r)])
 print("  corrected_prediction filled on:",

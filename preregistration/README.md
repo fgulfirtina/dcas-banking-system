@@ -42,6 +42,8 @@ Three changes close that hole:
 | `predictions_bsweep.csv` | `9e2b5c4` 2026-08-11 20:18:50 — *Exp A PRE-REGISTRATION: B-sweep predictions (lockout fixed=3), before run* | `fd7f3b6` 2026-08-11 21:55:13 — *Exp A OBSERVATIONS* (gap: **1 h 36 min**) |
 | `predictions_localrelay.csv` | `fe0bdb9` 2026-08-11 21:59:19 — *Exp B PRE-REGISTRATION: local-relay delivery latency + A2 predictions (before run)* | Exp B observations (`results/local_relay.csv`) were **not committed at the time of this note**; they are committed on this branch. |
 | `predictions_rate_enforced.csv` | `07e975c` 2026-08-13 00:39:03 — *Exp C PRE-REGISTRATION: rate-enforced A2 delivery latency (before any run)*, with a runner amendment at `f737f81` 00:39:50 made **before any observation existed** (`results/deviations.md` R5) | `fe5222d` 2026-08-13 11:54:07 — *Exp C OBSERVATIONS* (gap after `f737f81`: **11 h 14 min**; the first observation window started at 00:41 and the run occupied the interval) |
+| `predictions_injected_delay.csv` + `.md` | `740dd2d` 2026-08-13 — *D2 PRE-REGISTRATION: injected-delay A2 attack predictions (before any trial)*. **Deliberately preceded by an observation**, `9ce71f8` (STEP 1 validity windows): N here is *measured*, not computed (§9.4), so the capacity run must come first and the attack must come after. | `2a162c6` — *D2 OBSERVATIONS: the three win rates measured under the injected delay* |
+| `predictions_r8_second_point.csv` + `.md` | `32a2f37` 2026-08-14 — *R8 SECOND POINT, PRE-REGISTRATION*. Same shape as the row above and for the same reason: preceded by `453dbab` (this session's STEP A capacity, measured per configuration), and committed **before any attack trial existed**. | `r8_second_point_attack.csv`, committed after |
 
 Full commit ids:
 
@@ -100,7 +102,13 @@ python analysis/make_predictions_phase4.py     # -> results/generated/prediction
 python analysis/make_predictions_bsweep.py     # -> results/generated/predictions_bsweep.csv
 python analysis/make_predictions_localrelay.py # -> results/generated/predictions_localrelay.csv
 python analysis/make_predictions_rate_enforced.py # -> results/generated/predictions_rate_enforced.csv
+python analysis/make_predictions_injected_delay.py # -> results/generated/predictions_injected_delay.csv
+python analysis/make_predictions_r8_second_point.py --step-a results/r8_second_point_windows.csv
 ```
+
+The last two take a **measured** capacity as input rather than computing one (§9.4), so
+re-running them reproduces the record only if the observation file they read is the same
+one. That is the point: the prediction is a function of a measurement, not of a formula.
 
 `results/generated/` is git-ignored. Diff it against this directory to see how far the
 generator has drifted; never copy it over the record.

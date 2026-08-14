@@ -154,11 +154,47 @@ def cell_x(row, t_fallback):
         n = float(raw)
         if n > 0:
             return T_WINDOW / n, True
+    # t_fallback is either one round time for the whole environment, or a per-omega map
+    # where the capacity run was done separately for each configuration.
+    if isinstance(t_fallback, dict):
+        return t_fallback[int(row["omega"])], False
     return t_fallback, False
 
 
-POINTS = [("loopback", T_LOOPBACK, A_LOCAL, True),
-          ("public rate", T_PUBRATE, A_INJ, False)]
+# --- the R8 SECOND OPERATING POINT, if this package has one -------------------------
+# deviations.md R8: the same cell, the same code and the same machine gave 1918 and
+# 4327.5 issuances per 90 s window in two sessions.  A second, independently measured
+# operating point is what turns that from "the numbers do not reproduce" into a testable
+# claim -- P = 1-(1-1/omega)^N holding in EACH session against that session's OWN N.
+# Drawn as a separate marker shape so the reader can see two loopback sessions land at
+# two different x and both sit on the same curves.  Optional: the figure still builds
+# from the older evidence alone if these files are absent.
+def _r8_second_point():
+    try:
+        att = read_csv("r8_second_point_attack.csv")
+        win = read_csv("r8_second_point_windows.csv")
+    except FileNotFoundError:
+        return None
+    if not att:
+        return None
+    cells = {int(r["omega"]): r for r in att}
+    # per-cell STEP A median, used only where the attack cell measured no capacity itself
+    fallback = {}
+    for om in cells:
+        ns = [float(r["T_round_median_s"]) for r in win
+              if int(r["omega"]) == om and r["T_round_median_s"]]
+        if ns:
+            fallback[om] = round(statistics.median(ns), 6)
+    return cells, fallback
+
+
+R8 = _r8_second_point()
+
+#           label          fallback x            cells    real latency?  marker
+POINTS = [("loopback", T_LOOPBACK, A_LOCAL, True, "o"),
+          ("public rate", T_PUBRATE, A_INJ, False, "o")]
+if R8:
+    POINTS.append(("loopback s2", R8[1], R8[0], True, "s"))
 
 #          |Omega|  tone       legend label
 DESIGNS = [(24,   "#12395F", "|Ω| = 24"),
@@ -223,14 +259,16 @@ for om, tone, label in DESIGNS:
 # HOLLOW  = the delivery latency was INJECTED (Thread.sleep), i.e. simulated (D2).
 # Each point sits at ITS OWN cell's measured round time -- see cell_x().
 BORROWED = []
-for _env, t_fallback, cells, real_latency in POINTS:
+for _env, t_fallback, cells, real_latency, mk in POINTS:
     for om, tone, _lab in DESIGNS:
-        r = cells[om]
+        r = cells.get(om)
+        if r is None:
+            continue
         obs, lo, hi = float(r["P_observed"]), float(r["ci_low"]), float(r["ci_high"])
         x, own_x = cell_x(r, t_fallback)
         ax.errorbar([x], [obs], yerr=[[obs - lo], [hi - obs]], fmt="none",
                     ecolor=tone, elinewidth=0.8, capsize=2, capthick=0.8, zorder=4)
-        ax.scatter([x], [obs], s=26,
+        ax.scatter([x], [obs], s=26 if mk == "o" else 24, marker=mk,
                    facecolor=tone if real_latency else "white",
                    edgecolor="white" if real_latency else tone,
                    linewidth=0.7 if real_latency else 1.0, zorder=5)
@@ -269,10 +307,15 @@ ax.tick_params(axis="x", which="minor", length=0)
 # variable: |Omega| is what the curve is, filled-vs-hollow is where the latency came from.
 from matplotlib.lines import Line2D
 MARKS = [Line2D([0], [0], lw=0, marker="o", markersize=4.4, markerfacecolor="#555555",
-                markeredgecolor="white", markeredgewidth=0.7, label="measured, real latency"),
+                markeredgecolor="white", markeredgewidth=0.7,
+                label="loopback, session 1" if R8 else "measured, real latency"),
          Line2D([0], [0], lw=0, marker="o", markersize=4.4, markerfacecolor="white",
                 markeredgecolor="#555555", markeredgewidth=1.0,
                 label="measured, SIMULATED latency (D2)")]
+if R8:
+    MARKS.insert(1, Line2D([0], [0], lw=0, marker="s", markersize=4.2,
+                           markerfacecolor="#555555", markeredgecolor="white",
+                           markeredgewidth=0.7, label="loopback, session 2 (R8)"))
 leg1 = ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=3, frameon=False,
                  fontsize=7.0, handlelength=1.9, handletextpad=0.55, columnspacing=1.8,
                  borderpad=0.0)
@@ -299,9 +342,11 @@ print("  point-on-curve check (model value vs observed 95 % Wilson interval).")
 print("  x is each cell's OWN measured round time (90/N_unsuccessful) where the cell has")
 print("  one; 'x:STEPA' marks a point whose x is borrowed from the STEP A windows.")
 worst = 0.0
-for env, t_fallback, cells, real_latency in POINTS:
+for env, t_fallback, cells, real_latency, _mk in POINTS:
     for om, _tone, _lab in DESIGNS:
-        r = cells[om]
+        r = cells.get(om)
+        if r is None:
+            continue
         obs, lo, hi = float(r["P_observed"]), float(r["ci_low"]), float(r["ci_high"])
         x, own_x = cell_x(r, t_fallback)
         mod = p_success(om, x)

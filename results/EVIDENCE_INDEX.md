@@ -18,6 +18,23 @@ R1, a rule edited after registration and declared there). Round times, delivery 
 and window capacities are medians over the observed windows unless the column says
 otherwise.
 
+**The `host_*` columns.** Every Experiment-C-family observation file now carries ten
+host-state columns — `host_run_tag`, `host_cpu_load_pct`, `host_cpu_cores`,
+`host_cpu_logical`, `host_cpu_mhz`, `host_cpu_max_mhz`, `host_mem_avail_mb`,
+`host_mem_total_mb`, `host_procs`, `host_uptime_h`. They exist because `deviations.md` R8
+found the same cell moving 2.26× between sessions with **nothing recorded that could
+reconcile the two**. Read them with two rules:
+
+- **`unrecorded` means unrecorded, not zero and not "normal".** Runs made before the
+  columns existed carry `unrecorded` in every measured field. They were back-filled with
+  the *only* thing the record itself establishes — a `host_run_tag` naming the session —
+  and with nothing else. Filling in today's machine values for yesterday's runs would be
+  asserting facts those runs did not record, which is the same objection S2 raises
+  against retro-fitting `local_relay.csv`.
+- **`host_cpu_mhz` is the nominal clock**, not the achieved one: on this platform it does
+  not track boost or thermal throttling, so it bounds the frequency question rather than
+  answering it.
+
 ## Observations — cells that were predicted, then run
 
 | File | Contents | From | Feeds | Pre-registered in |
@@ -31,7 +48,9 @@ otherwise.
 | `rate_enforced_attack.csv` | Experiment C STEP B — the A2 attack at the measured rate, 50 trials/cell, real 90 s windows. ω = 24 / 140 MATCH; **ω = 1700 MISMATCH** (0.760 observed vs 0.982893 registered). The `public_smtp` cells are absent (D2). | Experiment C | **Fig 4** (loopback points), §9.5–§9.6 | `07e975c` |
 | `injected_delay_windows.csv` | D2 closure STEP 1, the validity check: 20 × 90 s windows with 2131 ms injected server-side. p50 = 41 issuances, T_round p50 = 2.239 s — medians identical to the real public relay's 41, per-round cost within 0.7 %. **Calibrated substitute** — see `injected_delay_PROVENANCE.md`. | D2 closure run | **Fig 4** (x position of the public-rate point), `deviations.md` D2 | run *before* its own pre-registration by design (N is measured, not computed): STEP 1 at `9ce71f8`, prediction at `740dd2d` |
 | `injected_delay_attack.csv` | D2 closure STEP 3: 50 trials/cell under the injected delay. 0.800 / 0.200 / 0.020 against 0.825345 / 0.254655 / 0.023836 — 3/3 MATCH, all three below prediction. At n = 50 the ω = 1700 interval admits any budget from 6 to 188: *consistent with*, never *confirming*. | D2 closure run | **Fig 4** (public-rate points), §9.8, D2 | `740dd2d` (`predictions_injected_delay.csv`), committed before any trial existed |
-| `r8_regression_windows.csv` | R8 regression: STEP A re-run on the **new** binary with `mail-send-delay-ms=0`, plus a same-hour control on the **pre-knob** binary. Both far exceed the recorded Experiment-C capacity and agree with each other, so the knob is exonerated and the gap is the host. See `deviations.md` R8. | this round | `deviations.md` R8 | — (regression control, nothing scored) |
+| `r8_regression_windows.csv` | R8 regression: STEP A re-run on the **new** binary with `mail-send-delay-ms=0`, plus a same-hour control on the **pre-knob** binary. Both far exceed the recorded Experiment-C capacity and agree with each other, so the knob is exonerated and the gap is the host. See `deviations.md` R8. | earlier round | `deviations.md` R8 | — (regression control, nothing scored) |
+| `r8_second_point_windows.csv` | R8 **second operating point**, STEP A: this session's capacity, measured separately for each of the three configurations, 5 × 90 s windows each, 15 windows all clean. p50 = 2544 (PS L=6) / 2324 (CONT L=8) / 2479 (ARB L=6). **The first observation file in the package that records host state as it runs.** | this round | `deviations.md` R8, `preregistration/predictions_r8_second_point.md` | — (capacity measurement; the prediction is derived *from* it) |
+| `r8_second_point_attack.csv` | R8 second operating point, STEP B: the three loopback attack cells re-run at 50 trials each against predictions registered from this session's own measured N. This is the test of whether the model form survives re-measurement on a different machine state. | this round | `deviations.md` R8, **Fig 4** (session-2 points) | `32a2f37` (`predictions_r8_second_point.csv`), committed before any trial existed |
 
 ## Derived tables and analysis — computed from the observations above
 
