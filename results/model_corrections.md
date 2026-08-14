@@ -121,7 +121,9 @@ generator spread [0.60975, 0.61357], every value lies inside the CI:
 - low end 0.60975 clears the CI floor 0.605153 by **0.004597**
   — *this figure was previously printed as `0.0006`; it was wrong by a factor of 7.7
   and is corrected here (reviewer finding 5.8). The direction of the error was
-  conservative — it understated the margin — but it was still wrong;*
+  self-penalising — it understated our own margin — but it was still wrong. (The word
+  "conservative" was removed from this line deliberately; see §10 for why that word is
+  not available to this package.);*
 - high end 0.61357 sits 0.688590 − 0.61357 = **0.075020** below the ceiling;
 - the deterministic re-run 0.61079 clears the floor by **0.005637**.
 
@@ -357,16 +359,32 @@ experiment never implemented the constraint the model is about.
 
 - `preregistration/predictions_localrelay.csv` — the record. Untouched.
 - `results/local_relay.csv` — original columns untouched; corrected columns added.
-- `figures/fig4_shopping_feasibility.png` — the model function in
-  `attack-harness/analysis/fig4_shopping_feasibility.py` is corrected in code, but the
-  figure is **not regenerated in this round**, pending a decision. The only visible
-  change would be the leftmost 0.11 decade of the ω = 1700 curve, which flattens instead
-  of rising: at the axis minimum T = 0.01 s, P goes 0.994987 → 0.982896 (−0.012090). The
-  ω = 24 and ω = 140 curves do not move anywhere on the axis; the marked values at the
-  measured T = 2.131 s do not move (0.83 / 0.26 / 0.02); the annotation's T = 0.05 s
+- `figures/fig4_shopping_feasibility.png` — **at the time of this section** (`d17af73`)
+  the model function in `attack-harness/analysis/fig4_shopping_feasibility.py` was
+  corrected in code while the figure was **not regenerated**, pending a decision. The only
+  visible change would have been the leftmost 0.11 decade of the ω = 1700 curve, which
+  flattens instead of rising: at the axis minimum T = 0.01 s, P goes 0.994987 → 0.982896
+  (−0.012090). The ω = 24 and ω = 140 curves do not move anywhere on the axis; the marked
+  model values at T = 2.131 s do not move (0.83 / 0.26 / 0.02); the annotation's T = 0.05 s
   comparison does not move (0.6532 vs 0.2600); and every assertion against
   `results/shopping_feasibility.csv` still holds, because the smallest tabulated
   T = 0.05 s is above `T_rtt`.
+
+  **Corrected statement — this is no longer the state of the package.** The pending
+  decision was taken in a later round and it went the other way. Fig 4 **was regenerated**,
+  at commit **`967a78b`** (2026-08-14 00:18:49, *"Fig 4 REBUILT on the measured budget: x
+  is now the per-issuance round time"*), and
+  `attack-harness/analysis/fig4_shopping_feasibility.py` **was changed** in that commit
+  (+163 / −78 lines), together with `figures/fig4_shopping_feasibility.png` and `.pdf`.
+  What it draws now is not the §8 model at all: the rebuild moved x from delivery latency
+  to the **measured per-issuance round time** of §9, so the figure no longer contains the
+  `max(T_delivery, T_rtt)` form this section is about, and the "leftmost 0.11 decade"
+  difference described above is moot. It also stopped marking model values and started
+  drawing the six *observed* win rates with their 95 % Wilson intervals. Full before/after
+  table in `deviations.md` D2, under **Figure status — corrected statement**.
+
+  The claim that survives from this section is the narrow one: **the §8 correction by
+  itself never reached a committed figure.** What reached the committed figure is §9.
 
 ---
 
@@ -558,3 +576,80 @@ latency and an arithmetic step.
 `preregistration/`. The §8 correction stands as written: it was right that the max is
 closer than the pre-registered `T_delivery` alone, and right that Experiment B could not
 adjudicate the model. It was wrong that the max is the answer.
+
+---
+
+# 10. Which reported values are MEASUREMENTS and which are MODEL-DERIVED
+
+This section exists because the obvious defence of §1–§9 — *"our three model errors were
+conservative"* — **is not available to this package, and using it would invert the
+argument.** It is written out so that no later draft reaches for it.
+
+## 10.1 Why "conservative" is the wrong word here
+
+"Conservative" means *erring in the direction that weakens our own claim*. Which direction
+that is depends on what the claim is:
+
+| a paper that … | a model over-crediting the attacker is … |
+|---|---|
+| evaluates a **defence** | conservative — the defence is credited with beating a stronger attacker than it faces |
+| **reports an attack** — this paper | **inflationary** — the attack is reported as more capable than it is |
+
+This package reports an attack. All three corrections in §1–§9 removed credit the model had
+given the attacker, so all three **weakened the package's own claims**:
+
+| # | correction | direction | effect on our claim |
+|---|---|---|---|
+| M2 (§1–§5) | P(K ≤ r) → P(K ≤ r−1) | attacker had been over-credited | rotation became **more** viable, weakening K5's "rotation is not enough" side |
+| §8 | N = T/T_delivery → T/max(T_delivery, T_rtt); 15000 → 6914 | over-credited | P(ω=1700) 0.999853 → 0.982893 |
+| §9 | computed budget → **measured** budget; 6914 → 1918 | over-credited | P(ω=1700) 0.982893 → **0.676504** |
+
+So the correct sentence, and the one the manuscript must use, is:
+
+> **The reported success rates are measurements. The corrected models weakened our own
+> predictions, they did not strengthen them. The values that remain model-derived are
+> upper bounds.**
+
+Three independent reasons the *remaining* model-derived values are upper bounds and not
+point estimates: the read leg is an HTTP oracle rather than a real IMAP poll, so every
+measured budget bounds a real A2 attacker's from above (`deviations.md` S4); the injected
+delay has none of a real relay's variance and none of its throttling, which is itself a
+defence (D2); and every observed win rate in the D2 closure run came in **below** its
+prediction (0.800/0.200/0.020 against 0.825/0.255/0.024), which is the direction those two
+bounds predict.
+
+## 10.2 The split, file by file
+
+**MEASURED** — a count of events that happened, with its interval. No model stands between
+the observation and the number.
+
+| quantity | where | note |
+|---|---|---|
+| 21 Phase-3 win rates / match rates, with Wilson CIs | `attack_results.csv` | includes `obs_to_first_live_auth` (3.44 / 11.963 / 9.163) |
+| B-sweep win rates, B ∈ {1,2,3,5,10,UNLIMITED}, n = 10 000 per cell | `b_sweep.csv` | the package's largest samples |
+| Experiment-B win rates, ω = 24/140/1700 | `local_relay.csv` | but see §8.5 — the cell could not adjudicate the model |
+| Experiment-C win rates, ω = 24/140/1700, n = 50 | `rate_enforced_attack.csv` | ω = 1700: **0.760**, the falsifying cell |
+| D2-substitute win rates, ω = 24/140/1700, n = 50 | `injected_delay_attack.csv` | 0.800 / 0.200 / 0.020 |
+| window capacity `N_window` (issuances counted in a real 90 s window) | `rate_enforced_windows.csv`, `injected_delay_windows.csv`, `r8_regression_windows.csv` | 1918 / 41 / 4327.5 — **and these three disagree; that is R8** |
+| per-round costs `T_round`, `T_delivery`, `T_rtt` | the same window files | medians over windows |
+| `issuances_before_429` (n = 1), `distinct_rules_from_resend` (n = 11) | `attack_results.csv` | measured, but on very small n — `deviations.md` S1 |
+
+**MODEL-DERIVED — upper bounds, not measurements.** Every one of these is a number the
+package computed; none is a count of anything.
+
+| quantity | where | status |
+|---|---|---|
+| every `P_predicted` / `P_predicted_corrected` column | all prediction and observation CSVs | the object under test, never evidence |
+| `N_A3 = floor(90/(2·T_rtt)) = 3457` | `predictions_bsweep.csv`, §7 | derived from a measured `T_rtt` whose **raw artefact was never committed** (§7.2) |
+| `N_window = 15000` and `N_window = 6914` | §8, `predictions_localrelay.csv`, `predictions_rate_enforced.csv` | both superseded; 6914 is **falsified** at ω = 1700, p ≈ 4 × 10⁻¹¹ (§9.6) |
+| the three curves of `fig4` | `fig4_shopping_feasibility.py` | model; only the six drawn points are measured |
+| all three curves of `fig6` | `fig6_rotation_viability.py` | **all model.** Only PREFIX_SUFFIX L=6 has any measurement behind it, and the other two policies were never run at all |
+| 4 of the 6 points in `fig7` | `fig7_defenses.py` | the caption says `filled = measured, open = derived`; the A3 point rests on `N_A3` above |
+| \|Ω\|, support size, dead characters, H(m) | `design_space.csv` | *neither* — exact arithmetic over the running implementation, emitted by the app at startup. Not a measurement of attacker behaviour and not a model of it |
+
+## 10.3 The one number most often quoted, and what it actually is
+
+The headline triple **0.83 / 0.26 / 0.02** began life model-derived (P at the public-SMTP
+round time, from a computed budget). It is now **measured** — 0.800 / 0.200 / 0.020 with
+n = 50 each — but measured in a **calibrated substitute environment this package built**,
+never on a public relay (D2). Both halves of that sentence have to travel with the number.

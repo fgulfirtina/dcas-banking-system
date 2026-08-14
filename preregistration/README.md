@@ -1,6 +1,14 @@
 # Pre-registration record — DO NOT REGENERATE
 
-The five CSVs in this directory are **the record**, not derived data.
+The **six** CSVs in this directory (and the two `.md` companions) are **the record**, not
+derived data.
+
+> **Corrected count.** This line said "the five CSVs" until the final review round. It was
+> written when there were five; `predictions_injected_delay.csv` and its `.md` were added
+> at `740dd2d` (the D2 closure pre-registration) and a **seventh** record,
+> `predictions_r8_second_point.csv`, is added by the R8 second-operating-point run below.
+> The five original records are untouched and their blob ids below still prove it — the
+> count was stale, the record was not.
 
 Each was written and committed **before** the corresponding observations existed. The
 evidence for that claim is the git commit order, and the commit order is only evidence

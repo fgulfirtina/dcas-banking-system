@@ -35,8 +35,26 @@ literatür" olarak sizi bloklamaz.
 
 **Bizim eklediğimiz fark (tek cümle):** Kısmi statik sırrın *zaman-değişken* bir
 TOTP ile kompoze edilmesi — yani her oturumda cevabın bir kısmının zaten taze
-olması — ve E[k]'nin analitik değil **çalışan bir implementasyonda, canlı kilitleme
-altında ölçülmesi**; ikisi de literatürde yok.
+olması — ve E[k]'nin analitik değil **canlı bir gerçeklenmede, savunma mekanizmaları
+kapalıyken ölçülmesi**; ikisi de literatürde yok.
+
+> **Düzeltme (son tur, madde 4).** Bu cümle önceden *"çalışan bir implementasyonda,
+> **canlı kilitleme altında** ölçülmesi"* diyordu. **Veri bunu desteklemiyor ve ifade
+> daraltıldı.** `results/attack_results.csv`'deki **her** `CollectorAttacker` satırında
+> `defenseMode = NONE`: collector hücreleri (`collector_M2_OFF` ×3,
+> `collector_M2_ON_r2/r3/r4/r5/r7/r10`) hiçbiri kilitleme altında koşulmadı. Pakette
+> `defenseMode = BOTH` ile koşulan hücreler `m1_budget_enforcement`,
+> `m1p_resend_idempotent` ve `shopping_capped`'tir; hiçbiri bir collector hücresi
+> değildir, yani E[k] **kilitleme altında ölçülmemiştir**. Ölçüm canlıdır — orası
+> doğru — ama savunmasız bir konfigürasyonda canlıdır. Sınırlama olarak
+> `results/deviations.md` S6'ya da yazıldı.
+
+**K1'in gerçek deltası (ve manşeti bu olmalı):** E[k]'nin kendisi zaten Aspinall &
+Just'ın rekürsiyonuna uyuyor, yani ölçüm 2013'ü tekrar ediyor. Modelin veremeyeceği,
+yalnızca çalışan sistemden çıkan bulgu **M2 düzeltmesidir**: saldırganın kendi başarılı
+auth'u bir rotasyon slotu tüketiyor, dolayısıyla efektif bütçe r değil **r−1**
+(`model_corrections.md` §3). Bu, paketteki üç model düzeltmesinden **out-of-sample
+doğrulaması olan tek düzeltmedir** (r ∈ {4,7}, `40ff0a3`'te ayrıca ön-kayıtlı).
 
 **Riskler:** (a) Just & Aspinall (ICITST 2012) UK bankalarında *çift* kimlik
 bilgisinin kısmi sorgulanmasını zaten incelemiş — TSW+TOTP'nin doğrudan atası,

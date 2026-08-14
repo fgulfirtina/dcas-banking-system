@@ -188,6 +188,37 @@ P_success_CONTRAST`, reason *"5a: m1_budget enforcement measured at |Omega|=24"*
 
 ---
 
+## S6 — K1's live measurement was taken with every defence OFF
+
+Not a departure from anything registered — the collector cells were registered and run at
+`defense_mode = NONE`, exactly as recorded. It is a **scope limit on the sentence K1 is
+allowed to make**, and it is entered here because the claim as previously written outran
+the data.
+
+| | |
+|---|---|
+| **Claimed** | `scoop_check.md` K1 delta: E[k] measured *"in a running implementation, **under live lockout**"* |
+| **Recorded** | **every** `CollectorAttacker` row of `results/attack_results.csv` carries `defenseMode = NONE` — `collector_M2_OFF` (PS L=6, CONT L=10, ARB L=10) and `collector_M2_ON_r2/r3/r4/r5/r7/r10`, nine rows, no exceptions |
+| **Declared** | Here, and the sentence is narrowed in `scoop_check.md` |
+
+The three cells in this package that *did* run with a defence engaged are
+`m1_budget_enforcement`, `m1p_resend_idempotent` (both `defenseMode = BOTH`, B = 3) and
+`shopping_capped` (`defenseMode = BOTH`, observed 0.114). **None of them is a collector
+cell**, so none of them measures E[k] or `obs_to_first_live_auth`.
+
+**Corrected wording, which the data does support:** the E[k] values 3.44 / 11.963 / 9.163
+were *"measured in a live implementation with the defence mechanisms disabled"*. Live is
+correct; under-lockout is not. Two of the three cells (CONT L=10, ARB L=10) are still
+pre-registered in `predictions_phase4.csv`, and all three still MATCH their analytic E[k]
+(3.50 / 12.582 / 8.9432) — the narrowing costs the claim nothing except the word that was
+not earned.
+
+**What is therefore untested:** whether attempt-lockout changes the observation cost of
+the collector attacker at all. K2 shows issuance accounting and attempt lockout are
+separable controls; nothing in the package measures the collector under either one.
+
+---
+
 ## Checked and clean — no deviation found
 
 - **Experiment A** (`b_sweep.csv` vs `predictions_bsweep.csv`): all six `B` values
@@ -341,8 +372,13 @@ rule (Wilson 95 %, ε = 1e−9):
 | 140 | 50 | 10 | 0.200000 | [0.112436, 0.330374] | 0.254655 | −0.054655 | MATCH |
 | 1700 | 50 | 1 | 0.020000 | [0.003539, 0.104957] | 0.023836 | −0.003836 | MATCH |
 
-`errs = 0` and `send_failures = 0` in all three cells; each ran on its **first** attempt,
-so no cell was discarded and the integrity gate never fired. All three observed rates sit
+`errs = 0` in all three cells; each ran on its **first** attempt, so no cell was
+discarded and the integrity gate never fired. (This sentence used to add
+"`send_failures = 0` in all three cells". **Not verifiable from the record and therefore
+withdrawn:** `injected_delay_attack.csv` has no `send_failures` column — the STEP B runner
+prints the count to the console but does not write it, and the console output was not
+committed. `send_failures = 0` *is* recorded, per row, for all 20 STEP 1 windows in
+`injected_delay_windows.csv`; for the attack cells it is **unrecorded**.) All three observed rates sit
 **below** their predictions, i.e. the model continues to over-credit the attacker, the
 same direction as §9 and S4. `N_issuances_median_unsuccessful = 41` in all three cells —
 the in-cell capacity reproduces STEP 1's 41 exactly, which is the internal consistency
@@ -366,15 +402,39 @@ reported as *consistent with*, never as *confirming*. Separating 0.024 from, say
 needs on the order of several hundred trials at ~93 s each, which is a run of days, not
 hours.
 
-**What this changes for the manuscript.** The three marked values of
-`fig4_shopping_feasibility` at T = 2.131 s — 0.83 / 0.26 / 0.02, whose exact model values
+**What this changes for the manuscript.** The three values the figure carried at
+T = 2.131 s when this section was written — 0.83 / 0.26 / 0.02, whose exact model values
 are 0.834279 / 0.261218 / 0.024544 — **all three fall inside the measured Wilson
 intervals**, as do the originally registered `public_smtp` predictions computed from
 N = 42 (0.832623 / 0.259979 / 0.024410). They may therefore be described as *supported by
 measurement in a calibrated substitute environment*. They may **not** be described as
-measured on a public relay. The figure is **not** regenerated here pending a decision
-(§8.6 keeps the same stance), and nothing in `attack-harness/analysis/fig4_shopping_feasibility.py`
-was touched.
+measured on a public relay.
+
+**Figure status — corrected statement.** This paragraph originally read *"the figure is
+not regenerated here pending a decision (§8.6 keeps the same stance), and nothing in
+`attack-harness/analysis/fig4_shopping_feasibility.py` was touched."* That was true when
+it was written (`2a162c6`, 2026-08-13) and it stopped being true the next day. **The
+decision it was pending went the other way in a later round.** Fig 4 was rebuilt at
+commit **`967a78b`** (2026-08-14 00:18:49, *"Fig 4 REBUILT on the measured budget: x is
+now the per-issuance round time"*), which changed
+`attack-harness/analysis/fig4_shopping_feasibility.py` (+163 / −78 lines) and rewrote
+both `figures/fig4_shopping_feasibility.png` and `.pdf`. What changed in that commit:
+
+| | before `967a78b` | after `967a78b` |
+|---|---|---|
+| x axis | challenge **delivery** latency `T_delivery` | **measured per-issuance round time** `T_round` (§9.4) |
+| model drawn | `P = 1−(1−1/ω)^(90/max(T, T_rtt))`, the §8.4 max | `P = 1−(1−1/ω)^floor(90/T_round)`, drawn as the step function `floor()` makes it |
+| observations drawn | **none**; three *model* values marked at T = 2.131 s (0.83 / 0.26 / 0.02) | **six measured points** with 95 % Wilson intervals, every value read from the observation CSVs at run time |
+| files read | `shopping_feasibility.csv` only | + `rate_enforced_windows.csv`, `rate_enforced_attack.csv`, `injected_delay_windows.csv`, `injected_delay_attack.csv` |
+| reference lines | "production relay" band + "measured (public SMTP)" at 2.131 s | the two **measured** round times: loopback 0.046964 s and the substitute's 2.238853 s |
+| `#`-banner filter (R9) | absent | added here (see the correction inside R9 below) |
+
+So the honest statement is: **the figure was not regenerated in the round that took the
+D2 decision, and it was regenerated in the following round on the corrected, measured
+model.** The numbers above are the numbers it now draws; the three win rates it marks on
+the right-hand line are the *observed* 0.800 / 0.200 / 0.020 of STEP 3, not model values.
+The substitution qualification is unchanged by the rebuild and is now also carried in the
+figure itself (item 5 of the final review round).
 
 **What remains open.** A real `public_smtp` STEP B is still unrun and still blocked by the
 same quota; nothing here tests the provider's own behaviour under sustained attack load
@@ -600,11 +660,19 @@ row* in three columns of both files — `environment = local_sink_injected_delay
 the data still cannot mistake these rows for a public-relay measurement. D2 above,
 `model_corrections.md` §9.8 and the new provenance file all state the substitution.
 
-Readers no longer need to skip `#` lines. The filters that already existed
-(`analysis/make_predictions_injected_delay.py`, and
-`attack-harness/analysis/fig4_shopping_feasibility.py`, which reads both files for its
-measured points) are kept deliberately, so that either form parses and the regenerated
-figure does not depend on which form is on disk.
+Readers no longer need to skip `#` lines. Two readers filter them anyway, deliberately, so
+that either form parses:
+
+- `analysis/make_predictions_injected_delay.py` — the filter **already existed** when this
+  item was written; it was added at `740dd2d`, because that generator is what tripped over
+  the banner in the first place;
+- `attack-harness/analysis/fig4_shopping_feasibility.py` — **corrected statement.** This
+  item originally listed the figure script among "the filters that already existed … which
+  reads both files for its measured points". That was **not true when it was written**: at
+  `08f182c` and at `c52cbd7` the figure script read only `results/shopping_feasibility.csv`
+  and had no `#` filter at all. It reads both injected-delay files, and filters `#` lines,
+  only from `967a78b` onward — the Fig 4 rebuild (D2 above). The sentence describes the
+  package as it is now; it described the future when it was committed.
 
 ## S4 — the mailbox READ leg is still the oracle endpoint, not IMAP
 
@@ -667,10 +735,12 @@ this note exists so the number is not read as a verdict.
   generator emits to `results/generated/` and the files were moved with `git mv`.
 - **The registered trial count was run in full.** 50 trials in each of the three cells, no
   exercise of the stopping rule, no reduction to declare.
-- **Clean instrumentation throughout.** `send_failures = 0` across all 20 STEP 1 windows
-  and all three attack cells; `err` empty in every window; `errs = 0` in every cell; every
-  cell completed on its first attempt, so no run was discarded and nothing was selected
-  for by re-running.
+- **Clean instrumentation throughout.** `send_failures = 0` across all 20 STEP 1 windows;
+  `err` empty in every window; `errs = 0` in every attack cell; every cell completed on its
+  first attempt, so no run was discarded and nothing was selected for by re-running.
+  **Corrected:** this line previously extended `send_failures = 0` to "all three attack
+  cells". `injected_delay_attack.csv` carries no such column, so for the attack cells that
+  quantity is **unrecorded, not zero** — see the STEP 3 note in D2.
 - **The observation files declare their configuration**, as the Experiment-C files do:
   `policy`, `L`, `omega`, `arm`, `defense_mode`, plus `injected_delay_ms`, `environment`
   and `substitute_for` to mark the substitution on every row (see R9 for the `#` banner).

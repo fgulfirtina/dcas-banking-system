@@ -1,4 +1,5 @@
-stage,cells,agreed
-pre-registered model,21,18
-"corrected model, same cells",21,21
-"out-of-sample (r=4,7)",2,2
+stage,cells,agreed,independence,counts_as_a_test,note
+"pre-registered model, Phase-3 calibration cells",21,18,pre-registered,yes,"The registered prediction scored against the observation it was registered before. The three disagreements are the M2 collector cells r=2/3/5; see model_corrections.md 1-5."
+"corrected M2 model, same 21 cells",21,21,"NONE - by construction",no,"IN-SAMPLE FIT, NOT AN INDEPENDENT RESULT. The correction P(K<=r) -> P(K<=r-1) was derived FROM these same cells, so agreement with them is definitional, not evidential. Retained only so the count is not silently dropped; it must never be quoted as a validation. Reviewer round-1 N14 and the final round item 2."
+"out-of-sample: corrected M2 at r=4 and r=7",2,2,out-of-sample,yes,"Registered at 40ff0a3 (predictions_phase4.csv) before the cells were run, and these two points were NOT used to derive the correction. The package's only fully out-of-sample validation of a corrected model."
+"out-of-sample trials, in-sample parameter: injected-delay A2 win rates, omega = 24/140/1700",3,3,"partial - prediction registered before any trial existed; its N was measured in the same session",yes (weak),"Registered at 740dd2d (predictions_injected_delay.csv) before a single attack trial existed, so the TRIAL data is out-of-sample. But N=41 came from STEP 1 windows of the same session on the same host, so the PARAMETER is not independent - only the capacity -> win-rate mapping is under test. Kept as its own row, deliberately NOT merged into the r=4,7 row above, because that row is independent in both prediction and parameter. Power is also weak: at n=50 the omega=1700 interval admits any budget from 6 to 188, so that cell is consistent-with, never confirming (deviations.md D2)."

@@ -69,6 +69,69 @@ import harness as H
 T_WINDOW = 90.0
 EPS = 1e-9   # same tolerance the rest of the package scores with (deviations.md R1)
 
+# --------------------------------------------------------------------- host state
+# deviations.md R8: the same cell, the same code and the same machine produced 1918 and
+# 4327.5 issuances per 90 s window in two sessions (2.26x), and NO run in this package
+# recorded the machine state that would let the two be reconciled afterwards.  They can
+# only be observed to differ.  These columns close that gap going forward.  They are
+# PURELY ADDITIVE -- nothing that was measured before is measured differently -- and they
+# are sampled OUTSIDE the timed window, never inside it.
+#
+# Anything unavailable is written as the literal string "unrecorded", which is also what
+# every pre-existing row is back-filled with: absence of a value is recorded as absence,
+# never as a guess.
+HOST_COLS = ["host_run_tag", "host_cpu_load_pct", "host_cpu_cores", "host_cpu_logical",
+             "host_cpu_mhz", "host_cpu_max_mhz", "host_mem_avail_mb", "host_mem_total_mb",
+             "host_procs", "host_uptime_h"]
+
+UNRECORDED = "unrecorded"
+
+
+def host_state(tag):
+    """Sample the machine state.  Called between windows / trials, never inside one.
+
+    CAVEAT, stated because a reviewer will ask: on Windows `psutil.cpu_freq().current`
+    reports the nominal/base clock and does NOT track per-core boost or thermal
+    throttling, so `host_cpu_mhz` bounds the frequency question, it does not answer it.
+    `host_cpu_load_pct` is a 0.3 s sample of TOTAL system load including this process."""
+    row = {c: UNRECORDED for c in HOST_COLS}
+    row["host_run_tag"] = tag or UNRECORDED
+    try:
+        import psutil
+    except Exception:
+        return row
+    try:
+        row["host_cpu_load_pct"] = round(psutil.cpu_percent(interval=0.3), 1)
+    except Exception:
+        pass
+    try:
+        row["host_cpu_cores"] = psutil.cpu_count(logical=False)
+        row["host_cpu_logical"] = psutil.cpu_count(logical=True)
+    except Exception:
+        pass
+    try:
+        f = psutil.cpu_freq()
+        if f:
+            row["host_cpu_mhz"] = round(f.current, 1)
+            row["host_cpu_max_mhz"] = round(f.max, 1)
+    except Exception:
+        pass
+    try:
+        m = psutil.virtual_memory()
+        row["host_mem_avail_mb"] = m.available // (1024 * 1024)
+        row["host_mem_total_mb"] = m.total // (1024 * 1024)
+    except Exception:
+        pass
+    try:
+        row["host_procs"] = len(psutil.pids())
+    except Exception:
+        pass
+    try:
+        row["host_uptime_h"] = round((time.time() - psutil.boot_time()) / 3600.0, 2)
+    except Exception:
+        pass
+    return row
+
 MARKER = re.compile(rb"DCAS_EMAIL_SEND_MS (\d+)")
 FAILED = re.compile(rb"Failed to send email")
 
@@ -190,7 +253,7 @@ WCOLS = ["environment", "window_index", "T_delivery_median_s", "T_rtt_s",
          "issuances_completed", "window_seconds", "seed",
          "policy", "L", "omega", "arm", "defense_mode",
          "T_delivery_p90_s", "T_round_median_s", "elapsed_s",
-         "send_failures", "err"]
+         "send_failures", "err"] + HOST_COLS
 
 
 def step_a(a):
@@ -204,6 +267,7 @@ def step_a(a):
             restart(a.restart_script)
             log = AppLog(a.applog)
             rcv, tgt = target_rule(a.L)
+        hs = host_state(a.run_tag)                # sampled OUTSIDE the timed window
         att = fresh_attacker(a.L, f"w{w}")        # setup is OUTSIDE the timed window
         log.since()                               # drop setup markers
         t0 = time.perf_counter()
@@ -221,6 +285,7 @@ def step_a(a):
                                     if dels else ""),
                "T_round_median_s": round(elapsed / n, 6) if n else "",
                "elapsed_s": round(elapsed, 3), "send_failures": fails, "err": err}
+        row.update(hs)
         append_row(a.out, WCOLS, row)
         counts.append(n)
         print(f"  window {w:>2}: n={n:<6} T_del_med={row['T_delivery_median_s']} "
@@ -238,7 +303,25 @@ ACOLS = ["environment", "omega", "N_trials", "successes", "P_observed",
          "delta", "verdict", "seed",
          "policy", "L", "arm", "defense_mode", "N_window_prereg",
          "N_issuances_median_unsuccessful", "P_from_measured_N",
-         "window_seconds", "total_seconds", "errs"]
+         "window_seconds", "total_seconds", "errs"] + HOST_COLS + ["host_samples"]
+
+
+def host_summary(samples, tag):
+    """One row per cell, but the machine state moves during a cell that can run an hour.
+    Numeric fields are therefore reported as the MEDIAN over the per-trial samples, and
+    `host_samples` says how many there were.  Static fields (core counts, total memory)
+    are constant, so their median is that constant."""
+    out = {c: UNRECORDED for c in HOST_COLS}
+    out["host_run_tag"] = tag or UNRECORDED
+    out["host_samples"] = len(samples)
+    if not samples:
+        return out
+    for c in HOST_COLS:
+        if c == "host_run_tag":
+            continue
+        vals = [s[c] for s in samples if isinstance(s[c], (int, float))]
+        out[c] = round(statistics.median(vals), 1) if vals else UNRECORDED
+    return out
 
 
 def load_prereg(path, environment, omega):
@@ -260,12 +343,14 @@ def step_b(a):
     errs = 0
     used = []
     used_fail = []
+    hsamples = []
     t_all = time.perf_counter()
     for t in range(a.trials):
         if a.restart_every and t > 0 and t % a.restart_every == 0:
             restart(a.restart_script)
             log = AppLog(a.applog)
             rcv, tgt = target_rule(a.L)
+        hsamples.append(host_state(a.run_tag))    # sampled OUTSIDE the timed window
         att = fresh_attacker(a.L, f"t{t}")        # setup is OUTSIDE the timed window
         t0 = time.perf_counter()
         n, hit, reads, elapsed, err = run_window(att, rcv, tgt, t0 + a.window_seconds)
@@ -302,6 +387,7 @@ def step_b(a):
            "P_from_measured_N": round(p_from_measured, 6),
            "window_seconds": a.window_seconds,
            "total_seconds": round(time.perf_counter() - t_all, 1), "errs": errs}
+    row.update(host_summary(hsamples, a.run_tag))
     append_row(a.out, ACOLS, row)
     print(f"[C/B {a.environment} omega={a.omega}] DONE succ={succ}/{n_eff} "
           f"P_obs={p_obs:.6f} CI=[{lo:.6f},{hi:.6f}] P_pred={p_pred:.6f} "
@@ -325,6 +411,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--restart-every", type=int, default=0)
     ap.add_argument("--restart-script", default="")
+    ap.add_argument("--run-tag", default="",
+                    help="free-text session identifier written to host_run_tag, so rows "
+                         "from different sessions can be told apart (deviations.md R8)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.mode == "windows":

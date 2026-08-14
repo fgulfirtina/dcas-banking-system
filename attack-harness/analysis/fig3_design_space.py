@@ -16,6 +16,17 @@
     coincidence in (a) — at L = 10 the two MIDDLE characters are dead, because the
     prefix run covers 1..4 and the suffix run covers 7..10.
 
+    THE DEAD-CHARACTER RULE IS POLICY-SPECIFIC AND THE PANEL NOW SAYS SO.  The footnote
+    used to read, unqualified, "dead characters = max(0, L - 2*m_max)".  The contiguous
+    L = 10 row drawn in the same panel falsifies that as a general rule: m_max = 4 gives
+    2, while the row shows 0 and results/design_space.csv records 0.  The rule is a
+    property of the PREFIX_SUFFIX selector, which returns range(0,k) or range(n-k,n) and
+    can never reach the middle of the word; CONTIGUOUS and ARBITRARY reach every
+    position, so their support is the whole word and nothing is dead at any L.  The
+    footnote is now split into the two branches, and every row whose count is 0 says
+    "support covers all L" beside it, so the panel can be read without the footnote.
+    K4 must be stated the same way (results/deviations.md, reviewer final round item 6).
+
 Policy is named ONCE, in a figure-level legend under both panels: the same three
 names were previously repeated in each panel in two different roles.  Both axis
 labels carry a direction cue, without which "worst on both axes" cannot be read.
@@ -121,11 +132,18 @@ axa.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.30), nco
 # ─────────────────────────── panel (b) ───────────────────────────
 GRID_ROWS = [("PREFIX_SUFFIX", 6, 3.3), ("PREFIX_SUFFIX", 8, 2.3),
              ("PREFIX_SUFFIX", 10, 1.3), ("CONTIGUOUS", 10, 0.0)]
-GROUP_HEAD = [("PREFIX_SUFFIX", 3.85), ("CONTIGUOUS", 0.62)]       # (b) names its own rows
+# (b) names its own rows.  The CONTIGUOUS head also carries WHY its dead count is 0:
+# that row is the one a reader checks the footnote formula against, and the formula is
+# prefix/suffix-only.  Saying it on the group makes the panel self-consistent at a glance.
+GROUP_HEAD = [("PREFIX_SUFFIX", 3.85, ""),
+              ("CONTIGUOUS", 0.62, "— all positions reachable")]
 CH = 0.62                                                          # cell height
-for p, hy in GROUP_HEAD:
+for p, hy, why in GROUP_HEAD:
     axb.text(0.58, hy, fs.display_name(p), fontsize=6.6, color=col(p),
              ha="left", va="center", zorder=6)
+    if why:
+        axb.text(0.58 + 3.05, hy, why, fontsize=6.0, color=fs.MUTED, style="italic",
+                 ha="left", va="center", zorder=6)
 for p, L, y in GRID_ROWS:
     s = support(p, L)
     for pos in range(1, L + 1):                                    # positions > L: nothing
@@ -138,17 +156,25 @@ for p, L, y in GRID_ROWS:
     dead = L - len(s)
     axb.text(11.6, y, str(dead), fontsize=6.8, ha="center", va="center",
              color=fs.INK if dead else fs.MUTED)
-
-axb.text(11.6, 3.85, "dead", fontsize=6.2, color=fs.MUTED, ha="center", va="center")
+axb.text(11.6, 4.35, "dead", fontsize=6.2, color=fs.MUTED, ha="center", va="center")
 for pos in range(1, 11):
     axb.text(pos, -0.62, str(pos), fontsize=6.0, color=fs.MUTED, ha="center", va="center")
 axb.text(5.5, -1.30, "TSW character position", fontsize=8.2, color=fs.INK,
          ha="center", va="center")
-# footnote to the "dead" column, hung under the axis and aligned to the grid's left edge
-axb.text(0.58, -2.00, r"dead characters $= \max(0,\; L - 2m_{\max})$", fontsize=6.2,
-         color=fs.MUTED, style="italic", ha="left", va="center")
+# Footnote to the "dead" column, hung under the axis and aligned to the grid's left edge.
+# SCOPED TO THE POLICY.  It used to read, unqualified, "dead characters = max(0, L -
+# 2*m_max)" -- which the contiguous row drawn immediately above it falsifies: that row is
+# L = 10, m_max = 4, so the formula gives 2 and the panel (and design_space.csv) say 0.
+# The rule is a property of the prefix/suffix SELECTOR, which can only return range(0,k)
+# or range(n-k,n) and therefore never reaches the middle; contiguous and arbitrary reach
+# every position, so nothing is dead at any L.  Both branches are now stated.
+axb.text(0.58, -1.94, rf"prefix/suffix:   dead $= \max(0,\; L - 2m_{{\max}})$,"
+                      rf"  $m_{{\max}} = {M_MAX}$",
+         fontsize=6.2, color=fs.MUTED, style="italic", ha="left", va="center")
+axb.text(0.58, -2.46, r"contiguous / arbitrary:   dead $= 0$ at every $L$",
+         fontsize=6.2, color=fs.MUTED, style="italic", ha="left", va="center")
 
-axb.set_xlim(-2.1, 12.7); axb.set_ylim(-2.35, 4.85)
+axb.set_xlim(-2.1, 12.7); axb.set_ylim(-2.85, 5.15)
 axb.set_xticks([]); axb.set_yticks([])
 for sp in axb.spines.values(): sp.set_visible(False)
 fs.panel_label(axb, "b", x=-0.10, y=1.06)                          # same height as (a)

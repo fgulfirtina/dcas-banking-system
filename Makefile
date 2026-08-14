@@ -14,7 +14,10 @@ down:
 # NOTE: the pre-registration generators (analysis/make_predictions*.py) are NOT
 # invoked here and must never be added back. The pre-registration record now lives in
 # preregistration/ (predictions.csv, predictions_phase4.csv, predictions_bsweep.csv,
-# predictions_localrelay.csv); it is an INPUT to the figures and is never regenerated.
+# predictions_localrelay.csv, predictions_rate_enforced.csv,
+# predictions_injected_delay.csv, predictions_r8_second_point.csv); it is an INPUT to
+# the figures and is never regenerated. (This list previously named only the first four
+# and was stale by three records.)
 # Reviewer round-2 finding 5.1: this target used to call make_predictions.py, which
 # wrote results/predictions.csv in place, so `make figures` silently replaced the
 # record (0.61357 -> 0.61079). The generators now default to results/generated/ and
