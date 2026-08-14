@@ -247,6 +247,18 @@ separable controls; nothing in the package measures the collector under either o
 3. `local_relay.csv` still does not declare arm / defence / policy (S2).
 4. Trial counts (`N`) are not part of the Phase-3 registration, so the strongest form of
    this check is unavailable for the 18 Phase-3 cells.
+5. **No committed artefact for `appC_pub_ps6.log`** (D2's quota evidence) or for the boot
+   procedure D2/R8 call `restart_env.sh`. Neither has ever been in this repository — `git
+   log --all --diff-filter=A` shows no `.log` and no `.sh` file has ever been added — and
+   the app writes to stdout with no logging destination configured, so no copy survived.
+   Both are now labelled in place as testimony rather than artefact. *(Found in the final
+   review round, by checking the package's own prose against git.)*
+6. **`send_failures` is not recorded for any STEP B attack cell.** The runner prints the
+   count and does not write it; only the window files carry the column. The claim that it
+   was zero in the D2 closure cells has been withdrawn (D2 STEP 3).
+7. Host state is recorded from the R8 second-operating-point run onward
+   (`host_*` columns). Every earlier run carries `unrecorded` in those columns and cannot
+   be reconciled with a later one except through the columns that *were* written.
 
 ---
 
@@ -444,8 +456,20 @@ So the honest statement is: **the figure was not regenerated in the round that t
 D2 decision, and it was regenerated in the following round on the corrected, measured
 model.** The numbers above are the numbers it now draws; the three win rates it marks on
 the right-hand line are the *observed* 0.800 / 0.200 / 0.020 of STEP 3, not model values.
-The substitution qualification is unchanged by the rebuild and is now also carried in the
-figure itself (item 5 of the final review round).
+
+**And it was changed once more, in the final review round, on two defects the rebuild did
+not fix.** (a) The right-hand line still said "public SMTP rate" over three points that
+come from an injected `Thread.sleep`; the word *simulated* appeared nowhere on the panel,
+only in the script's docstring, and a reviewer does not read docstrings. It is now dashed,
+says "simulated public SMTP rate (2.24 s/round) — injected delay, not a public relay
+(D2)", and its markers are drawn hollow against the filled real-latency markers.
+(b) All three loopback markers shared one x — the STEP A median — although the three cells
+are three different segment policies and §9.7 measured capacity moving 1.37× across
+exactly that axis. Each point now sits at its own cell's measured round time, and the
+ω = 1700 marker moves from 0.046964 s to 90/2623 = 0.034312 s. Its residual goes from
+**+0.083877 (above the curve)** to **−0.026346**, so every residual in the figure is now
+negative — the direction S4 predicts. Nothing about the data changed; the marker had been
+in the wrong place. The substitution qualification is unchanged by either round of edits.
 
 **What remains open.** A real `public_smtp` STEP B is still unrun and still blocked by the
 same quota; nothing here tests the provider's own behaviour under sustained attack load

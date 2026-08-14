@@ -536,6 +536,13 @@ the observed 38/50 while the computed value is rejected at 4 × 10⁻¹¹, so th
 survives the ambiguity — but any single number quoted for `N_window` needs the
 configuration it was measured in attached to it.
 
+**Strengthened since, and the requirement is now stricter than "configuration".**
+`deviations.md` R8 found the same cell moving **2.26× across sessions**, which is larger
+than this section's 1.37× across configurations, so a quoted `N_window` needs its
+**session** attached and not merely its configuration. §10 of this file states the
+resulting rule; `deviations.md` R8 carries the measurements and the second operating
+point that tests whether the model form survives it.
+
 ## 9.8 What this does and does not change in the claims
 
 **Strengthened.** K3's substantive claim is now measured rather than computed, in the
@@ -610,6 +617,17 @@ So the correct sentence, and the one the manuscript must use, is:
 > predictions, they did not strengthen them. The values that remain model-derived are
 > upper bounds.**
 
+**Where the word still appears, and why it is left there.** A sweep of the package found
+"conservative" in exactly one place in its own prose — §6 of this file, describing an
+arithmetic slip that understated *our own* CI margin. That is not the attacker-credit
+sense, but the word was replaced anyway ("self-penalising"), so the package's prose no
+longer contains it at all. It does still appear in `reviewer_report.md` and
+`reviewer_report_round2.md`. **Those are deliberately not edited.** A reviewer report is a
+record of what a reader said at a point in time; rewriting one to agree with a later
+conclusion would be the same category of error as the false fig-4 statement this round had
+to correct — and a worse one, because it would be editing someone else's testimony rather
+than our own.
+
 Three independent reasons the *remaining* model-derived values are upper bounds and not
 point estimates: the read leg is an HTTP oracle rather than a real IMAP poll, so every
 measured budget bounds a real A2 attacker's from above (`deviations.md` S4); the injected
@@ -629,8 +647,9 @@ the observation and the number.
 | B-sweep win rates, B ∈ {1,2,3,5,10,UNLIMITED}, n = 10 000 per cell | `b_sweep.csv` | the package's largest samples |
 | Experiment-B win rates, ω = 24/140/1700 | `local_relay.csv` | but see §8.5 — the cell could not adjudicate the model |
 | Experiment-C win rates, ω = 24/140/1700, n = 50 | `rate_enforced_attack.csv` | ω = 1700: **0.760**, the falsifying cell |
+| the same three cells re-run in a second session, n = 50 | `r8_second_point_attack.csv` | scored against predictions registered from *that session's* own measured N — `deviations.md` R8 |
 | D2-substitute win rates, ω = 24/140/1700, n = 50 | `injected_delay_attack.csv` | 0.800 / 0.200 / 0.020 |
-| window capacity `N_window` (issuances counted in a real 90 s window) | `rate_enforced_windows.csv`, `injected_delay_windows.csv`, `r8_regression_windows.csv` | 1918 / 41 / 4327.5 — **and these three disagree; that is R8** |
+| window capacity `N_window` (issuances counted in a real 90 s window) | `rate_enforced_windows.csv`, `injected_delay_windows.csv`, `r8_regression_windows.csv`, `r8_second_point_windows.csv` | 1918 / 41 / 4327.5 / 2544 — **and the three loopback values disagree across sessions; that is R8** |
 | per-round costs `T_round`, `T_delivery`, `T_rtt` | the same window files | medians over windows |
 | `issuances_before_429` (n = 1), `distinct_rules_from_resend` (n = 11) | `attack_results.csv` | measured, but on very small n — `deviations.md` S1 |
 
