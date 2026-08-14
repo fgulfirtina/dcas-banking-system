@@ -33,6 +33,16 @@ written into this file:
                                                   results/rate_enforced_attack.csv
   T_round ~ 2.239 s   injected 2131 ms delay      results/injected_delay_windows.csv
                                                   results/injected_delay_attack.csv
+  T_round ~ 0.036 s   local_sink, SECOND SESSION  results/r8_second_point_windows.csv
+                      (deviations.md R8)          results/r8_second_point_attack.csv
+
+The third pair is optional -- the figure builds without it -- and is drawn with SQUARE
+markers.  It exists because deviations.md R8 found the same cell at 1918 and 4327.5
+issuances per window in two sessions, 2.26x apart, with nothing recorded that could
+reconcile them.  Two loopback sessions at two different x, both sitting on the same
+curves, is the difference between "the capacity is chaotic" and "the model form is right
+and its parameter is local".  That is a claim the reader should be able to SEE, which is
+why the sessions are separable by marker rather than merged.
 
 The second pair of files is a CALIBRATED SUBSTITUTE for the public relay, not a
 public-relay measurement (deviations.md D2): the latency is injected server-side at the
@@ -280,7 +290,9 @@ for _env, t_fallback, cells, real_latency, mk in POINTS:
 # 140 cells: both went 50/50, so no trial ran a full window and the cell has no capacity
 # of its own to report (deviations.md S5).  A dagger rather than a sentence in the panel:
 # the two points coincide at (0.047, 1.000) and any in-panel text there lands on a curve.
-for bx, by, _om in BORROWED[:1]:
+# One dagger per distinct marker position: cells that coincide (omega = 24 and 140 both
+# at 50/50) would otherwise stack daggers on top of each other.
+for bx, by in sorted({(round(x, 6), round(o, 6)) for x, o, _om in BORROWED}):
     ax.annotate("†", xy=(bx, by), xytext=(6.0, -13.0), textcoords="offset points",
                 fontsize=7.0, color=fs.MUTED, ha="left", va="center", zorder=6)
 
