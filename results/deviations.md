@@ -676,13 +676,103 @@ one of them compares a measured budget against a computed one **within** a singl
 and a host that makes the attacker faster only widens the gap between the measured budget
 and the 6914 the closed form predicts.
 
-**Why R8 stays open.** Two things it asks for are still missing. (1) The `local_sink`
-STEP B cells and the `public_smtp` cells were **not** re-run on the new binary — only
-STEP A, ω = 24, 4 windows. (2) No run in this package records the host state (clock
-speed, thermal state, uptime, concurrent load) that the table above shows can move a
-result by more than a factor of two, so the two runs cannot be reconciled after the fact,
-only observed to differ. Until a full-cell regression exists under recorded host state,
-the comparability gap R8 names is narrowed — the instrument is cleared — not closed.
+**Why R8 stayed open at that point.** Two things it asks for were still missing. (1) The
+`local_sink` STEP B cells and the `public_smtp` cells were **not** re-run on the new
+binary — only STEP A, ω = 24, 4 windows. (2) No run in this package recorded the host
+state (clock speed, thermal state, uptime, concurrent load) that the table above shows can
+move a result by more than a factor of two, so the two runs cannot be reconciled after the
+fact, only observed to differ.
+
+### R8, second operating point: both gaps closed — and **the model is rejected**
+
+Registered at `32a2f37` (`preregistration/predictions_r8_second_point.csv` and `.md`),
+after this session's capacity run (`453dbab`) and **before a single attack trial existed**.
+Observations: `results/r8_second_point_windows.csv` (15 windows) and
+`results/r8_second_point_attack.csv` (3 cells × 50 trials). The comparison below is
+reproduced by `analysis/r8_operating_points.py` from the committed files.
+
+**Gap (1) is closed:** all three `local_sink` STEP B cells were re-run, 50 trials each,
+`errs = 0` throughout, every cell completing on its first attempt.
+**Gap (2) is closed going forward:** every row of both files carries ten `host_*` columns
+sampled outside the timed window. Earlier runs are back-filled with `unrecorded`, because
+their machine state is genuinely not in the record and inventing it would be worse than
+admitting it.
+
+**STEP A — a third operating point, and it is a third distinct value.**
+
+| session | configuration | windows | N_window | `T_round` | host load |
+|---|---|---|---|---|---|
+| recorded Experiment C | PS L=6 | 20 | **1918** | 0.046964 s | unrecorded |
+| R8 regression (cold host) | PS L=6 | 4 | **4327.5** | 0.020813 s | unrecorded |
+| **second point, this session** | PS L=6 | 5 | **2544** | 0.035388 s | 16.1 % median |
+| **second point, this session** | CONT L=8 | 5 | **2324** | 0.038744 s | 35.8 % median |
+| **second point, this session** | ARB L=6 | 5 | **2479** | 0.036309 s | 17.0 % median |
+
+Three sessions, the same cell, the same code, the same machine: **1918 / 2544 / 4327.5**,
+still a 2.26× spread, and the new point sits between the two old ones rather than
+reproducing either. Capacity per run is confirmed, not resolved.
+
+**STEP B — the test, and it fails.** Each cell scored against a prediction computed from
+**that cell's own measured capacity**, with the package's own rule unmodified:
+
+| ω | policy | N registered | P_predicted | observed | 95 % CI | verdict |
+|---|---|---|---|---|---|---|
+| 24 | PS L=6 | 2544 | 1.000000 | 50/50 = 1.000 | [0.928650, 1.0] | MATCH |
+| 140 | CONT L=8 | 2324 | 1.000000 | 50/50 = 1.000 | [0.928650, 1.0] | MATCH |
+| **1700** | **ARB L=6** | **2479** | **0.767453** | **32/50 = 0.640** | **[0.501408, 0.758614]** | **MISMATCH** |
+
+The two MATCHes carry **no information**, and the pre-registration said so before the run:
+at ω = 24 the observed interval admits budgets 63–200000 and at ω = 140 it admits
+369–200000. Only ω = 1700 discriminates, and that is the cell that fails.
+
+**It is not rescued, and the pre-registration forbade rescuing it.**
+
+| candidate N | source | P | inside the CI? |
+|---|---|---|---|
+| 2479 | STEP A median — **the registered value** | 0.767453 | **no** |
+| 2511 | this cell's own in-cell capacity | 0.771791 | **no** |
+| 2599 | the largest STEP A window | 0.783307 | **no** |
+| 2004 | the smallest STEP A window | 0.692466 | yes — *and choosing it after seeing the result is precisely the move the registration ruled out, so it is recorded and not used* |
+
+Inverting the observed interval, the budgets consistent with it are **1183 – 2415**. Every
+capacity this session measured lies **above** that band. Exact binomial
+Pr(X ≤ 32 | n = 50, p = 0.767453) = **0.0287**.
+
+### R8 verdict: **CLOSED as to the instrument and the host record; the model claim it was protecting is FALSIFIED. R8 stays OPEN.**
+
+The question this run was registered to ask was *"does `P = 1 − (1 − 1/ω)^N` hold in each
+session against that session's own measured N?"* — because a yes would have converted R8
+from an unexplained irreproducibility into a validated model property. **The answer is no.**
+
+| session | ω = 1700, measured N | P_model | observed | verdict |
+|---|---|---|---|---|
+| 1 (recorded Experiment C) | 2623 in-cell | 0.786346 | 0.760 [0.6259, 0.8570] | MATCH |
+| 2 (this run) | 2511 in-cell / 2479 STEP A | 0.771791 / 0.767453 | 0.640 [0.5014, 0.7586] | **MISMATCH** |
+
+**Measuring `N` per run is necessary but not sufficient.** The model with a measured
+budget predicted session 1 and is rejected in session 2, in the same environment, with the
+budget measured the same way. What survives is K3's **negative** half — `N` is not a
+derivable constant, now demonstrated at three independent operating points. What does not
+survive is K3's **positive** half: the package can no longer claim that the win rate
+follows from a locally measured budget. §9.6's "the model with a measured budget predicts
+the data" was true of the data it was written about and is **not** a general property.
+
+**Candidate causes, none of which this run separates — listed rather than chosen.** The
+capacity was measured in 5 consecutive windows over ~8 minutes and the attack cell then
+ran for 48 minutes, over which host load and free memory both moved; STEP A runs one
+long-lived attacker per window while STEP B creates a fresh attacker per trial; and S4's
+bound predicts observed rates *below* a measured-budget model as a matter of course, since
+the oracle read leg makes every measured budget an upper bound. A consistent negative
+direction across both sessions (−0.026, then −0.132) is compatible with all three and
+distinguishes none. Deciding between them needs capacity measured **concurrently with**
+the attack rather than before it, and more than 50 trials.
+
+**What would close R8 properly, stated so it is not mistaken for done:** per-trial capacity
+recorded inside the attack cell, several hundred trials at ω = 1700, and at least a third
+independent session. That is a run of days. Until then the honest statement is the one
+this table makes: *the instrument is cleared, the host record now exists, the capacity
+still does not reproduce, and the model that was supposed to survive the irreproducibility
+does not.*
 
 ## R9 — the two injected-delay observation files carried a leading `#` banner line — **CLOSED**
 

@@ -50,7 +50,7 @@ reconcile the two**. Read them with two rules:
 | `injected_delay_attack.csv` | D2 closure STEP 3: 50 trials/cell under the injected delay. 0.800 / 0.200 / 0.020 against 0.825345 / 0.254655 / 0.023836 — 3/3 MATCH, all three below prediction. At n = 50 the ω = 1700 interval admits any budget from 6 to 188: *consistent with*, never *confirming*. | D2 closure run | **Fig 4** (public-rate points), §9.8, D2 | `740dd2d` (`predictions_injected_delay.csv`), committed before any trial existed |
 | `r8_regression_windows.csv` | R8 regression: STEP A re-run on the **new** binary with `mail-send-delay-ms=0`, plus a same-hour control on the **pre-knob** binary. Both far exceed the recorded Experiment-C capacity and agree with each other, so the knob is exonerated and the gap is the host. See `deviations.md` R8. | earlier round | `deviations.md` R8 | — (regression control, nothing scored) |
 | `r8_second_point_windows.csv` | R8 **second operating point**, STEP A: this session's capacity, measured separately for each of the three configurations, 5 × 90 s windows each, 15 windows all clean. p50 = 2544 (PS L=6) / 2324 (CONT L=8) / 2479 (ARB L=6). **The first observation file in the package that records host state as it runs.** | this round | `deviations.md` R8, `preregistration/predictions_r8_second_point.md` | — (capacity measurement; the prediction is derived *from* it) |
-| `r8_second_point_attack.csv` | R8 second operating point, STEP B: the three loopback attack cells re-run at 50 trials each against predictions registered from this session's own measured N. This is the test of whether the model form survives re-measurement on a different machine state. | this round | `deviations.md` R8, **Fig 4** (session-2 points) | `32a2f37` (`predictions_r8_second_point.csv`), committed before any trial existed |
+| `r8_second_point_attack.csv` | R8 second operating point, STEP B: the three loopback attack cells re-run at 50 trials each against predictions registered from this session's own measured N. ω = 24 and ω = 140 MATCH but are **saturated and carry no information** (registered as such in advance). **ω = 1700 MISMATCH: 32/50 = 0.640, CI [0.5014, 0.7586], against a registered 0.767453** — and it is not rescued by the in-cell N (0.7718) either. **The model that measures its own budget predicted session 1 and is rejected in session 2.** | this round | `deviations.md` R8, **Fig 4** (session-2 points, the rejected one named on the panel) | `32a2f37` (`predictions_r8_second_point.csv`), committed before any trial existed |
 
 ## Derived tables and analysis — computed from the observations above
 
@@ -106,12 +106,17 @@ pre-registration generator (`preregistration/README.md`, reviewer finding 5.1).
 
 ## What an artefact evaluation should not miss
 
-1. **Two headline results are negative and stay negative.** The pre-registered A2 budget
-   is falsified at ω = 1700 and loopback latency (`rate_enforced_attack.csv`, §9.5), and
-   it is rescued only by measuring `N` rather than computing it — a weaker claim than the
-   one registered.
-2. **`N_window` is not a constant of a deployment.** 1918 in STEP A and 2623 in-cell for
-   the same environment (§9.7). Any single quoted value needs its configuration attached.
+1. **Three headline results are negative and stay negative.** The pre-registered A2 budget
+   is falsified at ω = 1700 and loopback latency (`rate_enforced_attack.csv`, §9.5). It
+   was rescued by measuring `N` rather than computing it — a weaker claim than the one
+   registered — and **that rescue has itself now failed**: at a second, independently
+   measured operating point the measured-budget model is also rejected
+   (`r8_second_point_attack.csv`, 0.640 observed against 0.767453 registered,
+   `deviations.md` R8). Measuring `N` per run is necessary and **not sufficient**.
+2. **`N_window` is not a constant of a deployment or even of a session.** 1918 in STEP A
+   and 2623 in-cell in one environment (§9.7); 1918 / 2544 / 4327.5 across three sessions
+   on one machine (R8). Any single quoted value needs its session attached, and even then
+   it does not determine the win rate.
 3. **The public-relay arm was never run** (D2). The three win rates at 2.24 s come from a
    substitute environment this package built; the provider quota still blocks the real one.
 4. **Three of the MATCHes are weak by construction** — n = 50, and at ω = 1700 the

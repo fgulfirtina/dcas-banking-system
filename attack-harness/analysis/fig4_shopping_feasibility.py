@@ -269,6 +269,7 @@ for om, tone, label in DESIGNS:
 # HOLLOW  = the delivery latency was INJECTED (Thread.sleep), i.e. simulated (D2).
 # Each point sits at ITS OWN cell's measured round time -- see cell_x().
 BORROWED = []
+OUTSIDE = []
 for _env, t_fallback, cells, real_latency, mk in POINTS:
     for om, tone, _lab in DESIGNS:
         r = cells.get(om)
@@ -276,6 +277,8 @@ for _env, t_fallback, cells, real_latency, mk in POINTS:
             continue
         obs, lo, hi = float(r["P_observed"]), float(r["ci_low"]), float(r["ci_high"])
         x, own_x = cell_x(r, t_fallback)
+        if not (lo - 1e-9 <= p_success(om, x) <= hi + 1e-9):
+            OUTSIDE.append((x, obs, om, p_success(om, x), _env))
         ax.errorbar([x], [obs], yerr=[[obs - lo], [hi - obs]], fmt="none",
                     ecolor=tone, elinewidth=0.8, capsize=2, capthick=0.8, zorder=4)
         ax.scatter([x], [obs], s=26 if mk == "o" else 24, marker=mk,
@@ -295,6 +298,21 @@ for _env, t_fallback, cells, real_latency, mk in POINTS:
 for bx, by in sorted({(round(x, 6), round(o, 6)) for x, o, _om in BORROWED}):
     ax.annotate("†", xy=(bx, by), xytext=(6.0, -13.0), textcoords="offset points",
                 fontsize=7.0, color=fs.MUTED, ha="left", va="center", zorder=6)
+
+# A point whose MODEL VALUE falls outside its observed interval is a falsification, and
+# the figure names it.  Leaving the reader to notice a marker sitting under a curve is
+# exactly the "the reader cannot build the sentence" failure the review round is about --
+# and this is the one point in the package where the model is rejected against a budget
+# that was MEASURED rather than computed.
+for x, obs, om, mod, env in OUTSIDE:
+    ax.annotate(f"|Ω| = {om}, {env}: model {mod:.3f} vs\n"
+                f"observed {obs:.3f} — outside the interval,\n"
+                f"the registered model is REJECTED here",
+                xy=(x, obs), xytext=(x * 1.9, 0.30),
+                textcoords="data", fontsize=5.8, color=fs.INK, style="italic",
+                ha="left", va="center", linespacing=1.35, zorder=7,
+                arrowprops=dict(arrowstyle="-", lw=0.6, color="#888888",
+                                shrinkA=2, shrinkB=6))
 
 ax.text(0.0215, 1.51, "N must be measured per RUN, not per deployment\n"
                       "(R8: 2.26× across sessions); the closed-form\n"

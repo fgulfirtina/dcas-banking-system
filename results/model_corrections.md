@@ -512,6 +512,16 @@ The registered model is rejected at p ≈ 4 × 10⁻¹¹. Both measured budgets 
 draws. **The model with a measured budget predicts the data; the model with a computed
 budget does not.** That is the result of Experiment C.
 
+> **This sentence does not generalise, and a later run showed that it does not.** It is
+> true of *this* cell in *this* session and must be read that way. `deviations.md` R8 re-ran
+> the same three loopback cells in a second session against predictions computed from that
+> session's **own measured** capacity, and the ω = 1700 cell came out **32/50 = 0.640**
+> against a registered **0.767453**, CI [0.501408, 0.758614] — a **MISMATCH**, not rescued
+> by the in-cell capacity either (2511 → 0.771791, also outside). So measuring the budget
+> instead of computing it is **necessary but not sufficient**: it fixed the model here and
+> failed to fix it one session later. Anywhere this section's sentence is quoted, the R8
+> second operating point has to be quoted with it.
+
 `N = 2623` is the median issuance count over the 12 trials that ran the full 90 s without
 matching, recorded as `N_issuances_median_unsuccessful`. It, not `N_issuances_median`, is
 the in-cell capacity: successful trials stop at the first match, so their issuance counts
@@ -544,6 +554,14 @@ resulting rule; `deviations.md` R8 carries the measurements and the second opera
 point that tests whether the model form survives it.
 
 ## 9.8 What this does and does not change in the claims
+
+> **Read §9.8 against `deviations.md` R8 before quoting any of it.** The "Strengthened"
+> paragraph below was written when the measured-budget model had been tested in one
+> session. It has since been tested in a second, against that session's own measured
+> budget, and **rejected** at ω = 1700 (0.640 observed, 0.767453 registered). The
+> *deployment-fragility* finding — two and a half orders of magnitude between environments
+> — is untouched and rests on measured budgets. The claim that a locally measured budget
+> *predicts the win rate* does not survive.
 
 **Strengthened.** K3's substantive claim is now measured rather than computed, in the
 regime it was always about. At loopback latency the attacker completes ~1900 samples per
@@ -647,7 +665,7 @@ the observation and the number.
 | B-sweep win rates, B ∈ {1,2,3,5,10,UNLIMITED}, n = 10 000 per cell | `b_sweep.csv` | the package's largest samples |
 | Experiment-B win rates, ω = 24/140/1700 | `local_relay.csv` | but see §8.5 — the cell could not adjudicate the model |
 | Experiment-C win rates, ω = 24/140/1700, n = 50 | `rate_enforced_attack.csv` | ω = 1700: **0.760**, the falsifying cell |
-| the same three cells re-run in a second session, n = 50 | `r8_second_point_attack.csv` | scored against predictions registered from *that session's* own measured N — `deviations.md` R8 |
+| the same three cells re-run in a second session, n = 50 | `r8_second_point_attack.csv` | scored against predictions registered from *that session's* own measured N. ω = 1700: **0.640 observed against 0.767453 registered — MISMATCH.** The measured-budget model is rejected at the second operating point (`deviations.md` R8) |
 | D2-substitute win rates, ω = 24/140/1700, n = 50 | `injected_delay_attack.csv` | 0.800 / 0.200 / 0.020 |
 | window capacity `N_window` (issuances counted in a real 90 s window) | `rate_enforced_windows.csv`, `injected_delay_windows.csv`, `r8_regression_windows.csv`, `r8_second_point_windows.csv` | 1918 / 41 / 4327.5 / 2544 — **and the three loopback values disagree across sessions; that is R8** |
 | per-round costs `T_round`, `T_delivery`, `T_rtt` | the same window files | medians over windows |
