@@ -51,3 +51,8 @@ untitled/
 # the record is preregistration/*.csv and is committed, not ignored.
 results/generated/
 __pycache__/
+
+# Makale taslagi ve ureticileri izlensin (yukaridaki *.docx / build_*.py kurallarina istisna)
+!paper/
+!paper/*.docx
+!paper/build_*.py
