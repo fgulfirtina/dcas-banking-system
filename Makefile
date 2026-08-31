@@ -33,8 +33,8 @@ figures:
 	python attack-harness/analysis/fig2_entropy_budget.py
 	python attack-harness/analysis/fig3_design_space.py
 	python attack-harness/analysis/fig4_shopping_feasibility.py
-	python attack-harness/analysis/fig6_rotation_viability.py
-	python attack-harness/analysis/fig7_defenses.py
+	python attack-harness/analysis/fig5_rotation_viability.py
+	python attack-harness/analysis/fig6_defenses.py
 	python attack-harness/analysis/make_calibration_tables.py
 
 # Re-run the LIVE attack harness (requires `make up` first). This target runs the

@@ -18,10 +18,76 @@ R1, a rule edited after registration and declared there). Round times, delivery 
 and window capacities are medians over the observed windows unless the column says
 otherwise.
 
+**Which median — and the one place the package does not use the same one.** An issuance
+count is an integer, so a median over an even number of windows has to choose. The
+headline loopback capacity **`N_window` = 1918 is the *upper* median** of the 20
+`local_sink` STEP A windows, **not their arithmetic median**, which is **1916.5**
+(`median_low` is 1915). It is not a hand-picked figure: it is what the runner's own
+quantile function returns — `attack-harness/analysis/exp_c_rate_enforced.py` prints
+`p50 = q(0.5)` with
+
+```python
+s = sorted(counts)
+q = lambda p: s[min(len(s) - 1, int(round(p * (len(s) - 1))))]
+```
+
+which for n = 20 is `s[round(9.5)] = s[10]` = the 11th of the twenty sorted counts =
+**1918**, i.e. `statistics.median_high`. The convention is therefore: **a window capacity
+is an order statistic of the observed windows — a budget some window actually delivered —
+never an interpolated half-integer that no window produced.** The same function is why the
+20-window `public_smtp` summary reads `p50 = 70` where `statistics.median` would give 56
+(D3); that is the convention working, not an error.
+
+That convention is **not applied uniformly, and the exception is stated rather than
+quietly fixed.** The R8 regression figures **4327.5** and **4334.5** (`deviations.md` R8,
+`r8_regression_windows.csv`, 4 windows each) are **arithmetic** medians; under the
+upper-median convention they would be 4431 and 4394. They are left as recorded because
+they are a *comparison of two binaries with each other*, where the same rule applied to
+both is what matters, and because rewriting a recorded number to satisfy a convention
+adopted afterwards is the move this package exists to avoid. Everywhere the two
+conventions could disagree:
+
+| quantity | windows | arithmetic median | upper median | quoted in the package |
+|---|---|---|---|---|
+| `local_sink` STEP A capacity | 20 | 1916.5 | **1918** | **1918** (upper) |
+| `public_smtp` STEP A capacity, valid windows | 8 | 41 | 41 | 41 (they agree) |
+| injected-delay STEP 1 capacity | 20 | 41 | 41 | 41 (they agree) |
+| R8 regression, new binary | 4 | **4327.5** | 4431 | **4327.5** (arithmetic) |
+| R8 regression, pre-knob control | 4 | **4334.5** | 4394 | **4334.5** (arithmetic) |
+| R8 second point, all three configurations | 5 each | — | — | odd n, no choice to make |
+
+**Nothing turns on the choice.** At ω = 1700 the model gives P = 0.675932 at N = 1915,
+0.676123 at N = 1916 and 0.676504 at N = 1918 — a spread of 0.000572, three orders of
+magnitude below any interval in the package. **Two summaries of the same 20 windows
+therefore coexist in the package and both are correct**: 1918, the upper median of the
+counted issuances, and 1916 = floor(90 / 0.046964), which is what Fig 4 prints because
+its x is the median *round time* rather than the median count. They are the same
+measurement summarised along two different axes, not a discrepancy.
+
+**Two cell counts that must never be merged: 178/19 and 21.** They answer different
+questions and the package quotes both.
+
+| count | what it is | source |
+|---|---|---|
+| **178** | Phase-3 cells **pre-registered** in `preregistration/predictions.csv` | `coverage.csv`, row count |
+| **18 RUN + 1 PARTIAL = 19** | of those 178, the ones that were **run** | `coverage.csv`, `status` column |
+| **159** | of those 178, the ones **dropped**, each with a reason | `coverage.csv`, `status` column |
+| **21** | rows of the **calibration table** — those same **19**, **plus the two Phase-4 out-of-sample cells r = 4 and r = 7**, which are registered in `predictions_phase4.csv` and are **not among the 178** | `table2_calibration.csv` / `tableA1_calibration.csv`, row count |
+| **13** | further cells run but outside `coverage.csv` altogether: Phase 4 (4), Exp A (6), Exp B (3) | `deviations.md` S3 |
+
+So **"21 of the 178 were run" is false**, and the package must not be read as saying it:
+19 of the 178 were run, and the calibration table has 21 rows because it adds two cells
+that were never part of the 178. 21 − 2 = 19 is the whole of the arithmetic and it is
+checkable in one line against the two CSVs.
+
 **The `host_*` columns.** Every Experiment-C-family observation file now carries ten
 host-state columns — `host_run_tag`, `host_cpu_load_pct`, `host_cpu_cores`,
 `host_cpu_logical`, `host_cpu_mhz`, `host_cpu_max_mhz`, `host_mem_avail_mb`,
-`host_mem_total_mb`, `host_procs`, `host_uptime_h`. They exist because `deviations.md` R8
+`host_mem_total_mb`, `host_procs`, `host_uptime_h` — and `r8_second_point_attack.csv`
+carries an eleventh, `host_samples`, the number of samples those were summarised from.
+Files from Phase 3/4, Experiment A and Experiment B carry **no** `host_*` columns at all,
+rather than `unrecorded` values: the same absence, recorded differently, and not
+retro-fitted for the reason S2 gives. They exist because `deviations.md` R8
 found the same cell moving 2.26× between sessions with **nothing recorded that could
 reconcile the two**. Read them with two rules:
 
@@ -39,9 +105,9 @@ reconcile the two**. Read them with two rules:
 
 | File | Contents | From | Feeds | Pre-registered in |
 |---|---|---|---|---|
-| `attack_results.csv` | 21 Phase-3 harness cells: controls, per-sample match rate, replay, brute force, M1 budget, M1′ resend, collector E[k] and P(recover before rotation). Raw observed counts + Wilson CIs. **Scope limit (S6): all nine collector rows carry `defenseMode = NONE`**, so K1's E[k] is measured *in a live implementation with the defence mechanisms disabled* — **not** under live lockout. The only `defenseMode = BOTH` cells are `m1_budget_enforcement`, `m1p_resend_idempotent` and `shopping_capped`, none of which is a collector cell. | Phase 3, live harness (`attack-harness/harness.py`) | Table 2, Table A1, Fig 1, Fig 7 | `f27599e` → `9e46967` (`preregistration/predictions.csv`) |
+| `attack_results.csv` | 21 Phase-3 harness cells: controls, per-sample match rate, replay, brute force, M1 budget, M1′ resend, collector E[k] and P(recover before rotation). Raw observed counts + Wilson CIs. **Scope limit (S6): all nine collector rows carry `defenseMode = NONE`**, so K1's E[k] is measured *in a live implementation with the defence mechanisms disabled* — **not** under live lockout. The only `defenseMode = BOTH` cells are `m1_budget_enforcement`, `m1p_resend_idempotent` and `shopping_capped`, none of which is a collector cell. | Phase 3, live harness (`attack-harness/harness.py`) | Table 2, Table A1, Fig 1, Fig 6 | `f27599e` → `9e46967` (`preregistration/predictions.csv`) |
 | `comparison_phase4.csv` | 4 out-of-sample M2 cells (r ∈ {4,7}, E[K], E[k]) scored against the corrected collector model P(K ≤ r−1). All MATCH. | Phase 4 | Table 2, `model_corrections.md` §5 | `40ff0a3` (`predictions_phase4.csv`) |
-| `b_sweep.csv` | Experiment A: M1 challenge-budget sweep, B ∈ {1,2,3,5,10,UNLIMITED}, N = 10 000 per cell. 6/6 MATCH — the UNLIMITED row only under the `1e−9` rule (R1). | Experiment A | Fig 7, `deviations.md` R1 | `9e2b5c4` (`predictions_bsweep.csv`) |
+| `b_sweep.csv` | Experiment A: M1 challenge-budget sweep, B ∈ {1,2,3,5,10,UNLIMITED}, N = 10 000 per cell. 6/6 MATCH — the UNLIMITED row only under the `1e−9` rule (R1). | Experiment A | Fig 6, `deviations.md` R1 | `9e2b5c4` (`predictions_bsweep.csv`) |
 | `local_relay.csv` | Experiment B: A2 win rate on the loopback sink at ω = 24 / 140 / 1700. Pre-registered columns kept; `N_window_corrected` / `P_predicted_corrected` added by §8. | Experiment B | `model_corrections.md` §8 | `fe0bdb9` (`predictions_localrelay.csv`) |
 | `local_relay_latency.csv` | The delivery-latency measurement Experiment B's budget was computed from: n = 100, p50 = 6 ms, via the `DCAS_EMAIL_SEND_MS` marker. | Experiment B, instrument | §8, §9 inputs | — (instrument measurement) |
 | `rate_enforced_windows.csv` | Experiment C STEP A — the window budget **counted** instead of computed. 40 rows: 20 `local_sink` windows (all valid, p50 = 1918 issuances, T_round p50 = 0.047 s) and 20 `public_smtp` windows (8 valid, p50 = 41, T_round p50 = 2.223 s). Contaminated public windows are kept with their `send_failures` (D3). | Experiment C | **Fig 4** (x position of the two loopback cells that measured no capacity of their own — see `rate_enforced_attack.csv`), `model_corrections.md` §9.2 | `07e975c` (+ pre-observation amendment `f737f81`) |
@@ -56,15 +122,15 @@ reconcile the two**. Read them with two rules:
 
 | File | Contents | From | Feeds | Pre-registered in |
 |---|---|---|---|---|
-| `comparison.csv` | Phase-3 predicted vs observed, cell by cell, with `pred_source` naming the expression each prediction came from. 21 rows. | `analysis/compare.py` over `attack_results.csv` + the record | Table 2 | — (scoring of registered cells) |
-| `table2_calibration.csv` | Table 2 as published: 21 calibration cells, predicted / observed / CI / MATCH, with notes. | `analysis/make_table2.py` | Table 2, Fig 6 | — |
-| `table2_summary.csv` | Four-row summary of the above, with an explicit `independence` / `counts_as_a_test` column per row. **The "corrected model, same cells: 21/21" row is marked `NONE — by construction` and `counts_as_a_test = no`:** the correction was derived from those cells, so its fit to them is definitional and must never be quoted as a validation. The rows that carry information are the pre-registered 18/21 and the two out-of-sample rows (r = 4,7 — independent in both prediction and parameter; injected-delay ω = 24/140/1700 — independent in the trial data only). | same | Table 2 caption | — |
-| `tableA1_calibration.csv` | Appendix A1: the same 21 cells with the post-hoc `corrected_prediction` column beside the registered one. | `analysis/make_calibration_tables.py` | Table A1 | — |
-| `coverage.csv` | All 178 pre-registered Phase-3 cells with `status` ∈ {RUN, PARTIAL, DROPPED} and a reason for every drop: 18 RUN, 1 PARTIAL, 159 DROPPED. Does **not** cover Phase 4 / Exp A / Exp B (13 further run cells) — `deviations.md` S3. | `analysis/make_coverage.py` | coverage claim in the text, S3 | — |
-| `design_space.csv` | Server-computed design space: 36 rows of (policy, L, m) → \|Ω\|, support size, dead chars, E[k]_functional, H(m). Emitted by the app at startup, not hand-written. | app startup | Fig 1, Fig 2, Fig 3, Fig 6, Fig 7 | — (derivation, not a cell) |
-| `shopping_feasibility.csv` | Analytic grid P = 1 − (1 − 1/\|Ω\|)^floor(90/T) over 7 round times × 8 \|Ω\|. The drawn Fig 4 curves are asserted against every row of it. | `analysis/shopping_feasibility.py` | **Fig 4**, Fig 7 | — |
-| `m2_corrected_curve.csv` | The corrected M2 rotation curve, P(K ≤ r−1) vs P(K ≤ r), r = 1..12. | `analysis/make_m2_curve.py` | Fig 6, Table 2 | — |
-| `m2_viability.csv` | Monte-Carlo grid behind that curve: 60 rows over policy × L × r, 100 000 trials each, seeded. | same | Fig 6 | — |
+| `comparison.csv` | Phase-3 predicted vs observed, cell by cell, with `pred_source` naming the expression each prediction came from. 21 rows = the 19 run cells of the 178 (18 RUN + 1 PARTIAL) **plus** the two Phase-4 out-of-sample cells r = 4 / r = 7, which are not among the 178. | `analysis/compare.py` over `attack_results.csv` + the record | Table 2 | — (scoring of registered cells) |
+| `table2_calibration.csv` | Table 2 as published: 21 calibration cells (19 of the 178 + the 2 Phase-4 out-of-sample cells — see the count table above), predicted / observed / CI / MATCH, with notes. | `analysis/make_table2.py` | Table 2, Fig 5 | — |
+| `table2_summary.csv` | Four-row summary of the above, with an explicit `independence` / `counts_as_a_test` column per row. **The "corrected model, same cells: 21/21" row is marked `NONE — by construction` and `counts_as_a_test = no`:** the correction was derived from those cells, so its fit to them is definitional and must never be quoted as a validation. The rows that carry information are the pre-registered 18/21 — where the 21 is the calibration table's row count, **19 cells drawn from the 178 plus the 2 Phase-4 cells that are not**, never "21 of the 178" — and the two out-of-sample rows (r = 4,7 — independent in both prediction and parameter; injected-delay ω = 24/140/1700 — independent in the trial data only). | same | Table 2 caption | — |
+| `tableA1_calibration.csv` | Appendix A1: the same 21 cells (19 + 2, not 21 of the 178) with the post-hoc `corrected_prediction` column beside the registered one. | `analysis/make_calibration_tables.py` | Table A1 | — |
+| `coverage.csv` | All 178 pre-registered Phase-3 cells with `status` ∈ {RUN, PARTIAL, DROPPED} and a reason for every drop: **18 RUN, 1 PARTIAL, 159 DROPPED — i.e. 19 of the 178 were run, not 21.** Does **not** cover Phase 4 / Exp A / Exp B (13 further run cells) — `deviations.md` S3. | `analysis/make_coverage.py` | coverage claim in the text, S3 | — |
+| `design_space.csv` | Server-computed design space: 36 rows of (policy, L, m) → \|Ω\|, support size, dead chars, E[k]_functional, H(m). Emitted by the app at startup, not hand-written. | app startup | Fig 1, Fig 2, Fig 3, Fig 5, Fig 6 | — (derivation, not a cell) |
+| `shopping_feasibility.csv` | Analytic grid P = 1 − (1 − 1/\|Ω\|)^floor(90/T) over 7 round times × 8 \|Ω\|. The drawn Fig 4 curves are asserted against every row of it. | `analysis/shopping_feasibility.py` | **Fig 4**, Fig 6 | — |
+| `m2_corrected_curve.csv` | The corrected M2 rotation curve, P(K ≤ r−1) vs P(K ≤ r), r = 1..12. | `analysis/make_m2_curve.py` | Fig 5, Table 2 | — |
+| `m2_viability.csv` | Monte-Carlo grid behind that curve: 60 rows over policy × L × r, 100 000 trials each, seeded. | same | Fig 5 | — |
 
 ## Narrative records — the part a reviewer reads first
 
@@ -83,14 +149,32 @@ reconcile the two**. Read them with two rules:
 
 ## Figures — 12 committed files, 6 figures × (`.png`, `.pdf`)
 
+**Renumbered this round; there is no Figure 7 and there never was a Figure 5.** The set
+had a hole at 5 because an earlier round deleted a figure and left the later numbers
+where they were. The mapping applied, with `git mv` on both the scripts and the twelve
+committed binaries:
+
+| was | is now |
+|---|---|
+| `fig6_rotation_viability` | **`fig5_rotation_viability`** |
+| `fig7_defenses` | **`fig6_defenses`** |
+
+`fig1`–`fig4` are unchanged. **Two references are deliberately left pointing at the old
+names.** (1) The three `reviewer_report*.md` files, which discuss "fig6" and "fig7" — they
+are records of what a reader saw on a given day and this package does not edit them to
+agree with later decisions (`model_corrections.md` §10.1 states that rule). (2) One comment
+in `attack-harness/analysis/fig_style.py`, which is copied verbatim from the journal
+template and is under a do-not-modify rule. Both are stale by design; nothing executable
+depends on either.
+
 | Figure | Draws | From |
 |---|---|---|
 | `fig1_protocol` | protocol schematic: the challenge leaves on e-mail and never returns in the HTTP response | `attack_results.csv`, `design_space.csv` |
 | `fig2_entropy_budget` | challenge-entropy budget: claimed 140 (7.13 bits) vs implemented 92 vs as-shipped 24 (4.58 bits) | `design_space.csv` |
 | `fig3_design_space` | design space, two panels: the as-shipped configuration is worst on both security axes | `design_space.csv` |
 | **`fig4_shopping_feasibility`** | **P(shopping success in one 90 s TOTP window) vs measured per-issuance round time**, three \|Ω\|, with the six measured points and their 95 % intervals | `rate_enforced_windows.csv`, `rate_enforced_attack.csv`, `injected_delay_windows.csv`, `injected_delay_attack.csv`, asserted against `shopping_feasibility.csv` |
-| `fig6_rotation_viability` | rotation viability by segment policy: M2 is not an independent defence | `m2_viability.csv`, `m2_corrected_curve.csv`, `table2_calibration.csv`, `design_space.csv` |
-| `fig7_defenses` | defence effect across observation capability: 0.12 blind / 0.83 mailbox / 1.00 oracle, flat under M1 | `attack_results.csv`, `shopping_feasibility.csv`, `design_space.csv`, the record |
+| `fig5_rotation_viability` | rotation viability by segment policy: M2 is not an independent defence | `m2_viability.csv`, `m2_corrected_curve.csv`, `table2_calibration.csv`, `design_space.csv` |
+| `fig6_defenses` | defence effect across observation capability: 0.12 blind / a **measured 0.80-1.00 band** at mailbox / 1.00 oracle, flat under M1 | `attack_results.csv`, `shopping_feasibility.csv`, `design_space.csv`, the record |
 
 `make figures` regenerates all of them offline from the committed CSVs; it invokes no
 pre-registration generator (`preregistration/README.md`, reviewer finding 5.1).
@@ -113,6 +197,27 @@ pre-registration generator (`preregistration/README.md`, reviewer finding 5.1).
    measured operating point the measured-budget model is also rejected
    (`r8_second_point_attack.csv`, 0.640 observed against 0.767453 registered,
    `deviations.md` R8). Measuring `N` per run is necessary and **not sufficient**.
+
+   **Four pre-registered models did not survive, but they did not die the same death,
+   and merging them makes the fourth look stronger than it is.** Three were **refuted by
+   an observation**; one was **found by reading the code**, against cells that had
+   already come back MATCH:
+
+   | # | registered model | how it failed | what the correction did to the verdicts |
+   |---|---|---|---|
+   | 1 | M2 collector, `P(K ≤ r)` | **observation** — r = 2/3/5 tracked `P(K ≤ r−1)` instead (`attack_results.csv`) | 3 MISMATCH → MATCH, and the corrected form was then validated **out-of-sample** at r = 4, 7 |
+   | 2 | A2 budget `N = T_window / T_delivery` = 15000 | **code inspection** — no observation contradicted it. Experiment B's three cells had all come back **MATCH** against their registered values; the binding constraint was found by reading what a sample actually costs (`model_corrections.md` §8.3) | the correction turned ω = 1700 from **MATCH into MISMATCH** — it *created* the disagreement rather than explaining one |
+   | 3 | A2 budget `N = max(T_delivery, T_rtt)` = 6914 | **observation** — measured capacity 1918, not 6914; 38/50 observed against a registered 0.982893 (`rate_enforced_attack.csv`) | pre-registered P rejected at p ≈ 4 × 10⁻¹¹ |
+   | 4 | measured-budget model, N = 2479 from this session's own capacity | **observation** — 32/50 = 0.640 against a registered 0.767453 (`r8_second_point_attack.csv`) | MISMATCH; no correction offered, the claim is withdrawn |
+
+   Rows 1, 3 and 4 are **falsifications**: the data came back and the model was wrong.
+   Row 2 is **not** — nothing measured had disagreed with it, and its own cells were
+   scored MATCH before and MISMATCH after. It belongs in the list, because a model the
+   package no longer believes should be listed whatever exposed it, but it is the weakest
+   of the four as *evidence*, and §8 in `model_corrections.md` says so at length: the
+   Experiment-B cell that carries it *could not adjudicate the model at all*, because the
+   runner never enforced a rate. Any sentence of the form "four of our predictions
+   failed" must carry this split with it.
 2. **`N_window` is not a constant of a deployment or even of a session.** 1918 in STEP A
    and 2623 in-cell in one environment (§9.7); 1918 / 2544 / 4327.5 across three sessions
    on one machine (R8). Any single quoted value needs its session attached, and even then

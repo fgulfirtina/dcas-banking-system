@@ -39,9 +39,9 @@ def sim_K(policy, ms, L, seed=0, trials=MC_TRIALS):
     return ks
 
 ms = [2, 3, 4]
-# NOTE: attack-harness/analysis/fig6_rotation_viability.py imports the model by exec'ing
+# NOTE: attack-harness/analysis/fig5_rotation_viability.py imports the model by exec'ing
 # everything ABOVE the `ms = [2, 3, 4]` line. Keep every side effect (argument parsing,
-# file writing) BELOW this marker, or fig6 will try to parse its own argv.
+# file writing) BELOW this marker, or fig5 will try to parse its own argv.
 OUT = resolve_out(ROOT, "predictions_phase4.csv", __doc__)
 ks = sim_K("PREFIX_SUFFIX", ms, 6)
 def p_le(r): return sum(1 for k in ks if k <= r) / len(ks)

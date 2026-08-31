@@ -112,12 +112,22 @@ oos = [r for r in ROWS if is_oos(r)]
 agreed_oos = sum(1 for r in oos if agrees(float(r["predicted"]), r))
 
 summary = [
-    {"stage": "pre-registered model, Phase-3 calibration cells",
+    # The stage label used to read "Phase-3 calibration cells", which merges two counts
+    # that must stay apart: coverage.csv accounts for 178 PRE-REGISTERED Phase-3 cells of
+    # which 19 were run (18 RUN + 1 PARTIAL), while this table has 21 ROWS because it also
+    # carries the two Phase-4 out-of-sample cells (r=4, r=7) that are registered in
+    # predictions_phase4.csv and are NOT among the 178.  21 - 2 = 19.  Written out here so
+    # the CSV itself cannot be quoted as "21 of the 178 were run".
+    {"stage": f"pre-registered model, all {n_pre} calibration cells "
+              f"({n_pre - len(oos)} of the 178 Phase-3 cells that were run, "
+              f"+ {len(oos)} Phase-4 out-of-sample cells not among the 178)",
      "cells": n_pre, "agreed": agreed_pre,
      "independence": "pre-registered", "counts_as_a_test": "yes",
      "note": "The registered prediction scored against the observation it was registered "
              "before. The disagreements are the M2 collector cells r=2/3/5; see "
-             "model_corrections.md 1-5."},
+             "model_corrections.md 1-5. COUNT NOTE: coverage.csv says 18 RUN + 1 PARTIAL "
+             "of 178; this row's cell count is 21 because it adds the two Phase-4 "
+             "out-of-sample cells. The two numbers must never be merged."},
     {"stage": "corrected M2 model, same cells",
      "cells": n_pre, "agreed": agreed_corr,
      "independence": "NONE - by construction", "counts_as_a_test": "no",

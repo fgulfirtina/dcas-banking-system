@@ -170,7 +170,10 @@ They do not:
 | 5 | 0.191681 | 0.1874 | −1.09 |
 | 10 | 0.346620 | 0.3507 | +0.86 |
 
-The B-sweep residuals sum to −1.07σ over five cells — no drift. The two other `p_sample`
+The B-sweep residuals **combine** to −1.07σ over five cells — no drift. *(−1.07 is the
+Stouffer combination Σz/√n = −2.39/√5, not the arithmetic sum, which is −2.39. The word
+"sum" was wrong; the number is right. The fifth cell is B = 1, tabulated separately
+below — the four rows above are B ∈ {2,3,5,10}.)* The two other `p_sample`
 cells sit essentially on the model. Whatever produced 0.0455 did not produce a shifted
 0.0006 or 0.0070, and did not shift the B ∈ {2,3,5,10} rows either.
 

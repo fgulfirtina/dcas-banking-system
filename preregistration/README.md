@@ -1,14 +1,20 @@
 # Pre-registration record — DO NOT REGENERATE
 
-The **six** CSVs in this directory (and the two `.md` companions) are **the record**, not
-derived data.
+The **seven** CSVs in this directory (and the two `.md` companions) are **the record**,
+not derived data. `git ls-files preregistration/` lists exactly those nine files.
 
-> **Corrected count.** This line said "the five CSVs" until the final review round. It was
-> written when there were five; `predictions_injected_delay.csv` and its `.md` were added
-> at `740dd2d` (the D2 closure pre-registration) and a **seventh** record,
-> `predictions_r8_second_point.csv`, is added by the R8 second-operating-point run below.
-> The five original records are untouched and their blob ids below still prove it — the
-> count was stale, the record was not.
+> **Corrected count, twice.** This line said "the five CSVs" until the final review
+> round, when `predictions_injected_delay.csv` and its `.md` (added at `740dd2d`, the D2
+> closure pre-registration) made it six — and the correction note written at that moment
+> **already said a seventh, `predictions_r8_second_point.csv`, was being added by the R8
+> second-operating-point run described below.** The headline was then left reading "six"
+> while the note under it said "seventh" and the table below listed seven rows. Corrected
+> here to **seven**, which is what `git ls-files` returns. The five original records are
+> untouched and their blob ids below still prove it — the count was stale twice, the
+> record never was.
+>
+> This is the same class of defect as `deviations.md` R8's "every capacity … lies above
+> that band": a summary sentence left behind by the table directly beneath it.
 
 Each was written and committed **before** the corresponding observations existed. The
 evidence for that claim is the git commit order, and the commit order is only evidence
@@ -130,11 +136,70 @@ The recorded column is what the paper reports. §6 of `results/model_corrections
 shows, with the arithmetic, that no MATCH/MISMATCH verdict in the package depends on
 which column is used.
 
-## Known limits of this record (state them in the paper; a reviewer will)
+## Push status — what a third party can check, and what only the local clock supports
 
-- All timestamps are **local commits by one party, on that party's clock**. There is no
-  push receipt and no third-party timestamp (OSF / Zenodo / OpenTimestamps). Local
-  commit order is weaker evidence than the word "pre-registration" implies.
+**Pushing a branch today does not date the commits on it.** `dcas/phase-7-evidence` was
+pushed to `origin` on **2026-08-31 12:52:45 +0300**, in **one** push carrying all 55
+commits. A remote receiving a commit today records *today*; it says nothing about when
+that commit was written. The push is worth having — the record is now published and
+cannot be quietly rewritten from here on — but it is **not retroactive evidence of
+order**, and nothing in this package may be read as if it were.
+
+The two halves of the record are therefore in **different evidential positions**, and
+they are separated here rather than averaged.
+
+**(1) Phases 3 and 4 — pushed before their observations existed. Third-party
+checkable.** These live on `origin/dcas/phase-3` (tip `b1bd528`), which was pushed
+**incrementally, commit by commit**, so the remote saw each pre-registration before the
+matching observation had been written:
+
+| commit | what | committed (local) | reached `origin` | the observation it precedes |
+|---|---|---|---|---|
+| `f27599e` | Phase 3 PRE-REGISTRATION | 2026-07-31 18:41:37 | **2026-07-31 19:06:13** | — |
+| `9e46967` | Phase 3 pre-registration CORRECTION v2 | 2026-07-31 19:08:16 | **2026-07-31 19:08:18** | `133e695`, committed 23:11:17 — **4 h 03 min later** |
+| `847da54` | Phase 3 pre-registration, match criterion + controls | 2026-07-31 21:11:19 | **2026-07-31 21:11:23** | same |
+| `133e695` | Phase 3 OBSERVATIONS | 2026-07-31 23:11:17 | 2026-07-31 23:11:20 | — |
+| `40ff0a3` | Phase 4 PRE-REGISTRATION | 2026-08-01 09:15:10 | **2026-08-01 09:15:13** | `aaaebe6`, committed 09:30:50 — **15 min 40 s later** |
+| `aaaebe6` | Phase 4 OBSERVATIONS | 2026-08-01 09:30:50 | 2026-08-01 09:30:52 | — |
+
+For these six commits the ordering claim does **not** rest on the author's clock alone: a
+third party (the hosting provider) received the Phase-3 and Phase-4 predictions hours and
+minutes, respectively, before the commits containing their observations were created.
+**What a reader can check independently** is the repository's own push/event record on the
+host; **what is quoted above** comes from `.git/logs/refs/remotes/origin/dcas/phase-3`,
+which is a **local** file and therefore evidence of the same rank as everything else here
+until the host's copy is consulted. Stated that way deliberately: the local reflog points
+at the independent evidence, it is not itself the independent evidence.
+
+**(2) Everything on `dcas/phase-7-evidence` — committed locally, pushed only afterwards.
+Order rests on local timestamps.** Branch created locally 2026-08-11 20:18:15; single push
+2026-08-31 12:52:45, 17 days after its last commit. Every pre-registration below was a
+**local commit only** at the moment its observations were taken:
+
+| record | pre-registration commit | its observation | remote timestamp |
+|---|---|---|---|
+| `predictions_bsweep.csv` (Exp A) | `9e2b5c4` 2026-08-11 20:18:50 | `fd7f3b6` 21:55:13 | 2026-08-31, with all 55 |
+| `predictions_localrelay.csv` (Exp B) | `fe0bdb9` 2026-08-11 21:59:19 | `5ed1e61` 2026-08-12 23:06:05 | 2026-08-31, with all 55 |
+| `predictions_rate_enforced.csv` (Exp C) | `07e975c` / `f737f81` 2026-08-13 00:39 | `fe5222d` 11:54:07 | 2026-08-31, with all 55 |
+| `predictions_injected_delay.csv` (D2) | `740dd2d` 2026-08-13 13:35:53 | `2a162c6` 16:49:15 | 2026-08-31, with all 55 |
+| `predictions_r8_second_point.csv` (R8) | `32a2f37` 2026-08-14 13:08:28 | `f0dfaf3` 14:10:37 | 2026-08-31, with all 55 |
+
+For these five the evidence is (a) the **author's own clock**, and (b) the **internal
+consistency of the commit graph** — each prediction commit is an ancestor of its
+observation commit, the trees differ in exactly the files the message claims, and a
+prediction file's blob id is unchanged from the commit that introduced it. That is real
+and it is checkable, but it is **weaker than (1)**: all of it could in principle have been
+constructed after the fact by one party with a writable clock, and none of it was seen by
+anyone else until 2026-08-31.
+
+**What would actually close the gap**, stated so the present state is not mistaken for
+it: a third-party timestamp on the pre-registration blobs (OSF / Zenodo / OpenTimestamps),
+taken **before** each run rather than after. This package does not have one.
+
+## Other known limits of this record (state them in the paper; a reviewer will)
+
+- There is **no** OSF / Zenodo / OpenTimestamps receipt for any record here, on either
+  branch. See the push-status section above for what does and does not follow from that.
 - The Phase-4 window is **15 min 40 s**. That is short enough to invite the question of
   whether the run had already been done; the honest answer belongs in the text.
 - Pre-registering a cell is not running it. `results/coverage.csv` accounts for all 178

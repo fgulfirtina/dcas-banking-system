@@ -11,7 +11,7 @@ schematic cannot drift away from Figs 2/4/7.
 SCOPE.  The protocol only.  Earlier drafts carried the attacker dimension here -- first
 as three nested brackets, then as an observation matrix in the right margin -- and both
 were cut: a protocol diagram shows the protocol, and attacker capability belongs in the
-threat-model table.  The A1/A2/A3 distinction already lives in the text and in Fig 7,
+threat-model table.  The A1/A2/A3 distinction already lives in the text and in Fig 6,
 which puts observation capability on its x axis; repeating it here bought nothing and
 cost the reader a second, unconventional thing to decode.  Dropping it also emptied the
 right margin, so the canvas came down with it.

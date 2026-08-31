@@ -60,9 +60,23 @@ is the evidence that the predictions were fixed before the observations were
 collected. Harness result CSVs carry `predicted` / `observed` / `delta` columns
 against this file.
 
-A2/MAILBOX is **computed, not run**: `P_A2 = 1 − (1 − p_A3)^N`, with `p_A3`
+> **This README is a Phase-3 document and several statements below were true only of
+> Phase 3.** The corrections are inline. The authoritative, current descriptions are
+> `results/EVIDENCE_INDEX.md` (what is in the package), `results/deviations.md` (every
+> departure from the record) and `results/model_corrections.md` (every model change).
+
+A2/MAILBOX was **computed, not run, in Phase 3**: `P_A2 = 1 − (1 − p_A3)^N`, with `p_A3`
 measured in the ORACLE arm and `N = T_window / T_delivery`. A single validation
-cell is run with the real email delay to confirm the computation matches empirics.
+cell was run with the real email delay to confirm the computation matched empirics.
+
+> **No longer true, and the sentence must not be quoted as if it were.** Arm A2 has since
+> been run **live, 2 750 trials across four observation files**: `local_relay.csv`
+> (Experiment B, 2 300 trials), `rate_enforced_attack.csv` (Experiment C, 150),
+> `injected_delay_attack.csv` (the D2 substitute, 150) and `r8_second_point_attack.csv`
+> (R8 second operating point, 150). Every row of all four carries `arm = A2`. The
+> computed A2 budget is moreover **falsified** — twice, in two different forms
+> (`model_corrections.md` §9, `deviations.md` R8), which is most of what this package
+> now reports.
 
 ## Reproducibility
 
@@ -73,8 +87,10 @@ make experiments                # live attack harness (controls + as-shipped cel
 make figures                    # regenerate every figure from the committed results/*.csv
 ```
 
-`make figures` is fully offline: it re-derives all analysis CSVs and the four figures
+`make figures` is fully offline: it re-derives all analysis CSVs and **all six figures**
 from the committed observations, so the figures are reproducible without a server.
+*(This said "the four figures"; the `figures:` target runs six scripts and `figures/`
+holds twelve files, six `.png` + six `.pdf`.)*
 
 ### What each experiment measures → which figure it feeds
 
@@ -86,14 +102,28 @@ from the committed observations, so the figures are reproducible without a serve
 | `bruteforce` | 3-guess success under lockout (lower bound) | Fig 1 |
 | `m1_budget` / `m1p_resend` | M1 budget cap = B; M1' resend → 1 rule | Fig 1, Fig 4 |
 | `shopping_capped` / `shopping_m1p` | Shopping under BOTH (0.12) / M1' alone (1.0) | Fig 1, Fig 4 |
-| `collector_off` | E[k] to full TSW recovery (live auth) | Table 2, Fig 2 |
-| `collector_on` (r) | P(recover before rotation) vs r | Table 2, Fig 3 |
+| `collector_off` | E[k] to full TSW recovery (live auth) | Table 2, Fig 5 |
+| `collector_on` (r) | P(recover before rotation) vs r | Table 2, Fig 5 |
 
 Calibration (predicted vs observed for all cells) is **Table 2**
-(`results/table2_calibration.csv`), not a figure — 18+ rows of numbers read better as a
-table. Figures: **Fig 2** design space (|Ω| vs E[k]); **Fig 3** M2 rotation curve
-(corrected model + observations); **Fig 4** defense comparison (A1 vs A3). Sources:
-`attack-harness/analysis/fig{2,3,4}_*.py`, style in `attack-harness/analysis/fig_style.py`.
+(`results/table2_calibration.csv`), not a figure — 21 rows of numbers read better as a
+table.
+
+**The figure map, corrected.** Every entry of the previous map was wrong, because it was
+written when there were four figures and never updated through two renumberings. The
+current set, which is what `figures/` and the `figures:` target contain:
+
+| figure | draws | script |
+|---|---|---|
+| **Fig 1** | protocol schematic | `fig1_protocol.py` |
+| **Fig 2** | challenge-entropy budget | `fig2_entropy_budget.py` |
+| **Fig 3** | design space, two panels | `fig3_design_space.py` |
+| **Fig 4** | shopping feasibility vs measured round time | `fig4_shopping_feasibility.py` |
+| **Fig 5** | rotation viability by segment policy *(was Fig 6)* | `fig5_rotation_viability.py` |
+| **Fig 6** | defence effect vs observation capability *(was Fig 7)* | `fig6_defenses.py` |
+
+Style contract in `attack-harness/analysis/fig_style.py`. `results/EVIDENCE_INDEX.md`
+carries the authoritative per-figure source list.
 
 ### Pre-registration commit chain (predictions precede observations)
 
@@ -124,7 +154,9 @@ cell (config via `--dcas.experiment.*`), because the server generates rules over
 **registered TSW length**, so the harness registers a TSW of length = the cell's L. The
 A2 validation cell runs with `--dcas.experiment.mail-sink=false` (real SMTP delay); all
 other cells use the no-op mail sink so the sampling rate is decoupled from delivery
-latency (A2 is computed, not run — see `preregistration/predictions.csv`).
+latency. *(This clause used to end "A2 is computed, not run"; that was the Phase-3 sweep
+protocol only — Experiments B and C and the D2/R8 runs all run arm A2 live. See the note
+in the Threat model section above.)*
 
 Live-auth cells (CollectorAttacker) use a **fresh user per trial** so the
 lockout counter (`failedAttempts`, 3 → 5-min lock) never carries across trials;
@@ -133,10 +165,21 @@ counters are never silently reset.
 ### Match criterion (fixed before any run)
 
 A cell is **MATCH** iff the pre-registered `predicted` value lies **inside the
-observed 95% confidence interval** (`ci_low ≤ predicted ≤ ci_high`; binomial
-Wilson interval for probabilities, normal interval for means). Otherwise it is a
-**MISMATCH**. There is no third category, and the criterion is not relaxed after
-seeing results. Mismatching cells are reported separately — they are where the
+observed 95% confidence interval** (binomial Wilson interval for probabilities, normal
+interval for means). Otherwise it is a **MISMATCH**. There is no third category.
+
+> **The rule as scored is `ci_low − ε ≤ predicted ≤ ci_high + ε` with ε = 1e−9, and ε was
+> added *after* the pre-registration commit.** This paragraph used to state the rule
+> without ε and to add "the criterion is not relaxed after seeing results". Both are
+> contradicted by `deviations.md` **R1**, which records the edit (`9e2b5c4` → `fd7f3b6`),
+> its stated reason (at `successes == n` the Wilson upper bound is exactly 1.0
+> mathematically but evaluates to `1 − 1.1e−16` in float64 at n = 300 and n = 10000,
+> though not at n = 1000), and its effect: **one row changes class**, `b_sweep.csv`
+> B = UNLIMITED, from MISMATCH to the recorded MATCH. ε = 1e−9 is seven orders of
+> magnitude below the reported precision and cannot mask a real gap, but the edit is a
+> post-registration change to the scoring rule and this page may not say otherwise.
+> `EVIDENCE_INDEX.md` states the ε rule as the package convention; `rederive_verdicts.py`
+> implements it. Mismatching cells are reported separately — they are where the
 analytic model is wrong.
 
 ### Controls (run before any real cell)

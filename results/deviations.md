@@ -154,8 +154,22 @@ calibration, 0/6 B-sweep, 0/3 local-relay). Declared now.
 This is not a violation — `coverage.csv` marks these cells `RUN` and its `reason` column
 says the registered value was *derived* from the diagnostic. But "RUN" and "derived from
 a measurement of something else" are different epistemic states, and the calibration
-table does not distinguish them. Three of the 18 `RUN` cells rest on a single N = 1 or
-N = 11 observation.
+table does not distinguish them.
+
+**How many cells rest on those two tiny observations — recounted, because the number
+given here was wrong.** This paragraph used to end *"Three of the 18 `RUN` cells rest on
+a single N = 1 or N = 11 observation."* Counted from `coverage.csv` it is **six RUN cells
+plus the one PARTIAL cell**, not three:
+
+| resting on | n | coverage cells |
+|---|---|---|
+| `distinct_rules_from_resend` | 11 | **4 RUN** — `ResendShopping` A1/M1P_IDEMPOTENT, A3/M1P_IDEMPOTENT, A1/BOTH, A3/BOTH (all predicted 0.0) |
+| `issuances_before_429` | 1 | **2 RUN** — `Shopping_new_txn` A3/M1_BUDGET and A3/BOTH — **and the single `PARTIAL` cell** |
+
+Counted the other way — as *observations* rather than as coverage cells — the answer is
+**two**, the two rows of `attack_results.csv` themselves. No reading of the record gives
+three, and the direction of the error was self-flattering: it understated how much of the
+coverage table stands on n = 1 and n = 11.
 
 ---
 
@@ -201,10 +215,22 @@ the data.
 | **Recorded** | **every** `CollectorAttacker` row of `results/attack_results.csv` carries `defenseMode = NONE` — `collector_M2_OFF` (PS L=6, CONT L=10, ARB L=10) and `collector_M2_ON_r2/r3/r4/r5/r7/r10`, nine rows, no exceptions |
 | **Declared** | Here, and the sentence is narrowed in `scoop_check.md` |
 
-The three cells in this package that *did* run with a defence engaged are
-`m1_budget_enforcement`, `m1p_resend_idempotent` (both `defenseMode = BOTH`, B = 3) and
-`shopping_capped` (`defenseMode = BOTH`, observed 0.114). **None of them is a collector
-cell**, so none of them measures E[k] or `obs_to_first_live_auth`.
+The cells in this package that *did* run with a defence engaged are, in
+`attack_results.csv`, **four**: `m1_budget_enforcement`, `m1p_resend_idempotent` and
+`shopping_capped` (all three `defenseMode = BOTH`, B = 3, the last observed 0.114), plus
+`shopping_m1p` (`defenseMode = M1P_IDEMPOTENT`, N = 300, observed 1.0). Outside that file
+there are **five more** in `b_sweep.csv` (B ∈ {1,2,3,5,10}, `defenseMode = M1_BUDGET`),
+so **nine in the package**. **None of the nine is a collector cell**, so none of them
+measures E[k] or `obs_to_first_live_auth` — which is the whole of what S6 needs.
+
+> **Corrected — same class as the R8 sentence below.** This paragraph used to begin *"The
+> three cells in this package that did run with a defence engaged are …"* and then list
+> the three `defenseMode = BOTH` cells. The count was produced by dropping the `= BOTH`
+> qualifier from a true sentence: `EVIDENCE_INDEX.md` states it correctly ("The **only**
+> `defenseMode = BOTH` cells are …") and so does `scoop_check.md`. As written here it
+> asserted that only three cells in the whole package ran against any defence, which
+> `attack_results.csv` and `b_sweep.csv` both contradict. **S6's conclusion is untouched**
+> — it turns on none of them being a collector cell, and none of them is.
 
 **Corrected wording, which the data does support:** the E[k] values 3.44 / 11.963 / 9.163
 were *"measured in a live implementation with the defence mechanisms disabled"*. Live is
@@ -418,8 +444,10 @@ to a sample budget:
 | 140 | [0.112436, 0.330374] | 17 – 56 | 41 |
 | 1700 | [0.003539, 0.104957] | **6 – 188** | 41 |
 
-So ω = 24 and ω = 140 genuinely constrain the budget to within roughly ±30 % of the
-measured 41, while **ω = 1700 constrains almost nothing** — at one success in fifty, any
+So ω = 24 constrains the budget to roughly −37 % / +24 % of the measured 41 (26–51) and
+ω = 140 to −59 % / +37 % (17–56) — *the text here previously compressed both to "within
+roughly ±30 %", which is true of neither and nearly twice too tight for ω = 140* — while
+**ω = 1700 constrains almost nothing** — at one success in fifty, any
 model predicting between 0.004 and 0.105 earns MATCH there. The 0.02 cell should be
 reported as *consistent with*, never as *confirming*. Separating 0.024 from, say, 0.10
 needs on the order of several hundred trials at ~93 s each, which is a run of days, not
@@ -467,8 +495,12 @@ says "simulated public SMTP rate (2.24 s/round) — injected delay, not a public
 are three different segment policies and §9.7 measured capacity moving 1.37× across
 exactly that axis. Each point now sits at its own cell's measured round time, and the
 ω = 1700 marker moves from 0.046964 s to 90/2623 = 0.034312 s. Its residual goes from
-**+0.083877 (above the curve)** to **−0.026346**, so every residual in the figure is now
-negative — the direction S4 predicts. Nothing about the data changed; the marker had been
+**+0.083877 (above the curve)** to **−0.026346**, so every residual that can carry a sign
+is now negative — the direction S4 predicts. *(Precisely: the four unsaturated points are
+−0.026346, −0.017749, −0.049266 and −0.003261; the two saturated loopback cells observed
+50/50 against a model of 1.000000 and 0.999999, i.e. residuals of 0.000000 and +0.000001.
+"Every residual is negative" was written over those two; they are not negative, they are
+saturated, and a saturated cell cannot exhibit the direction S4 predicts either way.)* Nothing about the data changed; the marker had been
 in the wrong place. The substitution qualification is unchanged by either round of edits.
 
 **What remains open.** A real `public_smtp` STEP B is still unrun and still blocked by the
@@ -591,7 +623,12 @@ runs cannot be audited without saying how many dirty runs there were"*):
 | injected delay STEP 1 (20 windows) | 1 | 0 | 1 |
 
 STEP A was run once per environment; no STEP A window was re-run, and the only STEP A rows
-ever discarded are the four of R6.
+ever discarded are the **five** of R6 — the four contaminated rows of the orphaned-process
+attempt **and** the one clean 42-issuance window discarded with them so the environment
+could be re-run as a single uninterrupted process. *(This sentence said "the four of R6"
+until this round; R6, forty lines above it, discards five and says so explicitly. The
+fifth is the one whose discarding cost the record nothing and is the more interesting of
+the two facts, so dropping it from the count was the wrong direction to round in.)*
 
 ## R8 — the system under test was modified for the D2 closure run
 
@@ -672,9 +709,16 @@ sessions**, where §9.7 measured 1.37× across configurations within one session
 package's rule that `N_window` must be measured *per deployment* is not strong enough —
 it must be measured *per run*, and any quoted capacity needs its session attached, not
 just its configuration. The Experiment-C conclusions are unaffected in direction: every
-one of them compares a measured budget against a computed one **within** a single session,
-and a host that makes the attacker faster only widens the gap between the measured budget
-and the 6914 the closed form predicts.
+one of them compares a measured budget against a computed one **within** a single session
+— and that "within a single session" is doing all the work, because the closed form has to
+be recomputed per session too. On the cold host `T_rtt` falls to 0.0075 s, so the closed
+form there predicts `floor(90/0.0075)` = **12000** against a measured 4327.5: the gap
+**widens**, 3.60× → 2.77×. *(This sentence used to say a faster host "only widens the gap
+between the measured budget and **the 6914** the closed form predicts". Against that fixed
+constant it is the opposite of true and the table four paragraphs above says so: 1918 vs
+6914 is a gap of 4996, while 4327.5 vs 6914 is 2586.5 — the faster host **halves** it.
+6914 is session 1's closed form and does not travel to session 3; the comparison only
+means anything recomputed.)*
 
 **Why R8 stayed open at that point.** Two things it asks for were still missing. (1) The
 `local_sink` STEP B cells and the `public_smtp` cells were **not** re-run on the new
@@ -693,10 +737,14 @@ reproduced by `analysis/r8_operating_points.py` from the committed files.
 
 **Gap (1) is closed:** all three `local_sink` STEP B cells were re-run, 50 trials each,
 `errs = 0` throughout, every cell completing on its first attempt.
-**Gap (2) is closed going forward:** every row of both files carries ten `host_*` columns
-sampled outside the timed window. Earlier runs are back-filled with `unrecorded`, because
-their machine state is genuinely not in the record and inventing it would be worse than
-admitting it.
+**Gap (2) is closed going forward:** every row of both files carries the ten `host_*`
+columns sampled outside the timed window — `r8_second_point_attack.csv` carries an
+eleventh, `host_samples`, the number of samples the ten were summarised from. Earlier
+**Experiment-C-family** runs are back-filled with `unrecorded`, because their machine state
+is genuinely not in the record and inventing it would be worse than admitting it. The
+Phase-3/4, Exp-A and Exp-B files (`attack_results.csv`, `b_sweep.csv`, `local_relay.csv`,
+`comparison*.csv`) have **no `host_*` columns at all** rather than `unrecorded` values —
+the same absence, recorded differently, and not retro-fitted for the same reason S2 gives.
 
 **STEP A — a third operating point, and it is a third distinct value.**
 
@@ -727,16 +775,52 @@ at ω = 24 the observed interval admits budgets 63–200000 and at ω = 140 it a
 
 **It is not rescued, and the pre-registration forbade rescuing it.**
 
-| candidate N | source | P | inside the CI? |
-|---|---|---|---|
-| 2479 | STEP A median — **the registered value** | 0.767453 | **no** |
-| 2511 | this cell's own in-cell capacity | 0.771791 | **no** |
-| 2599 | the largest STEP A window | 0.783307 | **no** |
-| 2004 | the smallest STEP A window | 0.692466 | yes — *and choosing it after seeing the result is precisely the move the registration ruled out, so it is recorded and not used* |
+Inverting the observed interval [0.501408, 0.758614] through
+`P = 1 − (1 − 1/1700)^N` gives the budgets consistent with it: **1183 – 2415**
+issuances. Every capacity this cell's own configuration (ARBITRARY L=6) produced is
+listed below — all five STEP A windows, not a selection of them, plus the in-cell
+figure — with the exact binomial probability of the observed 32/50 under each.
 
-Inverting the observed interval, the budgets consistent with it are **1183 – 2415**. Every
-capacity this session measured lies **above** that band. Exact binomial
-Pr(X ≤ 32 | n = 50, p = 0.767453) = **0.0287**.
+| candidate N | source | P | inside the CI? | Pr(X ≤ 32 \| n = 50) |
+|---|---|---|---|---|
+| 2479 | STEP A median — **the registered value** | 0.767453 | **no — above** | 0.0287 |
+| 2511 | this cell's own in-cell capacity | 0.771791 | **no — above** | 0.0240 |
+| 2582 | 4th STEP A window | 0.781128 | **no — above** | 0.0160 |
+| 2599 | the largest STEP A window | 0.783307 | **no — above** | 0.0144 |
+| 2004 | the smallest STEP A window | 0.692466 | yes — see below | 0.2541 |
+| 2306 | the second-smallest STEP A window | 0.742535 | yes — see below | 0.0707 |
+
+**Four of the six lie above the band: 2479, 2511, 2582 and 2599.** Those are the
+registered value, the cell's own in-cell capacity, and the two largest of its five
+capacity windows. Under every one of them the observed 32/50 is a tail event
+(Pr ≤ 0.0287), and the registered value is rejected at 0.0287.
+
+**Two lie inside it, and they are named here rather than left out: 2004 and 2306**, the
+two smallest of the five STEP A windows. They are *arithmetically* compatible with the
+observation — at N = 2004 the outcome is an ordinary draw (0.2541). **They do not rescue
+the model, and the pre-registration forbade using them to try.** The registered budget
+for this cell is the STEP A **median**, fixed at `32a2f37` before any attack trial
+existed; picking a different window out of the same five *after* seeing that the median
+failed is exactly the post-hoc selection the registration ruled out. They are recorded
+because they exist, and they are not used.
+
+The same is true one level up: of the 15 STEP A windows this session measured across all
+three configurations, 6 fall inside the band and 9 above it. That number bounds nothing
+about this cell — the other two configurations are different cells at different ω — and
+it is stated only so that no reader has to take "the capacities are above the band" on
+trust.
+
+> **Correction — this passage previously overstated the case.** It read: *"Every capacity
+> this session measured lies **above** that band."* That was false against the table
+> printed directly beneath it, which already marked 2004 (P = 0.692466) as inside the
+> interval, and it was false a second time for 2306, a STEP A window the table did not
+> list at all. The verdict does not change — the registered N = 2479 is outside the band
+> and MISMATCH either way — but the sentence claimed the rejection was airtight against
+> every measurement when two of this cell's own six candidate budgets are not excluded by
+> the data. **This is the second false statement this package's own honesty documents have
+> had to correct** (the first was the fig-4 "not regenerated" statement in D2 and §8.6).
+> Both were universal claims written in a hurry over tables that already said otherwise;
+> both were caught by re-reading the prose against the table beside it.
 
 ### R8 verdict: **CLOSED as to the instrument and the host record; the model claim it was protecting is FALSIFIED. R8 stays OPEN.**
 

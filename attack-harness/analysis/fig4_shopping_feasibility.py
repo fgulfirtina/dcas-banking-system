@@ -49,52 +49,30 @@ public-relay measurement (deviations.md D2): the latency is injected server-side
 same javaMailSender.send() call site, so the mechanism is real and the SOURCE of the
 latency is simulated.
 
-THE FIGURE NOW SAYS THAT IN WORDS.  The right-hand reference line used to be labelled
-"public SMTP rate", on the reasoning -- written here, in this docstring -- that it marks
-the rate and not the provider.  A reviewer does not read docstrings (final review round,
-item 5a).  Read off the panel alone, that label invited the sentence "they measured
-0.80 / 0.20 / 0.02 on Gmail", which is false.  The line is now DASHED, labelled
-"simulated public SMTP rate (2.24 s/round) -- injected delay, not a public relay (D2)",
-and its three markers are drawn HOLLOW against the filled loopback markers, with the
-fill/hollow distinction keyed in its own legend under the panel.
+WHAT IS ON THE PANEL, AND NOTHING ELSE.  A previous round answered every reviewer
+objection by ADDING ink to this panel: four separate text blocks, a leader line, dagger
+marks with a two-line key, and two legends.  The panel had become the caption.  Every
+one of those sentences is true and every one of them now lives in the CAPTION, where a
+sentence belongs; what is left on the panel is only what has to be SEEN to read it:
 
-EACH POINT SITS AT ITS OWN CELL'S ROUND TIME (final review round, item 5b).  Previously
-all three loopback markers shared one x -- the STEP A median 0.046964 s -- even though
-the three cells are three DIFFERENT configurations (omega=24 PREFIX_SUFFIX L=6,
-omega=140 CONTIGUOUS L=8, omega=1700 ARBITRARY L=6) and sec. 9.7 measured the capacity
-moving 1.37x across exactly that axis.  Now x = 90 / N_issuances_median_unsuccessful,
-the cell's own measured capacity, wherever the cell has one.  Cells that won 50/50 have
-no unsuccessful trial and therefore no in-cell capacity: they fall back to the STEP A
-median and are flagged with a dagger on the figure, not left to be assumed.
+    3 model curves + 9 measured points with their 95 % Wilson intervals
+  + 2 measured-round-time reference lines + 1 legend, outside the panel
+  + 1 one-word label on the single rejected point.
 
-HOW FAR EACH POINT IS FROM ITS CURVE, stated rather than hidden (the script prints all
-six every run; the curves are NOT fitted to the points):
+ENCODING, one variable per channel.  COLOUR = |Omega| (the curve the point belongs to).
+MARKER SHAPE = the session that produced it: circle = loopback session 1, square =
+loopback session 2 (deviations.md R8), triangle = the SIMULATED public rate, i.e. the
+calibrated substitute of deviations.md D2, whose 2.24 s comes from a Thread.sleep
+injected server-side and NOT from a public relay.  Because shape now carries the
+session, fill is free to carry the one thing a reader must not miss: the ONE point whose
+model value falls outside its own observed interval is drawn HOLLOW and labelled
+"rejected" -- loopback session 2, |Omega| = 1700, model 0.772 against observed 0.640.
+That is the package's only falsification against a MEASURED budget.
 
-  loopback  |O|=24 +0.000000 (x:STEPA)  |O|=140 +0.000001 (x:STEPA)  |O|=1700 -0.026346
-  pub. rate |O|=24 -0.025345            |O|=140 **-0.054655**        |O|=1700 -0.003836
-
-All six model values fall inside the observed 95 % Wilson intervals.  Putting each point
-at its own x REMOVED the one offset that used to point the wrong way:
-
-* the loopback |Omega| = 1700 point used to sit +0.084 ABOVE its curve, because it was
-  drawn at the STEP-A x of 0.046964 s (N = 1918, a PREFIX_SUFFIX L=6 measurement) while
-  the cell itself measured 2623 issuances in-cell.  At its own x, 90/2623 = 0.034312 s,
-  the model gives 0.786346 against 0.760000 observed: the point now sits 0.026 BELOW its
-  curve.  Nothing about the data changed; the marker was in the wrong place.
-* the public-rate points sit at 90/41 = 2.195122 s, their own in-cell capacity.  The
-  model values there (0.825345 / 0.254655 / 0.023836) are then EXACTLY the pre-registered
-  predictions of predictions_injected_delay.csv, which were computed from the same
-  measured N = 41 -- so the curve the figure draws through them is the registered model,
-  not a re-fit.
-* the public-rate |Omega| = 140 point is now the largest residual, 0.200 against 0.249.
-  Its interval [0.112, 0.330] covers the model comfortably; at n = 50 one trial is 0.02,
-  so 10/50 and 12/50 are neighbours.
-
-Every remaining offset is NEGATIVE, i.e. in the direction sec. 9 and deviations.md S4
-predict: the oracle read leg makes every measured budget an UPPER bound on a real A2
-attacker's, so observed win rates should if anything fall below the curve.  Loopback
-|Omega| = 24 and |Omega| = 140 both measured 50/50 and share the STEP A x, so their
-markers still COINCIDE exactly at (0.046964, 1.000) -- five markers are visible, not six.
+Points whose x is borrowed from the STEP A windows (the cells that won 50/50 measured no
+capacity of their own -- deviations.md S5) are no longer flagged on the panel; the
+caption says which they are.  The x lower limit is 0.01 s so the two loopback sessions
+have room to separate instead of piling against the axis.
 
 Encoding: |Omega| is ordinal here, so a single grey-blue hue ramp, darkest = as-shipped.
 COLOR_POLICY is not used -- that palette means segment policy elsewhere in the set.
@@ -201,10 +179,10 @@ def _r8_second_point():
 R8 = _r8_second_point()
 
 #           label          fallback x            cells    real latency?  marker
-POINTS = [("loopback", T_LOOPBACK, A_LOCAL, True, "o"),
-          ("public rate", T_PUBRATE, A_INJ, False, "o")]
+POINTS = [("loopback, session 1", T_LOOPBACK, A_LOCAL, "o"),
+          ("simulated public rate", T_PUBRATE, A_INJ, "^")]
 if R8:
-    POINTS.append(("loopback s2", R8[1], R8[0], True, "s"))
+    POINTS.append(("loopback, session 2", R8[1], R8[0], "s"))
 
 #          |Omega|  tone       legend label
 DESIGNS = [(24,   "#12395F", "|Ω| = 24"),
@@ -219,7 +197,7 @@ for om, _tone, _lab in DESIGNS:
         t, want = float(r["t_delivery_s"]), float(r["P_shopping"])
         assert abs(p_success(om, t) - want) < 1e-4, (om, t, p_success(om, t), want)
 
-X0, X1 = 0.02, 10.0
+X0, X1 = 0.01, 10.0
 
 
 def curve(omega):
@@ -239,93 +217,64 @@ def curve(omega):
     return np.array(xs), np.array(ys)
 
 fig, ax = plt.subplots(figsize=(fs.mm2in(88), fs.mm2in(66)), layout="constrained")
-# Bottom rect leaves room for TWO legends (|Omega|, then the marker key) plus the dagger
-# footnote; top rect leaves room for the two reference-line labels and the annotation.
-fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01, rect=(0, 0.17, 1, 0.95))
+# Bottom rect leaves room for ONE legend, outside the panel.  Top rect leaves room for the
+# two short reference-line labels.  It used to reserve space for two legends, a dagger
+# footnote and a four-line annotation; all of that is caption text now.
+fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01, rect=(0, 0.14, 1, 0.96))
 
-# The two MEASURED round times, one per environment.
-#
-# The right-hand line is drawn DASHED and says "simulated" in words.  It used to read
-# "public SMTP rate", and the reasoning for that -- it marks the rate, not the provider --
-# lived in this docstring.  A reviewer does not read docstrings (final review round,
-# item 5a): read off the figure alone, "public SMTP rate" invites the sentence "they
-# measured 0.80/0.20/0.02 on Gmail", which is false.  Those points come from the loopback
-# sink with a 2131 ms Thread.sleep injected server-side (deviations.md D2).
+# The two MEASURED round times, one per environment.  Two words each: the qualification
+# ("injected delay, not a public relay") is a caption sentence, not a panel sentence.
+# The right-hand line stays DASHED, which is the panel's own mark that its latency is
+# simulated; the legend entry says so in words.
 for t_ref, label, ha, xtext, dashed in [
-        (T_LOOPBACK, "loopback\n(real latency)", "left", T_LOOPBACK * 1.15, False),
-        (T_PUBRATE, f"simulated public SMTP rate\n({T_PUBRATE:.2f} s/round) — injected\n"
-                    "delay, not a public relay (D2)", "right", T_PUBRATE * 0.88, True)]:
+        (T_LOOPBACK, "loopback", "left", T_LOOPBACK * 1.15, False),
+        (T_PUBRATE, "simulated public rate", "right", T_PUBRATE * 0.88, True)]:
     ax.plot([t_ref] * 2, [0, 1.0], color="#BBBBBB", lw=0.7, zorder=1,
             linestyle=(0, (2.5, 2.0)) if dashed else "-")
-    ax.text(xtext, 1.02, label, fontsize=6.0, color=fs.MUTED, ha=ha, va="bottom",
-            zorder=6, linespacing=1.35)
+    ax.text(xtext, 1.02, label, fontsize=6.4, color=fs.MUTED, ha=ha, va="bottom",
+            zorder=6)
 
 for om, tone, label in DESIGNS:
     cx, cy = curve(om)
     ax.plot(cx, cy, color=tone, lw=1.6, solid_joinstyle="round", zorder=3, label=label)
 
 # Measured points last, so a marker is never buried under a curve; error bars BEHIND them.
-# FILLED  = the delivery latency that paced this point was real (loopback sink).
-# HOLLOW  = the delivery latency was INJECTED (Thread.sleep), i.e. simulated (D2).
-# Each point sits at ITS OWN cell's measured round time -- see cell_x().
-BORROWED = []
-OUTSIDE = []
-for _env, t_fallback, cells, real_latency, mk in POINTS:
+# COLOUR = |Omega|.  SHAPE = session.  FILL = whether the model value falls inside this
+# point's own observed interval: the ONE hollow marker is the ONE rejection, and it is the
+# only thing on the panel that carries a word.
+REJECTED = []
+for _env, t_fallback, cells, mk in POINTS:
     for om, tone, _lab in DESIGNS:
         r = cells.get(om)
         if r is None:
             continue
         obs, lo, hi = float(r["P_observed"]), float(r["ci_low"]), float(r["ci_high"])
-        x, own_x = cell_x(r, t_fallback)
-        if not (lo - 1e-9 <= p_success(om, x) <= hi + 1e-9):
-            OUTSIDE.append((x, obs, om, p_success(om, x), _env))
+        x, _own_x = cell_x(r, t_fallback)
+        inside = lo - 1e-9 <= p_success(om, x) <= hi + 1e-9
         ax.errorbar([x], [obs], yerr=[[obs - lo], [hi - obs]], fmt="none",
                     ecolor=tone, elinewidth=0.8, capsize=2, capthick=0.8, zorder=4)
-        ax.scatter([x], [obs], s=26 if mk == "o" else 24, marker=mk,
-                   facecolor=tone if real_latency else "white",
-                   edgecolor="white" if real_latency else tone,
-                   linewidth=0.7 if real_latency else 1.0, zorder=5)
-        if not own_x:
-            BORROWED.append((x, obs, om))
+        ax.scatter([x], [obs], s=26, marker=mk,
+                   facecolor=tone if inside else "white",
+                   edgecolor="white" if inside else tone,
+                   linewidth=0.7 if inside else 1.1, zorder=5)
+        if not inside:
+            REJECTED.append((x, obs))
 
-# Points whose x is BORROWED from the STEP A windows rather than measured in their own
-# cell get a dagger, keyed under the legend.  At loopback these are the omega = 24 and
-# 140 cells: both went 50/50, so no trial ran a full window and the cell has no capacity
-# of its own to report (deviations.md S5).  A dagger rather than a sentence in the panel:
-# the two points coincide at (0.047, 1.000) and any in-panel text there lands on a curve.
-# One dagger per distinct marker position: cells that coincide (omega = 24 and 140 both
-# at 50/50) would otherwise stack daggers on top of each other.
-for bx, by in sorted({(round(x, 6), round(o, 6)) for x, o, _om in BORROWED}):
-    ax.annotate("†", xy=(bx, by), xytext=(6.0, -13.0), textcoords="offset points",
-                fontsize=7.0, color=fs.MUTED, ha="left", va="center", zorder=6)
-
-# A point whose MODEL VALUE falls outside its observed interval is a falsification, and
-# the figure names it.  Leaving the reader to notice a marker sitting under a curve is
-# exactly the "the reader cannot build the sentence" failure the review round is about --
-# and this is the one point in the package where the model is rejected against a budget
-# that was MEASURED rather than computed.
-for x, obs, om, mod, env in OUTSIDE:
-    ax.annotate(f"|Ω| = {om}, {env}: model {mod:.3f} vs\n"
-                f"observed {obs:.3f} — outside the interval,\n"
-                f"the registered model is REJECTED here",
-                xy=(x, obs), xytext=(x * 1.9, 0.30),
-                textcoords="data", fontsize=5.8, color=fs.INK, style="italic",
-                ha="left", va="center", linespacing=1.35, zorder=7,
-                arrowprops=dict(arrowstyle="-", lw=0.6, color="#888888",
-                                shrinkA=2, shrinkB=6))
-
-ax.text(0.0215, 1.51, "N must be measured per RUN, not per deployment\n"
-                      "(R8: 2.26× across sessions); the closed-form\n"
-                      "estimate overpredicts by 3.6× when delivery\n"
-                      "does not dominate",
-        fontsize=6.0, color=fs.MUTED, style="italic", ha="left", va="center",
-        linespacing=1.35, zorder=6)
+# One word.  The reader needs to know that the hollow marker is a rejection and not a
+# fourth encoding; everything else about it -- which session, which |Omega|, the model
+# value, the interval, what it falsifies -- is in the caption and in deviations.md R8.
+for x, obs in REJECTED:
+    ax.annotate("rejected", xy=(x, obs), xytext=(7.0, -7.0), textcoords="offset points",
+                fontsize=6.4, color=fs.INK, style="italic", ha="left", va="center",
+                zorder=7)
 
 ax.set_xscale("log")
 ax.set_xlabel("Per-issuance round time $T_{round}$ (s)")
-ax.set_ylabel("P(shopping success within one\n90 s TOTP window)", fontsize=6.8,
+ax.set_ylabel("P(shopping success within one" + chr(10) + "90 s TOTP window)", fontsize=6.8,
               linespacing=1.4)
-ax.set_xlim(X0, X1); ax.set_ylim(0, 1.62)
+# Headroom is now only what the two reference labels need: the annotation that used to
+# live above y = 1.1 is gone, so the panel is not stretched to hold text any more.
+ax.set_xlim(X0, X1); ax.set_ylim(0, 1.12)
 ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
 fs.finish_axes(ax, ygrid=True)
 # No log minor ticks.  They are not data: on a log axis they fall at 2..9 within each
@@ -333,59 +282,50 @@ fs.finish_axes(ax, ygrid=True)
 # density that does not exist.  Both measured round times carry their own reference line.
 ax.tick_params(axis="x", which="minor", length=0)
 
-# The marker legend is separate from the |Omega| legend because it keys a different
-# variable: |Omega| is what the curve is, filled-vs-hollow is where the latency came from.
+# ONE legend, outside the panel, keying both channels: the first row is COLOUR (|Omega|),
+# the second is SHAPE (session).  Two legends keyed two variables and made the reader
+# check twice; one legend with two rows says the same thing once.
 from matplotlib.lines import Line2D
-MARKS = [Line2D([0], [0], lw=0, marker="o", markersize=4.4, markerfacecolor="#555555",
-                markeredgecolor="white", markeredgewidth=0.7,
-                label="loopback, session 1" if R8 else "measured, real latency"),
-         Line2D([0], [0], lw=0, marker="o", markersize=4.4, markerfacecolor="white",
-                markeredgecolor="#555555", markeredgewidth=1.0,
-                label="measured, SIMULATED latency (D2)")]
-if R8:
-    MARKS.insert(1, Line2D([0], [0], lw=0, marker="s", markersize=4.2,
-                           markerfacecolor="#555555", markeredgecolor="white",
-                           markeredgewidth=0.7, label="loopback, session 2 (R8)"))
-leg1 = ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=3, frameon=False,
-                 fontsize=7.0, handlelength=1.9, handletextpad=0.55, columnspacing=1.8,
-                 borderpad=0.0)
-ax.add_artist(leg1)
-ax.legend(handles=MARKS, loc="upper center", bbox_to_anchor=(0.5, -0.38), ncol=2,
-          frameon=False, fontsize=6.2, handlelength=1.0, handletextpad=0.45,
-          columnspacing=2.0, borderpad=0.0)
-if BORROWED:
-    # fig.text, NOT ax.text: a wide string in axes coordinates is counted by the
-    # constrained layout engine as axes decoration and squeezes the panel to fit it.
-    fig.text(0.5, 0.035, "†  x borrowed from the STEP A windows: this cell won 50/50, so no\n"
-                         "trial ran a full window and it measured no capacity of its own",
-             fontsize=5.8, color=fs.MUTED, style="italic", ha="center", va="bottom",
-             linespacing=1.35)
+HANDLES = [Line2D([0], [0], color=tone, lw=1.6, label=lab) for _om, tone, lab in DESIGNS]
+# ncol = 2 with the handles in this order puts the three COLOUR entries in column one and
+# the three SHAPE entries in column two: matplotlib fills a legend column-major, so the
+# two channels stay separated instead of interleaving.
+HANDLES += [Line2D([0], [0], lw=0, marker=mk, markersize=4.4,
+                   markerfacecolor="#555555", markeredgecolor="white",
+                   markeredgewidth=0.7, label=env)
+            for env, _t, _c, mk in sorted(POINTS, key=lambda q: q[0])]
+ax.legend(handles=HANDLES, loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2,
+          frameon=False, fontsize=6.6, handlelength=1.7, handletextpad=0.5,
+          columnspacing=3.0, borderpad=0.0, labelspacing=0.55)
 
 fig.savefig(os.path.join(FIG, "fig4_shopping_feasibility.pdf"))
 fig.savefig(os.path.join(FIG, "fig4_shopping_feasibility.png"), dpi=600)
 
-print("=== FIG 4 — P = 1 - (1 - 1/|O|)^floor(90/T_round), measured T_round on x ===")
+print("=== FIG 4 - P = 1 - (1 - 1/|O|)^floor(90/T_round), measured T_round on x ===")
 print(f"  T_round measured: loopback {T_LOOPBACK} s (N={math.floor(T_WINDOW/T_LOOPBACK)}, "
-      f"{len(W_LOCAL)} windows) | public SMTP rate {T_PUBRATE} s "
+      f"{len(W_LOCAL)} windows) | simulated public rate {T_PUBRATE} s "
       f"(N={math.floor(T_WINDOW/T_PUBRATE)}, {len(W_INJ)} windows)")
 print("  point-on-curve check (model value vs observed 95 % Wilson interval).")
 print("  x is each cell's OWN measured round time (90/N_unsuccessful) where the cell has")
 print("  one; 'x:STEPA' marks a point whose x is borrowed from the STEP A windows.")
 worst = 0.0
-for env, t_fallback, cells, real_latency, _mk in POINTS:
+npts = 0
+for env, t_fallback, cells, _mk in POINTS:
     for om, _tone, _lab in DESIGNS:
         r = cells.get(om)
         if r is None:
             continue
+        npts += 1
         obs, lo, hi = float(r["P_observed"]), float(r["ci_low"]), float(r["ci_high"])
         x, own_x = cell_x(r, t_fallback)
         mod = p_success(om, x)
         inside = lo - 1e-9 <= mod <= hi + 1e-9
         worst = max(worst, abs(obs - mod))
-        print(f"    {env:<12} {'real' if real_latency else 'SIMULATED':<10} "
-              f"x={x:<10.6f} {'x:cell ' if own_x else 'x:STEPA'} |O|={om:<5} "
-              f"model={mod:.6f}  observed={obs:.6f} [{lo:.6f},{hi:.6f}]  "
+        print(f"    {env:<22} x={x:<10.6f} {'x:cell ' if own_x else 'x:STEPA'} "
+              f"|O|={om:<5} model={mod:.6f}  observed={obs:.6f} [{lo:.6f},{hi:.6f}]  "
               f"delta={obs-mod:+.6f}  "
-              f"{'model INSIDE CI' if inside else 'model OUTSIDE CI  <-- REPORT'}")
+              f"{'model INSIDE CI' if inside else 'model OUTSIDE CI -> drawn hollow, labelled rejected'}")
 print(f"  largest |observed - model| = {worst:.6f}")
+print(f"  panel inventory: 3 curves, {npts} points (+CIs), 2 reference lines, "
+      f"1 legend (outside), {len(REJECTED)} one-word label(s), 0 free text blocks")
 print("saved: fig4_shopping_feasibility.{pdf,png}")

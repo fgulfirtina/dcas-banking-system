@@ -10,6 +10,33 @@
 
 ---
 
+## How each of these models died — read this before quoting a count of them
+
+Four pre-registered models in this package did not survive. **They did not fail in the
+same way, and reporting them as one list of four overstates the second one.** Three were
+contradicted by an observation. One was found by reading the code, while every cell that
+bore on it was scoring MATCH.
+
+| # | registered model | how it failed | effect of the correction |
+|---|---|---|---|
+| 1 | M2 collector `P(K ≤ r)` (§1–§5) | **refuted by observation**: r = 2/3/5 followed `P(K ≤ r−1)` | 3 MISMATCH → MATCH; **the only correction with out-of-sample validation** (r = 4, 7) |
+| 2 | A2 budget `N = T_window / T_delivery` = 15000 (§8) | **found by code inspection, not by an observation.** All three Experiment-B cells had come back **MATCH** against their registered values. The error — that a sample also costs an HTTP round-trip, which binds once delivery is the faster leg — was found by reading the runner and the model, not by a disagreement in the data | it **turned ω = 1700 from MATCH into MISMATCH** (§8.5). The correction *created* the disagreement; it did not resolve one |
+| 3 | A2 budget `N = max(T_delivery, T_rtt)` = 6914 (§9) | **refuted by observation**: capacity measured at 1918, and 38/50 observed against a registered 0.982893 | pre-registered P rejected at p ≈ 4 × 10⁻¹¹ (§9.6) |
+| 4 | measured-budget model at N = 2479 (`deviations.md` R8, second operating point) | **refuted by observation**: 32/50 = 0.640 against a registered 0.767453 | MISMATCH; no replacement model is offered and the positive half of the claim is withdrawn |
+
+**Why the distinction is load-bearing.** A model refuted by an observation has been
+*tested*. A model retired after a code review has been *re-derived*, and the data that
+bore on it was, at the time, agreeing with it. Model 2 is in the second category, and
+§8.5 already says the cell in question **could not adjudicate the model at all** — the
+Experiment-B runner never enforced a rate, so it measured "does an attacker with 15000
+samples win" (yes, trivially) rather than how many samples the attacker gets. Merging
+model 2 with models 1, 3 and 4 under one count of "four failed predictions" reads as four
+independent empirical defeats. It is three, plus one self-audit — and the self-audit is a
+point in the package's favour as *practice* while being the weakest of the four as
+*evidence*.
+
+---
+
 # Post-hoc model correction — M2 (TSW rotation) collector
 
 **This correction was made AFTER observing Phase-3 data (post-hoc).** It is
@@ -172,7 +199,7 @@ statement anywhere that the parameter had changed.
 | `T_rtt = 0.0137 s` | `floor(90/(2·0.0137)) = 3284` | `analysis/make_predictions.py` (constant + header), and therefore every `^3284` formula string in `preregistration/predictions.csv` (12 rows) | "MEASURED p50 fast HTTP round-trip; **GET /login**, N=100", Phase 3, 2026-07-31 |
 | `T_rtt = 0.0130164 s` | `floor(90/(2·0.0130164)) = 3457` | `analysis/make_predictions_bsweep.py` (constant), `preregistration/predictions_bsweep.csv` (`T_rtt_s` column, all 6 rows; `N_A3` column, UNLIMITED row), `attack-harness/analysis/exp_a_bsweep.py` (`--n_a3` default) | "MEASURED single HTTP round-trip, **GET /api/account/balance**, N=100, taken just before this file was committed", 2026-08-11 |
 
-A docstring in `attack-harness/analysis/fig7_defenses.py` also quoted `^3284`; it now
+A docstring in `attack-harness/analysis/fig6_defenses.py` also quoted `^3284`; it now
 quotes both and says which is which. `results/coverage.csv` refers to `N_A3`
 symbolically and needs no change.
 
@@ -225,10 +252,27 @@ cells where the M1 budget does not cap the attacker first.
 
 Checked against every scored cell in the package:
 
-- `results/tableA1_calibration.csv` — 21 cells. Predictions come from `1/|Ω|` (5 cells),
+- `results/tableA1_calibration.csv` — 21 cells (**19 of the 178 pre-registered Phase-3
+  cells — 18 RUN + 1 PARTIAL — plus the 2 Phase-4 out-of-sample cells r = 4, 7, which are
+  registered in `predictions_phase4.csv` and are not among the 178**; "21 of the 178 were
+  run" would be wrong by two). Predictions come from `1/|Ω|` (5 cells),
   the budget-capped form `1−(1−1/24)^3` (1 cell), Monte-Carlo `P(K≤r−1)` / `E[K]`
-  (9 cells), controls and exact counts (6 cells). **Zero cells use an `N_A3`-derived
-  prediction.**
+  (9 cells), controls and exact counts (5 cells), and **one cell whose registered
+  prediction *is* `N_A3`-derived**: `shopping_m1p` (`Shopping_new_txn` / A3 /
+  PREFIX_SUFFIX L=6 / ω = 24 / M1P_IDEMPOTENT), predicted **1.0** with the recorded
+  formula `1−(1−1/24)^3284`, observed 1.0 at N = 300, MATCH — `comparison.csv` names its
+  source as that row of `predictions.csv`.
+
+  > **Corrected.** This line read **"Zero cells use an `N_A3`-derived prediction."** That
+  > is false: the `shopping_m1p` cell above is scored against a `^3284` prediction, and
+  > §7.3 on the page before already says `N_A3` enters 12 rows of `predictions.csv`, one
+  > of which is exactly this cell. The error was in the taxonomy, not the arithmetic —
+  > the cell had been swept into "controls and exact counts". **The conclusion of §7.4
+  > survives unchanged and is now checkable rather than asserted:** at ω = 24,
+  > `1−(1−1/24)^3284` and `1−(1−1/24)^3457` are **both exactly 1.0 in float64**, so this
+  > one cell's verdict is invariant to which `T_rtt` is used, and 0 of 21 calibration
+  > verdicts still change. The right sentence is *"exactly one cell uses an
+  > `N_A3`-derived prediction and it is saturated"*, not *"zero do"*.
 - `results/table2_calibration.csv`, `results/comparison.csv`,
   `results/comparison_phase4.csv` — same set of cells; no `N_A3`-derived prediction is
   scored anywhere.
@@ -240,11 +284,11 @@ Checked against every scored cell in the package:
   P = 1−(1−p)^N_A3 derived"*. It is **derived, not scored**: what was measured is
   `p_per_sample` (0.0006 vs 1/1700 = 0.000588, MATCH), and that measurement contains no
   `N_A3`.
-- `figures/fig7_defenses.png` draws the A3/NONE point at ω = 24, which is 1.0 under
+- `figures/fig6_defenses.png` draws the A3/NONE point at ω = 24, which is 1.0 under
   both. Figure unchanged (verified: byte-identical PNG after re-run).
 
-So: 0 of 21 calibration verdicts, 0 of 6 B-sweep verdicts and 0 of 3 local-relay
-verdicts change. The single moving number, 0.85519 → 0.86921, appears in no scored
+So: 0 of 21 calibration verdicts (the 19 run cells of the 178, plus r = 4 and r = 7),
+0 of 6 B-sweep verdicts and 0 of 3 local-relay verdicts change. The single moving number, 0.85519 → 0.86921, appears in no scored
 comparison and in no figure.
 
 ---
@@ -639,7 +683,10 @@ So the correct sentence, and the one the manuscript must use, is:
 "conservative" in exactly one place in its own prose — §6 of this file, describing an
 arithmetic slip that understated *our own* CI margin. That is not the attacker-credit
 sense, but the word was replaced anyway ("self-penalising"), so the package's prose no
-longer contains it at all. It does still appear in `reviewer_report.md` and
+longer **uses** it. *(It is still **mentioned**, once, in §10.1's own table above, where
+the whole point is to name the word and refuse it. The previous wording — "the package's
+prose no longer contains it at all" — is contradicted by a `grep -i conservativ` that hits
+this very section, so the claim is narrowed from "contains" to "uses".)* It does still appear in `reviewer_report.md` and
 `reviewer_report_round2.md`. **Those are deliberately not edited.** A reviewer report is a
 record of what a reader said at a point in time; rewriting one to agree with a later
 conclusion would be the same category of error as the false fig-4 statement this round had
@@ -661,7 +708,7 @@ the observation and the number.
 
 | quantity | where | note |
 |---|---|---|
-| 21 Phase-3 win rates / match rates, with Wilson CIs | `attack_results.csv` | includes `obs_to_first_live_auth` (3.44 / 11.963 / 9.163) |
+| 21 Phase-3 cells: **16 rates with Wilson CIs**, **3 means with normal CIs**, **2 exact counts** | `attack_results.csv` | the three means are `obs_to_first_live_auth` (3.44 / 11.963 / 9.163), whose intervals are normal and not Wilson; the two exact counts are `issuances_before_429` (n = 1) and `distinct_rules_from_resend` (n = 11), whose "interval" is the value itself. *(This row previously read "21 … win rates / match rates, with Wilson CIs", which is 5 rows too many; `README.md` and `EVIDENCE_INDEX.md` both state the split correctly.)* |
 | B-sweep win rates, B ∈ {1,2,3,5,10,UNLIMITED}, n = 10 000 per cell | `b_sweep.csv` | the package's largest samples |
 | Experiment-B win rates, ω = 24/140/1700 | `local_relay.csv` | but see §8.5 — the cell could not adjudicate the model |
 | Experiment-C win rates, ω = 24/140/1700, n = 50 | `rate_enforced_attack.csv` | ω = 1700: **0.760**, the falsifying cell |
@@ -680,8 +727,8 @@ package computed; none is a count of anything.
 | `N_A3 = floor(90/(2·T_rtt)) = 3457` | `predictions_bsweep.csv`, §7 | derived from a measured `T_rtt` whose **raw artefact was never committed** (§7.2) |
 | `N_window = 15000` and `N_window = 6914` | §8, `predictions_localrelay.csv`, `predictions_rate_enforced.csv` | both superseded; 6914 is **falsified** at ω = 1700, p ≈ 4 × 10⁻¹¹ (§9.6) |
 | the three curves of `fig4` | `fig4_shopping_feasibility.py` | model; only the six drawn points are measured |
-| all three curves of `fig6` | `fig6_rotation_viability.py` | **all model.** Only PREFIX_SUFFIX L=6 has any measurement behind it, and the other two policies were never run at all |
-| 4 of the 6 points in `fig7` | `fig7_defenses.py` | the caption says `filled = measured, open = derived`; the A3 point rests on `N_A3` above |
+| all three curves of `fig5` | `fig5_rotation_viability.py` | **all model as drawn**, and only the PREFIX_SUFFIX L=6 curve has observations *of the drawn quantity* — the six `P(recover before rotation)` points now on the panel. **Corrected:** this cell used to add "and the other two policies were never run at all", which is false. CONTIGUOUS L=10 and ARBITRARY L=10 **were** run, as `collector_M2_OFF` cells: observed E[k] = 11.963 (n = 300, CI [11.190, 12.736], MATCH vs 12.582) and 9.163 (n = 300, CI [8.770, 9.556], MATCH vs 8.9432) — `comparison_phase4.csv`, and `deviations.md` S6 says so in as many words. What was never run at those two policies is the **rotation** quantity `P(K ≤ r−1)` at any r; their E[K] anchor is measured, and the script asserts its own E[K] against `design_space.csv` for exactly those two configurations |
+| 4 of the 6 points in `fig6` | `fig6_defenses.py` | the caption says `filled = measured, open = derived`; the A3 point rests on `N_A3` above |
 | \|Ω\|, support size, dead characters, H(m) | `design_space.csv` | *neither* — exact arithmetic over the running implementation, emitted by the app at startup. Not a measurement of attacker behaviour and not a model of it |
 
 ## 10.3 The one number most often quoted, and what it actually is
