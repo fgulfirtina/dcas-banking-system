@@ -30,7 +30,10 @@ def omega(policy, L, m):
     return int(r[0]["omega"])
 
 # --- the three configurations -------------------------------------------------
-# Eq. 12's 140 is the manuscript's own figure; design_space.csv shows the only cell
+# The 140 is the original DCAS analysis's own figure (its Eq. 12 -- the number is NOT
+# labelled with that equation number anywhere in this package, because this manuscript has
+# an equation (12) of its own and a reader would conflate the two); design_space.csv shows
+# the only cell
 # that reaches it is CONTIGUOUS at L=8, i.e. the claim silently assumes an 8-character
 # TSW with contiguous segments -- neither of which is what ships.
 OM_CLAIM = omega("CONTIGUOUS", 8, "agg")        # 140
@@ -54,7 +57,7 @@ fig, ax = plt.subplots(figsize=(fs.mm2in(88), fs.mm2in(55)), layout="constrained
 fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01)
 
 # rows, top to bottom
-BARS = [(2, B_CLAIM, OM_CLAIM, "claimed (Eq. 12)"),
+BARS = [(2, B_CLAIM, OM_CLAIM, "claimed (original analysis)"),
         (1, B_DESIGN, OM_DESIGN, "implemented design, " + r"$m \in \{2,3,4\}$"),
         (0, B_SHIP, OM_SHIP, "prefix/suffix, " + r"$L = 6$")]
 
@@ -79,7 +82,7 @@ for centre, name, bits in [(B_M / 2, "m-randomisation", B_M),
     ax.text(centre, -H / 2 - 0.30, f"{bits:.2f} bits", fontsize=5.9, color=fs.MUTED,
             ha="center", va="top")
 
-ax.text(XMAX - 0.1, 0.02, f"{OM_CLAIM / OM_SHIP:.1f}× fewer challenges\nthan Eq. 12 claims",
+ax.text(XMAX - 0.1, 0.02, f"{OM_CLAIM / OM_SHIP:.1f}× fewer challenges\nthan the original analysis claims",
         fontsize=6.2, color=fs.MUTED, style="italic", ha="right", va="center",
         linespacing=1.35)
 
@@ -97,7 +100,7 @@ fig.savefig(os.path.join(FIG, "fig2_entropy_budget.pdf"))
 fig.savefig(os.path.join(FIG, "fig2_entropy_budget.png"), dpi=600)
 
 print("=== FIG 2 values (all read from results/design_space.csv) ===")
-print(f"  claimed (Eq. 12)      |O| = {OM_CLAIM:<4} -> {B_CLAIM:.4f} bits   [CONTIGUOUS, L=8]")
+print(f"  claimed (orig. analysis) |O| = {OM_CLAIM:<4} -> {B_CLAIM:.4f} bits   [CONTIGUOUS, L=8]")
 print(f"  implemented design    |O| = {OM_DESIGN:<4} -> {B_DESIGN:.4f} bits   [CONTIGUOUS, L=6, m in 2,3,4]")
 print(f"  as-shipped            |O| = {OM_SHIP:<4} -> {B_SHIP:.4f} bits   [PREFIX_SUFFIX, L=6]")
 print(f"    m-randomisation     {N_M} choices  -> {B_M:.4f} bits")

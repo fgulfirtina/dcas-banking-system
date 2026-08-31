@@ -138,12 +138,21 @@ which column is used.
 
 ## Push status — what a third party can check, and what only the local clock supports
 
-**Pushing a branch today does not date the commits on it.** `dcas/phase-7-evidence` was
-pushed to `origin` on **2026-08-31 12:52:45 +0300**, in **one** push carrying all 55
-commits. A remote receiving a commit today records *today*; it says nothing about when
-that commit was written. The push is worth having — the record is now published and
-cannot be quietly rewritten from here on — but it is **not retroactive evidence of
-order**, and nothing in this package may be read as if it were.
+**Pushing a branch today does not date the commits on it.** Every commit that carries a
+pre-registration or an observation on `dcas/phase-7-evidence` first reached `origin` on
+**2026-08-31 12:52:45 +0300**, in **one** push carrying all 55 commits up to `65047aa`. A
+remote receiving a commit today records *today*; it says nothing about when that commit
+was written. The push is worth having — the record is now published and cannot be quietly
+rewritten from here on — but it is **not retroactive evidence of order**, and nothing in
+this package may be read as if it were.
+
+*(Later pushes on the same branch exist and are not evidence of anything either: `origin`
+also received `0e53e83` at 13:31:41, `bd21187` at 13:35:18 and `78db3f0` at 13:35:40 on
+2026-08-31, and further documentation pushes after those. Each of those commits was
+**written** on 2026-08-31 too, and none of them contains a pre-registration or an
+observation — they are record-keeping, manuscript and figure commits. The evidential
+statement above concerns the 55 commits of the first push; the reflog this is read from is
+`.git/logs/refs/remotes/origin/dcas/phase-7-evidence`.)*
 
 The two halves of the record are therefore in **different evidential positions**, and
 they are separated here rather than averaged.
@@ -172,25 +181,26 @@ until the host's copy is consulted. Stated that way deliberately: the local refl
 at the independent evidence, it is not itself the independent evidence.
 
 **(2) Everything on `dcas/phase-7-evidence` — committed locally, pushed only afterwards.
-Order rests on local timestamps.** Branch created locally 2026-08-11 20:18:15; single push
-2026-08-31 12:52:45, 17 days after its last commit. Every pre-registration below was a
-**local commit only** at the moment its observations were taken:
+Order rests on local timestamps.** Branch created locally 2026-08-11 20:18:15; first push
+2026-08-31 12:52:45, **17 days after the last of the commits it carried** (`65047aa`,
+2026-08-14 14:15:05). Every pre-registration below was a **local commit only** at the
+moment its observations were taken:
 
 | record | pre-registration commit | its observation | remote timestamp |
 |---|---|---|---|
-| `predictions_bsweep.csv` (Exp A) | `9e2b5c4` 2026-08-11 20:18:50 | `fd7f3b6` 21:55:13 | 2026-08-31, with all 55 |
-| `predictions_localrelay.csv` (Exp B) | `fe0bdb9` 2026-08-11 21:59:19 | `5ed1e61` 2026-08-12 23:06:05 | 2026-08-31, with all 55 |
-| `predictions_rate_enforced.csv` (Exp C) | `07e975c` / `f737f81` 2026-08-13 00:39 | `fe5222d` 11:54:07 | 2026-08-31, with all 55 |
-| `predictions_injected_delay.csv` (D2) | `740dd2d` 2026-08-13 13:35:53 | `2a162c6` 16:49:15 | 2026-08-31, with all 55 |
-| `predictions_r8_second_point.csv` (R8) | `32a2f37` 2026-08-14 13:08:28 | `f0dfaf3` 14:10:37 | 2026-08-31, with all 55 |
+| `predictions_bsweep.csv` (Exp A) | `9e2b5c4` 2026-08-11 20:18:50 | `fd7f3b6` 21:55:13 | 2026-08-31 12:52:45, with all 55 |
+| `predictions_localrelay.csv` (Exp B) | `fe0bdb9` 2026-08-11 21:59:19 | `5ed1e61` 2026-08-12 23:06:05 | 2026-08-31 12:52:45, with all 55 |
+| `predictions_rate_enforced.csv` (Exp C) | `07e975c` / `f737f81` 2026-08-13 00:39 | `fe5222d` 11:54:07 | 2026-08-31 12:52:45, with all 55 |
+| `predictions_injected_delay.csv` (D2) | `740dd2d` 2026-08-13 13:35:53 | `2a162c6` 16:49:15 | 2026-08-31 12:52:45, with all 55 |
+| `predictions_r8_second_point.csv` (R8) | `32a2f37` 2026-08-14 13:08:28 | `f0dfaf3` 14:10:37 | 2026-08-31 12:52:45, with all 55 |
 
 For these five the evidence is (a) the **author's own clock**, and (b) the **internal
 consistency of the commit graph** — each prediction commit is an ancestor of its
-observation commit, the trees differ in exactly the files the message claims, and a
-prediction file's blob id is unchanged from the commit that introduced it. That is real
-and it is checkable, but it is **weaker than (1)**: all of it could in principle have been
-constructed after the fact by one party with a writable clock, and none of it was seen by
-anyone else until 2026-08-31.
+observation commit (checked: all five pairs, `git merge-base --is-ancestor`), the trees
+differ in exactly the files the message claims, and a prediction file's blob id is
+unchanged from the commit that introduced it. That is real and it is checkable, but it is
+**weaker than (1)**: all of it could in principle have been constructed after the fact by
+one party with a writable clock, and none of it was seen by anyone else until 2026-08-31.
 
 **What would actually close the gap**, stated so the present state is not mistaken for
 it: a third-party timestamp on the pre-registration blobs (OSF / Zenodo / OpenTimestamps),
@@ -199,7 +209,26 @@ taken **before** each run rather than after. This package does not have one.
 ## Other known limits of this record (state them in the paper; a reviewer will)
 
 - There is **no** OSF / Zenodo / OpenTimestamps receipt for any record here, on either
-  branch. See the push-status section above for what does and does not follow from that.
+  branch. **That is not the same as "no third-party evidence of order", and this file must
+  not be read as saying it.** The two halves are in different positions and the push-status
+  section above separates them:
+  - **Phases 3 and 4** — the pre-registration commits reached `origin` **before the
+    commits containing their observations existed**: `9e46967` (19:08:18) against
+    `133e695` (committed 23:11:17, **4 h 03 min** later), and `40ff0a3` (09:15:13) against
+    `aaaebe6` (committed 09:30:50, **15 min 40 s** later). A party other than the author
+    held those predictions first; the ordering claim for these two phases is
+    **third-party checkable**, and what a reader checks is the host's own event record
+    (the times quoted here are read from
+    `.git/logs/refs/remotes/origin/dcas/phase-3`, a local file that *points at* that
+    evidence rather than being it).
+  - **Phase 7** (Exp A, Exp B, Exp C, the D2 closure, the R8 second point) — local-only at
+    the moment each run was made; the single push came 2026-08-31 12:52:45, 17 days after
+    the last commit it carried. Here the ordering rests on **local timestamps and the
+    internal consistency of the commit graph**, and on nothing a third party saw at the
+    time. It is **not** third-party checkable.
+
+  A cryptographic timestamp is missing for both halves; the difference above is about who
+  held the bytes and when, not about seals.
 - The Phase-4 window is **15 min 40 s**. That is short enough to invite the question of
   whether the run had already been done; the honest answer belongs in the text.
 - Pre-registering a cell is not running it. `results/coverage.csv` accounts for all 178

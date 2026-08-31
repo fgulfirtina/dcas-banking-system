@@ -78,7 +78,24 @@ questions and the package quotes both.
 So **"21 of the 178 were run" is false**, and the package must not be read as saying it:
 19 of the 178 were run, and the calibration table has 21 rows because it adds two cells
 that were never part of the 178. 21 − 2 = 19 is the whole of the arithmetic and it is
-checkable in one line against the two CSVs.
+checkable in one line against the two CSVs. **The same 19 + 2 split applies to
+`attack_results.csv`**, which has 21 rows because the harness that ran the 19 Phase-3
+cells also ran the two Phase-4 cells `collector_M2_ON_r4` and `collector_M2_ON_r7`; that
+row used to call all 21 "Phase-3 cells" and no longer does.
+
+**One Monte-Carlo quantity, one file to cite: `m2_viability.csv` is canonical.**
+`P(recover before rotation) = P(K ≤ r−1)` for PREFIX_SUFFIX L = 6 sits in three files —
+`m2_viability.csv` (`p_recover_before_rotation`), `m2_corrected_curve.csv`
+(`p_corrected`), and `tableA1_calibration.csv` (`corrected_prediction`, which is the
+second of those rounded to three decimals by `make_table2.py`). At r = 3 they read
+0.33619 / 0.33376 / 0.334 and at r = 5 they read 0.78681 / 0.78592 / 0.786. **The
+manuscript quotes `m2_viability.csv` everywhere** — §6.4 and Appendix B alike — because it
+carries the same estimator, seed and 100 000 trials that produced the *registered*
+Phase-4 predictions (its r = 4 / r = 7 values are identical to the registered ones). The
+largest spread anywhere is **0.00243**, against a 95 % half-width of **0.04114** in the
+same cell; **all six M2 cells score MATCH from any of the three files**, so nothing turns
+on the choice. The other two files are untouched and their generators still read them.
+Derivation and the per-cell verdict table: `model_corrections.md` §11.
 
 **The `host_*` columns.** Every Experiment-C-family observation file now carries ten
 host-state columns — `host_run_tag`, `host_cpu_load_pct`, `host_cpu_cores`,
@@ -105,7 +122,7 @@ reconcile the two**. Read them with two rules:
 
 | File | Contents | From | Feeds | Pre-registered in |
 |---|---|---|---|---|
-| `attack_results.csv` | 21 Phase-3 harness cells: controls, per-sample match rate, replay, brute force, M1 budget, M1′ resend, collector E[k] and P(recover before rotation). Raw observed counts + Wilson CIs. **Scope limit (S6): all nine collector rows carry `defenseMode = NONE`**, so K1's E[k] is measured *in a live implementation with the defence mechanisms disabled* — **not** under live lockout. The only `defenseMode = BOTH` cells are `m1_budget_enforcement`, `m1p_resend_idempotent` and `shopping_capped`, none of which is a collector cell. | Phase 3, live harness (`attack-harness/harness.py`) | Table 2, Table A1, Fig 1, Fig 6 | `f27599e` → `9e46967` (`preregistration/predictions.csv`) |
+| `attack_results.csv` | 21 harness cells — **19 Phase-3 + 2 Phase-4, not 21 Phase-3.** The two Phase-4 rows are `collector_M2_ON_r4` and `collector_M2_ON_r7`, the out-of-sample cells, registered separately in `predictions_phase4.csv` and scored in `comparison_phase4.csv`; they are in this file because the same harness ran them, not because they belong to Phase 3. Contents: controls, per-sample match rate, replay, brute force, M1 budget, M1′ resend, collector E[k] and P(recover before rotation). Raw observed counts + Wilson CIs. **Scope limit (S6): all nine collector rows carry `defenseMode = NONE`**, so K1's E[k] is measured *in a live implementation with the defence mechanisms disabled* — **not** under live lockout. The only `defenseMode = BOTH` cells are `m1_budget_enforcement`, `m1p_resend_idempotent` and `shopping_capped`, none of which is a collector cell. | Phase 3 (19 rows) + Phase 4 (2 rows), live harness (`attack-harness/harness.py`) | Table 2, Table A1, Fig 1, Fig 6 | 19 rows: `f27599e` → `9e46967` (`preregistration/predictions.csv`); the r = 4 / r = 7 rows: `40ff0a3` (`preregistration/predictions_phase4.csv`) |
 | `comparison_phase4.csv` | 4 out-of-sample M2 cells (r ∈ {4,7}, E[K], E[k]) scored against the corrected collector model P(K ≤ r−1). All MATCH. | Phase 4 | Table 2, `model_corrections.md` §5 | `40ff0a3` (`predictions_phase4.csv`) |
 | `b_sweep.csv` | Experiment A: M1 challenge-budget sweep, B ∈ {1,2,3,5,10,UNLIMITED}, N = 10 000 per cell. 6/6 MATCH — the UNLIMITED row only under the `1e−9` rule (R1). | Experiment A | Fig 6, `deviations.md` R1 | `9e2b5c4` (`predictions_bsweep.csv`) |
 | `local_relay.csv` | Experiment B: A2 win rate on the loopback sink at ω = 24 / 140 / 1700. Pre-registered columns kept; `N_window_corrected` / `P_predicted_corrected` added by §8. | Experiment B | `model_corrections.md` §8 | `fe0bdb9` (`predictions_localrelay.csv`) |
@@ -125,12 +142,12 @@ reconcile the two**. Read them with two rules:
 | `comparison.csv` | Phase-3 predicted vs observed, cell by cell, with `pred_source` naming the expression each prediction came from. 21 rows = the 19 run cells of the 178 (18 RUN + 1 PARTIAL) **plus** the two Phase-4 out-of-sample cells r = 4 / r = 7, which are not among the 178. | `analysis/compare.py` over `attack_results.csv` + the record | Table 2 | — (scoring of registered cells) |
 | `table2_calibration.csv` | Table 2 as published: 21 calibration cells (19 of the 178 + the 2 Phase-4 out-of-sample cells — see the count table above), predicted / observed / CI / MATCH, with notes. | `analysis/make_table2.py` | Table 2, Fig 5 | — |
 | `table2_summary.csv` | Four-row summary of the above, with an explicit `independence` / `counts_as_a_test` column per row. **The "corrected model, same cells: 21/21" row is marked `NONE — by construction` and `counts_as_a_test = no`:** the correction was derived from those cells, so its fit to them is definitional and must never be quoted as a validation. The rows that carry information are the pre-registered 18/21 — where the 21 is the calibration table's row count, **19 cells drawn from the 178 plus the 2 Phase-4 cells that are not**, never "21 of the 178" — and the two out-of-sample rows (r = 4,7 — independent in both prediction and parameter; injected-delay ω = 24/140/1700 — independent in the trial data only). | same | Table 2 caption | — |
-| `tableA1_calibration.csv` | Appendix A1: the same 21 cells (19 + 2, not 21 of the 178) with the post-hoc `corrected_prediction` column beside the registered one. | `analysis/make_calibration_tables.py` | Table A1 | — |
+| `tableA1_calibration.csv` | Appendix A1: the same 21 cells (19 + 2, not 21 of the 178) with the post-hoc `corrected_prediction` column beside the registered one. That column is **not a third estimate**: it is `m2_corrected_curve.csv` rounded to three decimals, round-tripped through the `note` field by `make_table2.py`. The manuscript's Table B.1 takes its corrected column from `m2_viability.csv` instead — canonical-file note above, `model_corrections.md` §11. | `analysis/make_calibration_tables.py` | Table A1 | — |
 | `coverage.csv` | All 178 pre-registered Phase-3 cells with `status` ∈ {RUN, PARTIAL, DROPPED} and a reason for every drop: **18 RUN, 1 PARTIAL, 159 DROPPED — i.e. 19 of the 178 were run, not 21.** Does **not** cover Phase 4 / Exp A / Exp B (13 further run cells) — `deviations.md` S3. | `analysis/make_coverage.py` | coverage claim in the text, S3 | — |
 | `design_space.csv` | Server-computed design space: 36 rows of (policy, L, m) → \|Ω\|, support size, dead chars, E[k]_functional, H(m). Emitted by the app at startup, not hand-written. | app startup | Fig 1, Fig 2, Fig 3, Fig 5, Fig 6 | — (derivation, not a cell) |
 | `shopping_feasibility.csv` | Analytic grid P = 1 − (1 − 1/\|Ω\|)^floor(90/T) over 7 round times × 8 \|Ω\|. The drawn Fig 4 curves are asserted against every row of it. | `analysis/shopping_feasibility.py` | **Fig 4**, Fig 6 | — |
-| `m2_corrected_curve.csv` | The corrected M2 rotation curve, P(K ≤ r−1) vs P(K ≤ r), r = 1..12. | `analysis/make_m2_curve.py` | Fig 5, Table 2 | — |
-| `m2_viability.csv` | Monte-Carlo grid behind that curve: 60 rows over policy × L × r, 100 000 trials each, seeded. | same | Fig 5 | — |
+| `m2_corrected_curve.csv` | The corrected M2 rotation curve, P(K ≤ r−1) vs P(K ≤ r), r = 1..12, from its own 200 000-trial run. **Not quoted by the manuscript** — see the canonical-file note above; it stays because `make_table2.py` reads it and `fig5` asserts against it. | `analysis/make_m2_curve.py` | Fig 5, Table 2 | — |
+| `m2_viability.csv` | **CANONICAL** for P(recover before rotation) — the file every number of that quantity in the manuscript is cited to. Monte-Carlo grid: 60 rows over policy × L × r, 100 000 trials each, seeded, from the `sim_K` that produced `predictions_phase4.csv`. | `attack-harness/analysis/fig5_rotation_viability.py` | Fig 5, §6.4, Table B.1 | — |
 
 ## Narrative records — the part a reviewer reads first
 

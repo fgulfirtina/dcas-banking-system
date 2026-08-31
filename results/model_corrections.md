@@ -708,7 +708,7 @@ the observation and the number.
 
 | quantity | where | note |
 |---|---|---|
-| 21 Phase-3 cells: **16 rates with Wilson CIs**, **3 means with normal CIs**, **2 exact counts** | `attack_results.csv` | the three means are `obs_to_first_live_auth` (3.44 / 11.963 / 9.163), whose intervals are normal and not Wilson; the two exact counts are `issuances_before_429` (n = 1) and `distinct_rules_from_resend` (n = 11), whose "interval" is the value itself. *(This row previously read "21 … win rates / match rates, with Wilson CIs", which is 5 rows too many; `README.md` and `EVIDENCE_INDEX.md` both state the split correctly.)* |
+| 21 harness cells (**19 Phase-3 + 2 Phase-4**, the r = 4 / r = 7 out-of-sample rows — *this row previously said "21 Phase-3 cells", which is two too many*): **16 rates with Wilson CIs**, **3 means with normal CIs**, **2 exact counts** | `attack_results.csv` | the three means are `obs_to_first_live_auth` (3.44 / 11.963 / 9.163), whose intervals are normal and not Wilson; the two exact counts are `issuances_before_429` (n = 1) and `distinct_rules_from_resend` (n = 11), whose "interval" is the value itself. *(This row previously read "21 … win rates / match rates, with Wilson CIs", which is 5 rows too many; `README.md` and `EVIDENCE_INDEX.md` both state the split correctly.)* |
 | B-sweep win rates, B ∈ {1,2,3,5,10,UNLIMITED}, n = 10 000 per cell | `b_sweep.csv` | the package's largest samples |
 | Experiment-B win rates, ω = 24/140/1700 | `local_relay.csv` | but see §8.5 — the cell could not adjudicate the model |
 | Experiment-C win rates, ω = 24/140/1700, n = 50 | `rate_enforced_attack.csv` | ω = 1700: **0.760**, the falsifying cell |
@@ -737,3 +737,76 @@ The headline triple **0.83 / 0.26 / 0.02** began life model-derived (P at the pu
 round time, from a computed budget). It is now **measured** — 0.800 / 0.200 / 0.020 with
 n = 50 each — but measured in a **calibrated substitute environment this package built**,
 never on a public relay (D2). Both halves of that sentence have to travel with the number.
+
+
+---
+
+# 11. One Monte-Carlo quantity, three files - and the one the paper cites
+
+`P(recover before rotation) = P(K <= r-1)` for PREFIX_SUFFIX, L = 6 appears in **three**
+files in this package, and the three do not agree to the last digit:
+
+| r | `m2_viability.csv` (`p_recover_before_rotation`) | `m2_corrected_curve.csv` (`p_corrected`) | `tableA1_calibration.csv` (`corrected_prediction`) | spread (max - min) |
+|---|---|---|---|---|
+| 2 | 0.00000 | 0.00000 | 0.000 | 0.00000 |
+| 3 | **0.33619** | 0.33376 | 0.334 | **0.00243** |
+| 4 | 0.60979 | 0.60975 | - (its `predicted` is already the corrected model, 0.60979) | 0.00004 |
+| 5 | **0.78681** | 0.78592 | 0.786 | 0.00089 |
+| 7 | 0.94144 | 0.94081 | - (same, 0.94144) | 0.00063 |
+| 10 | 0.99253 | 0.99223 | - | 0.00030 |
+
+**Where the three come from — there are two estimates here, not three.**
+`m2_viability.csv` is written by `attack-harness/analysis/fig5_rotation_viability.py`,
+which does not restate the model: it imports `sim_K` / `support_size` from
+`analysis/make_predictions_phase4.py` and re-runs them at the same seed and the same
+**100 000 trials** that produced `preregistration/predictions_phase4.csv`.
+`m2_corrected_curve.csv` is `analysis/make_m2_curve.py`'s own separate implementation of
+the same simulation, **200 000 trials**, seed 0. The third column is not an independent
+estimate at all: `analysis/make_table2.py` reads `m2_corrected_curve.csv` and writes it
+into the `note` at three decimals, which
+`attack-harness/analysis/make_calibration_tables.py` then parses back out into
+`corrected_prediction`. So 0.334 **is** 0.33376 rounded, and 0.786 **is** 0.78592 rounded.
+Two Monte-Carlo runs of the same random variable, differing in the third decimal, plus a
+rounding of one of them.
+
+**Which is why the canonical file is the one it is.** `m2_viability.csv` carries the
+estimator that generated the pre-registered Phase-4 predictions, and it shows: its r = 4
+and r = 7 values (0.60979, 0.94144) are **identical** to the registered `predicted` values
+of the two out-of-sample cells in `tableA1_calibration.csv`. Quoting it keeps the
+manuscript's model numbers and the record's model numbers on one estimator. The two files
+are also already tied together in code — `fig5_rotation_viability.py` asserts
+`|P_viability(r) − p_corrected(r)| < 0.005` for every r before it writes anything, so the
+0.00243 measured here sits inside a bound the pipeline has been enforcing all along.
+
+**The canonical file is `results/m2_viability.csv`.** Every quotation of this quantity in
+the manuscript - section 6.4 and Appendix B alike - is taken from it and cited to it. The
+other two files stay in the package and are **not** edited: they are what their generators
+wrote, and `make_table2.py` / `make_calibration_tables.py` still read them. This section
+fixes **which file the prose quotes**, not what any file contains.
+
+**Why the choice cannot move a verdict.** The largest disagreement anywhere in the table
+is **0.00243**, at r = 3. The scoring rule is interval containment
+(`ci_low - 1e-9 <= P <= ci_high + 1e-9`), and the 95 % Wilson half-width of that same cell
+is **0.04114** - the disagreement is **16.9x smaller** than the tolerance it would have to
+cross. Cell by cell, with the verdict recomputed from each column independently:
+
+| r | 95 % CI of the observation | half-width | from `m2_viability` | from `m2_corrected_curve` | from `tableA1` |
+|---|---|---|---|---|---|
+| 2 | [0.000000, 0.007625] | 0.00381 | MATCH | MATCH | MATCH |
+| 3 | [0.292140, 0.374422] | 0.04114 | MATCH | MATCH | MATCH |
+| 4 | [0.605153, 0.688590] | 0.04172 | MATCH | MATCH | - |
+| 5 | [0.752154, 0.823423] | 0.03563 | MATCH | MATCH | MATCH |
+| 7 | [0.908760, 0.952622] | 0.02193 | MATCH | MATCH | - |
+| 10 | [0.985534, 0.998902] | 0.00668 | MATCH | MATCH | - |
+
+**Six cells, three columns, no disagreement.** The narrowest interval in the set (r = 2,
+half-width 0.00381) is also the cell where all three agree exactly, so the tightest
+tolerance is never the one under pressure. These are the verdicts of the **corrected,
+post-hoc** model against the cells it was derived from; section 5 and `table2_summary.csv`
+both mark that fit `counts_as_a_test = no`, and picking a canonical file does not turn it
+into a test.
+
+**What this is not.** It is not evidence that either Monte Carlo is converged, and it is
+not a claim that 0.33619 is more accurate than 0.33376. The only defect being fixed is
+that the manuscript quoted a different one of them in different places, which lets a
+reviewer who recomputes one number find a mismatch that means nothing.
